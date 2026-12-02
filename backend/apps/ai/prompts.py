@@ -95,7 +95,8 @@ def workspace_lines(run, cfg):
         '- If the server-projects skill is available, `proj status`, `proj info` and `proj check` give the project manifest '
         '(services, commands, rules) and run its checks. Deploying is `proj ship <project> <branch>` and only when your '
         'instructions or ticket explicitly ask for a deploy and your tool rules allow it; otherwise finish with the branch '
-        'ready and say how to ship it.',
+        'ready: a super admin ships it with the "Ship to production" button on the issue (or `proj ship` on the server). '
+        'If asked to deploy without that permission, point them to the button.',
     ]
 
 

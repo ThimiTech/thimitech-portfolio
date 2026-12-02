@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import StatusPill from "@/components/app/ui/StatusPill.vue";
 import { pageTitle } from "@/components/app/ui/crumb";
 import { confirmDialog } from "@/components/app/ui/confirm";
 import { toast } from "@/components/app/ui/toast";
-import { aiApi, duration, errorText, LIVE, renderAI, STATUS_LABEL, STATUS_TONE, type RunDetail, type RunEvent } from "@/components/app/ai/ai";
+import { aiApi, duration, errorText, LIVE, renderAI, shipBranch, STATUS_LABEL, STATUS_TONE, type RunDetail, type RunEvent } from "@/components/app/ai/ai";
 
 /** One Claude Code session: what it did step by step, live while it runs; talk to it, or stop it. */
 const route = useRoute();
@@ -70,6 +70,24 @@ async function stop() {
   }
 }
 
+const router = useRouter();
+const shipping = ref(false);
+
+/** Super admins: ship this ticket's branch (merge into the live checkout + deploy) once the session is done. */
+async function ship() {
+  const s = run.value?.ship;
+  if (!s || !run.value) return;
+  shipping.value = true;
+  try {
+    const op = await shipBranch(s.project, s.branch, run.value.task_key ?? s.branch, confirmDialog);
+    if (op) router.push(`/app/ai/server/${s.project}?deploy=${op.id}`);
+  } catch (e) {
+    toast.error(errorText(e, "Couldn't start the ship."));
+  } finally {
+    shipping.value = false;
+  }
+}
+
 function onKey(e: KeyboardEvent) {
   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send();
 }
@@ -114,6 +132,9 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         <div class="flex shrink-0 items-center gap-2">
           <label class="flex items-center gap-1.5 text-xs text-ink/60"><input v-model="showTools" type="checkbox" class="accent-ink" /> Tool calls</label>
           <button v-if="run.can_act && (live || run.status === 'waiting')" type="button" class="btn-danger btn-sm" @click="stop">Stop</button>
+          <button v-if="run.ship?.ahead && !live" type="button" class="btn-ink btn-sm" :disabled="shipping || !!run.ship.busy" :title="`${run.ship.branch}: ${run.ship.ahead} commit(s) not live yet`" @click="ship">
+            {{ run.ship.busy ? "Deploy running…" : "Ship to production" }}
+          </button>
         </div>
       </header>
 

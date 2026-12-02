@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.pm.serializers import name_of
 
-from .models import AgentEvent, AgentRun, AISettings, ChatConversation, ChatMessage, ProjectAgent
+from .models import AgentEvent, AgentRun, AISettings, ChatConversation, ChatMessage, DeployRun, ProjectAgent
 from .services import validate_repo_path
 
 
@@ -109,3 +109,26 @@ class AISettingsSerializer(serializers.ModelSerializer):
         if not 1 <= value <= 10:
             raise serializers.ValidationError('Between 1 and 10.')
         return value
+
+
+class DeployRunSerializer(serializers.ModelSerializer):
+    started_by_name = serializers.SerializerMethodField()
+    task_key = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DeployRun
+        fields = ['id', 'project', 'task', 'task_key', 'kind', 'branch', 'status', 'commit', 'started_by_name',
+                  'created_at', 'ended_at', 'updated_at']
+        read_only_fields = fields
+
+    def get_started_by_name(self, run) -> str | None:
+        return name_of(run.started_by)
+
+    def get_task_key(self, run) -> str | None:
+        return f'{run.project.key}-{run.task_id}' if run.task_id else None
+
+
+class DeployRunDetailSerializer(DeployRunSerializer):
+    class Meta(DeployRunSerializer.Meta):
+        fields = DeployRunSerializer.Meta.fields + ['output']
+        read_only_fields = fields

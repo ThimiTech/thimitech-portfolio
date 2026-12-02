@@ -12,11 +12,11 @@ from apps.permissions.permissions import IsSuperAdmin
 from apps.pm.access import can_manage, visible_projects
 from apps.pm.models import Task
 
-from . import runner, services
+from . import deploys, runner, services
 from .access import CanChat, CanSeeAgent, agent_user, can_use_project, is_super, runs_visible_to, staff_for_access
-from .models import AgentRun, AIAccess, AISettings, ChatConversation, ChatMessage, ProjectAgent
+from .models import AgentRun, AIAccess, AISettings, ChatConversation, ChatMessage, DeployRun, ProjectAgent
 from .serializers import (AgentEventSerializer, AgentRunSerializer, AISettingsSerializer, ChatConversationSerializer,
-                          ChatDetailSerializer, ProjectAgentSerializer)
+                          ChatDetailSerializer, DeployRunDetailSerializer, DeployRunSerializer, ProjectAgentSerializer)
 
 TAG = ['Claude AI']
 
@@ -173,6 +173,56 @@ class ProjectAgentViewSet(viewsets.ViewSet):
         services.enable(project, cfg)
         return Response(self._data(request, project))
 
+    # ------------------------------------------------ production: super admin only
+
+    def _server_project(self, request, pk):
+        if not is_super(request.user):
+            raise PermissionDenied('Only a super admin can deploy or restart projects.')
+        return get_object_or_404(visible_projects(request.user), pk=pk)
+
+    @extend_schema(responses=dict, summary='Server state: proj status, branches ready to ship, recent operations')
+    @action(detail=True, methods=['get'])
+    def server(self, request, pk=None):
+        project = self._server_project(request, pk)
+        deploys.reap()
+        repo = deploys.repo_of(project)
+        registered = deploys.registered(repo)
+        runs = DeployRun.objects.filter(project=project).select_related('project', 'started_by')[:15]
+        return Response({'project': project.pk, 'project_name': project.name, 'project_key': project.key, 'repo_path': repo,
+                         'registered': registered, 'status': deploys.status_text(repo) if registered else '',
+                         'branches': deploys.ready_branches(project, repo) if registered else [],
+                         'deploys': DeployRunSerializer(runs, many=True).data})
+
+    def _operate(self, request, pk, kind):
+        project = self._server_project(request, pk)
+        run = deploys.start(project, request.user, kind, str(request.data.get('branch') or ''))
+        return Response(DeployRunSerializer(run).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=dict, responses=DeployRunSerializer, summary='Merge a branch into the live checkout and deploy')
+    @action(detail=True, methods=['post'])
+    def ship(self, request, pk=None):
+        return self._operate(request, pk, DeployRun.Kind.SHIP)
+
+    @extend_schema(request=None, responses=DeployRunSerializer, summary='Deploy the live checkout as it is')
+    @action(detail=True, methods=['post'])
+    def deploy(self, request, pk=None):
+        return self._operate(request, pk, DeployRun.Kind.DEPLOY)
+
+    @extend_schema(request=None, responses=DeployRunSerializer, summary="Restart the project's services")
+    @action(detail=True, methods=['post'])
+    def restart(self, request, pk=None):
+        return self._operate(request, pk, DeployRun.Kind.RESTART)
+
+
+@extend_schema(tags=TAG)
+class DeployViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    """One ship/deploy/restart with its output (polled while it runs). Super admin only."""
+    permission_classes = [IsSuperAdmin]
+    serializer_class = DeployRunDetailSerializer
+
+    def get_queryset(self):
+        return DeployRun.objects.filter(project__in=visible_projects(self.request.user)).select_related('project', 'started_by')
+
 
 @extend_schema(tags=TAG)
 class RunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
@@ -203,8 +253,9 @@ class RunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gene
         after = request.query_params.get('after', '0')
         events = run.events.select_related('author').filter(id__gt=int(after) if after.isdigit() else 0)
         events = list(events.order_by('-id')[:500])[::-1]
+        ship = deploys.ship_info(run.task) if run.task_id and is_super(request.user) else None
         return Response({**AgentRunSerializer(run).data, 'events': AgentEventSerializer(events, many=True).data,
-                         'can_act': can_use_project(request.user, run.project)})
+                         'can_act': can_use_project(request.user, run.project), 'ship': ship})
 
     def _actable(self):
         run = self.get_object()
@@ -276,4 +327,5 @@ class TaskAIView(APIView):
         runs = AgentRun.objects.filter(task=task).select_related('project', 'triggered_by')[:5] if usable else []
         return Response({'enabled': bool(services.ready(project)), 'can_start': usable and bool(services.ready(project)),
                          'can_see': usable, 'agent_id': agent_user().pk if services.ready(project) else None,
-                         'runs': AgentRunSerializer(runs, many=True).data})
+                         'runs': AgentRunSerializer(runs, many=True).data,
+                         'ship': deploys.ship_info(task) if is_super(request.user) and services.ready(project) else None})

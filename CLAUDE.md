@@ -437,6 +437,13 @@ days; no cash-out policy has been defined.
     into sessions (`--plugin-dir`); `allowed_tools` lines starting with `!` are deny rules. Production env sets
     `AI_EXTRA_PATH` (nvm Node), `AI_PLUGIN_DIRS`, `AI_WORKTREE_DIR=/root/worktrees`, `AI_PROJECT_ROOTS=/root/webapps`.
     Onboarding a project (board + agent config + sprint + issues): the skill's `references/portfolio-onboarding.md`.
+  - **Production from the workspace** (`ai/deploys.py`, `DeployRun`, super admin only): `/app/ai/server/:id` shows `proj status`,
+    branches ahead of the live branch (Ship), Deploy and Restart, with logs polled from `GET /api/ai/deploys/{id}/`;
+    **Ship to production** also sits in the issue panel (`AIBox`) and the session page (`ship` in their payloads).
+    `POST /api/ai/projects/{id}/ship|deploy|restart/` launch `manage.py ai_deploy <id>` detached, which runs
+    `proj ship . <branch>` / `proj deploy .` / `proj restart .` in the checkout (`AI_PROJ_BIN`, default `proj` on PATH) and
+    keeps its lock, backup, health check and journal. One active operation per project (DB constraint). A successful ship
+    moves the ticket to Done with a comment. The checkout must be registered with the skill (`proj info` resolves it).
   - Tests use `ai/testing/fake_claude.py`. `AI_LIVE_TEST=1 … manage.py test apps.ai.tests_live` runs real Haiku sessions
     (TransactionTestCase, so the MCP process sees the test DB).
 - Tables that scroll sideways need `relative` on the `overflow-x-auto` wrapper, or `sr-only` headers escape it and widen the page.

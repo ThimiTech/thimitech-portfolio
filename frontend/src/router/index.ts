@@ -63,6 +63,7 @@ const router = createRouter({
         { path: 'drive', name: 'app-drive', component: () => import('../pages/app/DrivePage.vue'), meta: { title: 'Drive' } },
         { path: 'ai', name: 'app-ai', component: () => import('../pages/app/AIPage.vue'), meta: { title: 'Claude', minRole: 'ai' } },
         { path: 'ai/sessions/:id', name: 'app-ai-session', component: () => import('../pages/app/AISessionPage.vue'), meta: { title: 'Claude session', minRole: 'ai' } },
+        { path: 'ai/server/:id', name: 'app-ai-server', component: () => import('../pages/app/AIServerPage.vue'), meta: { title: 'Production', minRole: 'super_admin' } },
         { path: 'manage', name: 'app-manage', component: () => import('../pages/app/ManagePage.vue'), meta: { title: 'Manage company', minRole: 'hr_admin' } },
         { path: 'website', name: 'app-website', component: () => import('../pages/app/WebsitePage.vue'), meta: { title: 'Website', minRole: 'hr_admin' } },
         { path: 'inventory', name: 'app-inventory', component: () => import('../pages/app/InventoryPage.vue'), meta: { title: 'Inventory', minRole: 'hr_admin' } },

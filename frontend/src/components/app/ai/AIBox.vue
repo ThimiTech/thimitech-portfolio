@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { RouterLink } from "vue-router";
+import { RouterLink, useRouter } from "vue-router";
 import StatusPill from "../ui/StatusPill.vue";
+import { confirmDialog } from "../ui/confirm";
 import { toast } from "../ui/toast";
-import { aiApi, errorText, LIVE, since, STATUS_LABEL, STATUS_TONE, type TaskAI } from "./ai";
+import { aiApi, DEPLOY_LABEL, DEPLOY_TONE, errorText, LIVE, shipBranch, since, STATUS_LABEL, STATUS_TONE, type TaskAI } from "./ai";
 
 /** Claude on one issue: start a session (assigns the issue to Claude) and follow its sessions. Hidden unless the
  *  project has Claude set up and this person may use it there. */
@@ -47,6 +48,24 @@ async function start() {
   }
 }
 
+const router = useRouter();
+const shipping = ref(false);
+
+/** Super admins: merge Claude's branch for this ticket into the live checkout and deploy it. */
+async function ship() {
+  const s = info.value?.ship;
+  if (!s) return;
+  shipping.value = true;
+  try {
+    const run = await shipBranch(s.project, s.branch, s.branch.replace("claude/", "").toUpperCase(), confirmDialog);
+    if (run) router.push(`/app/ai/server/${s.project}?deploy=${run.id}`);
+  } catch (e) {
+    toast.error(errorText(e, "Couldn't start the ship."));
+  } finally {
+    shipping.value = false;
+  }
+}
+
 watch(() => props.taskId, load, { immediate: true });
 onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
@@ -65,6 +84,19 @@ onBeforeUnmount(() => window.clearTimeout(timer));
       <p v-if="live?.status === 'waiting'" class="rounded-lg bg-contour/12 px-3 py-2 text-xs text-ink/75">
         Claude asked: “{{ live.question }}” Reply in a comment to continue.
       </p>
+      <div v-if="info.ship && (info.ship.ahead || info.ship.last)" class="space-y-1.5 rounded-lg border border-ink/10 px-3 py-2">
+        <p class="text-[11px] text-ink/60">
+          <span class="font-mono">{{ info.ship.branch }}</span>
+          <template v-if="info.ship.ahead"> · {{ info.ship.ahead }} commit{{ info.ship.ahead === 1 ? "" : "s" }} not live yet</template>
+          <template v-else> · live</template>
+        </p>
+        <RouterLink v-if="info.ship.last" :to="`/app/ai/server/${info.ship.project}?deploy=${info.ship.last.id}`" class="flex items-center gap-2 text-xs text-river hover:underline">
+          <StatusPill :status="DEPLOY_TONE[info.ship.last.status]" :label="DEPLOY_LABEL[info.ship.last.status]" /> Last ship
+        </RouterLink>
+        <button v-if="info.ship.ahead" type="button" class="btn-ink btn-sm w-full" :disabled="shipping || !!info.ship.busy || !!live" @click="ship">
+          {{ info.ship.busy ? "A deploy is running…" : shipping ? "Starting…" : "Ship to production" }}
+        </button>
+      </div>
       <template v-if="info.can_start && !live">
         <div v-if="asking" class="space-y-2">
           <label for="ai-note" class="sr-only">Note for Claude</label>

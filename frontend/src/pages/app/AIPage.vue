@@ -306,6 +306,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
               <td class="text-right whitespace-nowrap">
                 <button v-if="p.enabled" type="button" class="btn-ghost btn-sm" @click="newRun.project = p.project">New session</button>
                 <button v-if="p.can_edit" type="button" class="btn-ghost btn-sm ml-1" @click="edit(p)">Set up</button>
+                <RouterLink v-if="p.can_admin && p.repo_path" :to="`/app/ai/server/${p.project}`" class="btn-ghost btn-sm ml-1">Server</RouterLink>
               </td>
             </tr>
           </tbody>

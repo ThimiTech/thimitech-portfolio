@@ -286,8 +286,8 @@ class AgentRoleTests(AITestBase):
         self.assertNotIn(bot.pk, [p['id'] for p in self.as_(self.boss).get('/api/org/people/').data])  # not in the directory
 
 
-class WorkspaceTests(AITestBase):
-    """Sessions on a git repo each get their own worktree, and share one journal (the server-projects skill's format)."""
+class GitRepoTestBase(AITestBase):
+    """A real git repo as the project's checkout."""
 
     def setUp(self):
         super().setUp()
@@ -302,6 +302,10 @@ class WorkspaceTests(AITestBase):
     def journal(self):
         path = Path(self.repo, '.git', 'agents', 'journal.jsonl')
         return [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+
+
+class WorkspaceTests(GitRepoTestBase):
+    """Sessions on a git repo each get their own worktree, and share one journal (the server-projects skill's format)."""
 
     def test_a_ticket_runs_in_its_own_worktree_and_is_journaled(self):
         from . import workspace
@@ -358,3 +362,81 @@ class WorkspaceTests(AITestBase):
         self.assertNotIn('!Bash(npm run deploy*)', allowed)
         self.assertEqual(cmd[cmd.index('--plugin-dir') + 1], self.worktrees)
         self.assertEqual(cmd.count('--plugin-dir'), 1)  # missing directories are skipped
+
+
+PROJ = '/usr/local/bin/proj'
+
+
+@__import__('unittest').skipUnless(Path(PROJ).exists(), 'the server-projects skill (proj) is not installed here')
+class DeployTests(GitRepoTestBase):
+    """Ship / deploy / restart from the workspace go through proj, for super admins only."""
+
+    def setUp(self):
+        super().setUp()
+        import subprocess
+        from unittest import mock
+        manifests = tempfile.mkdtemp(prefix='manifests-')
+        Path(manifests, 'testproj.json').write_text(json.dumps({
+            'slug': 'testproj', 'name': 'Test', 'path': self.repo, 'main': 'main', 'services': [],
+            'deploy': 'echo DEPLOY-RAN', 'backup': 'echo BACKUP-RAN', 'migrations': {'paths': ['db/']}}))
+        patcher = mock.patch.dict('os.environ', {'PROJ_MANIFESTS': manifests, 'PROJ_WORKTREES': self.worktrees})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.branch = f"claude/spl-{self.task['id']}"
+        subprocess.run(['git', '-C', self.repo, 'checkout', '-qb', self.branch], check=True)
+        Path(self.repo, 'feature.txt').write_text('new\n')
+        subprocess.run(['git', '-C', self.repo, 'add', '.'], check=True)
+        subprocess.run(['git', '-C', self.repo, 'commit', '-qm', 'feature'], check=True)
+        subprocess.run(['git', '-C', self.repo, 'checkout', '-q', 'main'], check=True)
+        self.enable()
+
+    def url(self, action):
+        return f"/api/ai/projects/{self.project['id']}/{action}/"
+
+    def test_only_super_admins_reach_production(self):
+        for user in (self.lead, self.dev):
+            self.assertEqual(self.as_(user).get(self.url('server')).status_code, 403)
+            self.assertEqual(self.as_(user).post(self.url('ship'), {'branch': self.branch}, format='json').status_code, 403)
+            self.assertEqual(self.as_(user).post(self.url('restart')).status_code, 403)
+        self.assertIsNone(self.as_(self.lead).get(f"/api/ai/tasks/{self.task['id']}/").data['ship'])
+
+    def test_ship_merges_deploys_and_closes_the_ticket(self):
+        from .models import DeployRun
+        data = self.as_(self.boss).get(self.url('server')).data
+        self.assertTrue(data['registered'])
+        ready = {b['branch']: b for b in data['branches']}
+        self.assertEqual(ready[self.branch]['task_key'], f"SPL-{self.task['id']}")
+        self.assertEqual(self.as_(self.boss).get(f"/api/ai/tasks/{self.task['id']}/").data['ship']['ahead'], 1)
+        with self.captureOnCommitCallbacks(execute=True):
+            r = self.as_(self.boss).post(self.url('ship'), {'branch': self.branch}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        run = DeployRun.objects.get(pk=r.data['id'])
+        self.assertEqual(run.status, 'succeeded', run.output)
+        self.assertIn('DEPLOY-RAN', run.output)
+        self.assertTrue(Path(self.repo, 'feature.txt').exists())  # merged into the live checkout
+        task = Task.objects.get(pk=self.task['id'])
+        self.assertEqual(task.column.status, 'done')
+        self.assertTrue(Comment.objects.filter(task=task, author=self.boss, body__contains='Shipped to production').exists())
+        kinds = [e['kind'] for e in self.journal()]
+        self.assertIn('merge', kinds)
+        self.assertIn('deploy', kinds)
+        detail = self.as_(self.boss).get(f'/api/ai/deploys/{run.pk}/').data
+        self.assertIn('DEPLOY-RAN', detail['output'])
+        self.assertEqual(self.as_(self.lead).get(f'/api/ai/deploys/{run.pk}/').status_code, 403)
+        self.assertEqual(self.as_(self.boss).get(self.url('server')).data['branches'], [])  # nothing left to ship
+
+    def test_bad_branches_and_parallel_deploys_are_refused(self):
+        from .models import DeployRun
+        for branch in ('main', 'no/such', '--force', 'a..b'):
+            r = self.as_(self.boss).post(self.url('ship'), {'branch': branch}, format='json')
+            self.assertEqual(r.status_code, 400, branch)
+        DeployRun.objects.create(project_id=self.project['id'], kind='deploy', status='running', started_by=self.boss)
+        r = self.as_(self.boss).post(self.url('deploy'))
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('already running', str(r.data))
+
+    def test_unregistered_checkout_is_refused(self):
+        with __import__('unittest').mock.patch.dict('os.environ', {'PROJ_MANIFESTS': tempfile.mkdtemp()}):
+            r = self.as_(self.boss).post(self.url('deploy'))
+            self.assertEqual(r.status_code, 400)
+            self.assertFalse(self.as_(self.boss).get(self.url('server')).data['registered'])

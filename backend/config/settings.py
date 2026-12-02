@@ -303,6 +303,8 @@ AI_RUN_INLINE = os.getenv('AI_RUN_INLINE') == 'True'  # tests: run sessions in-p
 AI_WORKTREE_DIR = os.getenv('AI_WORKTREE_DIR', str(Path.home() / 'worktrees'))
 # Claude Code plugin directories loaded into agent sessions (os.pathsep-separated), e.g. the server-projects skill.
 AI_PLUGIN_DIRS = [p for p in os.getenv('AI_PLUGIN_DIRS', '').split(os.pathsep) if p]
+# The server-projects `proj` CLI that ships, deploys and restarts projects from the workspace (default: on PATH).
+AI_PROJ_BIN = os.getenv('AI_PROJ_BIN', '')
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TIMEZONE = TIME_ZONE
 # Static schedule below; Celery's default file scheduler persists last-run times here.

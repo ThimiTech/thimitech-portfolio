@@ -163,3 +163,39 @@ class AgentEvent(models.Model):
     class Meta:
         ordering = ['id']
         indexes = [models.Index(fields=['run', 'id'])]
+
+
+class DeployRun(models.Model):
+    """A production operation on an AI-enabled project's server checkout, run through the server-projects skill's
+    `proj` CLI (which holds the deploy lock, backs up before migrations, health-checks and writes the journal).
+    Super admins start these from the workspace: ship a reviewed branch, redeploy, or restart."""
+    class Kind(models.TextChoices):
+        SHIP = 'ship', 'Ship a branch'
+        DEPLOY = 'deploy', 'Deploy'
+        RESTART = 'restart', 'Restart'
+
+    class Status(models.TextChoices):
+        QUEUED = 'queued', 'Queued'
+        RUNNING = 'running', 'Running'
+        SUCCEEDED = 'succeeded', 'Succeeded'
+        FAILED = 'failed', 'Failed'
+
+    ACTIVE = (Status.QUEUED, Status.RUNNING)
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='deploy_runs')
+    task = models.ForeignKey(Task, null=True, blank=True, on_delete=models.SET_NULL, related_name='deploy_runs')
+    kind = models.CharField(max_length=8, choices=Kind.choices)
+    branch = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED, db_index=True)
+    output = models.TextField(blank=True)
+    commit = models.CharField(max_length=40, blank=True)  # live checkout HEAD afterwards
+    started_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='+')
+    pid = models.IntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        constraints = [models.UniqueConstraint(fields=['project'], condition=models.Q(status__in=['queued', 'running']),
+                                               name='one_active_deploy_per_project')]

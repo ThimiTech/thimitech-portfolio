@@ -60,7 +60,60 @@ export interface RunEvent {
 export interface RunDetail extends Run {
   events: RunEvent[];
   can_act: boolean;
+  ship: ShipInfo | null;
 }
+
+/** Production operations (super admin): ship a branch, deploy, restart, all through the server's `proj` CLI. */
+export type DeployKind = "ship" | "deploy" | "restart";
+export type DeployStatus = "queued" | "running" | "succeeded" | "failed";
+export interface DeployRun {
+  id: number;
+  project: number;
+  task: number | null;
+  task_key: string | null;
+  kind: DeployKind;
+  branch: string;
+  status: DeployStatus;
+  commit: string;
+  started_by_name: string | null;
+  created_at: string;
+  ended_at: string | null;
+  updated_at: string;
+  output?: string;
+}
+export interface ReadyBranch {
+  branch: string;
+  ahead: number;
+  behind: number;
+  commit: string;
+  subject: string;
+  date: string | null;
+  task: number | null;
+  task_key: string | null;
+  task_title: string | null;
+  task_status: string | null;
+}
+export interface ServerInfo {
+  project: number;
+  project_name: string;
+  project_key: string;
+  repo_path: string;
+  registered: boolean;
+  status: string;
+  branches: ReadyBranch[];
+  deploys: DeployRun[];
+}
+/** A ticket's branch waiting to ship (`ahead` commits), whether a deploy is running, and the last ship. */
+export interface ShipInfo {
+  branch: string;
+  ahead: number;
+  project: number;
+  busy: number | null;
+  last: { id: number; status: DeployStatus } | null;
+}
+export const DEPLOY_LABEL: Record<DeployStatus, string> = { queued: "Queued", running: "Running", succeeded: "Succeeded", failed: "Failed" };
+export const DEPLOY_TONE: Record<DeployStatus, string> = { queued: "pending", running: "in_progress", succeeded: "done", failed: "rejected" };
+export const DEPLOY_KIND: Record<DeployKind, string> = { ship: "Ship", deploy: "Deploy", restart: "Restart" };
 
 export interface ProjectAgent {
   project: number;
@@ -127,6 +180,7 @@ export interface TaskAI {
   can_see: boolean;
   agent_id: number | null;
   runs: Run[];
+  ship: ShipInfo | null;
 }
 
 export const STATUS_LABEL: Record<RunStatus, string> = {
@@ -179,7 +233,24 @@ export const aiApi = {
   saveSettings: (body: Record<string, unknown>) => api.patch("ai/settings/", body).then((r) => r.data),
 
   task: (id: number) => api.get<TaskAI>(`ai/tasks/${id}/`).then((r) => r.data),
+
+  server: (project: number) => api.get<ServerInfo>(`ai/projects/${project}/server/`).then((r) => r.data),
+  ship: (project: number, branch: string) => api.post<DeployRun>(`ai/projects/${project}/ship/`, { branch }).then((r) => r.data),
+  deploy: (project: number) => api.post<DeployRun>(`ai/projects/${project}/deploy/`).then((r) => r.data),
+  restart: (project: number) => api.post<DeployRun>(`ai/projects/${project}/restart/`).then((r) => r.data),
+  deployRun: (id: number) => api.get<DeployRun>(`ai/deploys/${id}/`).then((r) => r.data),
 };
+
+/** Confirm, then ship a branch to production; resolves to the new operation (or null when cancelled). */
+export async function shipBranch(project: number, branch: string, label: string, confirm: (o: { title: string; body: string; confirmLabel?: string; danger?: boolean }) => Promise<boolean>) {
+  const ok = await confirm({
+    title: `Ship ${label} to production?`,
+    body: `Merges ${branch} into the live checkout and deploys it: the project's checks run, the database is backed up first if migrations changed, the service restarts for a few seconds and the site is health-checked. The ticket moves to Done when it succeeds.`,
+    confirmLabel: "Ship to production",
+    danger: true,
+  });
+  return ok ? aiApi.ship(project, branch) : null;
+}
 
 /** First error message out of a DRF error response. */
 export function errorText(e: unknown, fallback = "Something went wrong."): string {
