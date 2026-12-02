@@ -18,6 +18,7 @@ import InlineCreate from './InlineCreate.vue'
 import Dropdown from './Dropdown.vue'
 import { CATEGORY_META, CHILD_TYPES, FIELD_LABEL, PRIORITIES, PRIORITY_META, TYPE_META, ago, ancestors, categoryOf, parentOptions, rollup } from './meta'
 import { useWorkspace } from './workspace'
+import AIBox from '../../ai/AIBox.vue'
 
 const ws = useWorkspace()
 const task = computed(() => (ws.issueKey ? ws.byKey.get(ws.issueKey) || null : null))
@@ -396,6 +397,8 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
             </template>
           </Dropdown>
         </div>
+
+        <AIBox v-if="!['module', 'epic'].includes(task.type)" :task-id="task.id" @changed="ws.refreshTasks()" />
 
         <dl class="mt-4 rounded-xl border border-ink/10 text-sm">
           <p class="border-b border-ink/10 px-4 py-2.5 text-xs font-semibold">Details</p>

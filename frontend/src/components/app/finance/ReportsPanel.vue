@@ -39,6 +39,8 @@ const REGISTERS = [
   { what: 'categories', label: 'Category summary', hint: 'Totals per category' },
   { what: 'parties', label: 'Party ledger', hint: 'Money in/out per person or company' },
   { what: 'accounts', label: 'Accounts & reconciliation', hint: 'Opening/closing per account, statement match' },
+  { what: 'purchase_register', label: 'Purchase register (VAT)', hint: 'Accepted purchase bills: supplier PAN, taxable, VAT' },
+  { what: 'sales_register', label: 'Sales register (VAT)', hint: 'Accepted sales bills: customer PAN, taxable, VAT' },
 ]
 async function dl(path: string, params: Record<string, string>, label: string) {
   busy.value = label

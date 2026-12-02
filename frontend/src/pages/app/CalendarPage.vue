@@ -28,7 +28,10 @@ const onMq = (e: MediaQueryListEvent) => (isDesktop.value = e.matches);
 onMounted(() => mqDesktop.addEventListener("change", onMq));
 onBeforeUnmount(() => mqDesktop.removeEventListener("change", onMq));
 
-const view = ref<View>(window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month");
+const view = ref<View>(
+  new URLSearchParams(window.location.search).get("view") === "holidays" && isHR.value ? "holidays"
+    : window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month",
+);
 const today = ref(todayNPT());
 const cursor = ref({ year: Number(today.value.slice(0, 4)), month: Number(today.value.slice(5, 7)) - 1 });
 const selected = ref<string | null>(today.value);

@@ -11,6 +11,8 @@ import PasswordModal from "../components/app/org/PasswordModal.vue";
 import { confirmState } from "../components/app/ui/confirm";
 import { toast } from "../components/app/ui/toast";
 import { useTheme } from "../components/app/ui/theme";
+import WorldClocks from "../components/app/ui/WorldClocks.vue";
+import ChatWidget from "../components/app/ai/ChatWidget.vue";
 import { ICONS, ME, activeItem, navFor } from "../components/app/nav";
 import { pageTitle } from "../components/app/ui/crumb";
 import api from "../api/api";
@@ -18,7 +20,12 @@ import api from "../api/api";
 const { user, logout, hasRole } = useAuth();
 const route = useRoute();
 const router = useRouter();
-const { isDark, mode: themeMode, setMode, toggle } = useTheme();
+const { isDark, mode: themeMode, template: themeTemplate, forced: themeForced, setMode, setTemplate, toggle } = useTheme();
+watch(
+  () => user.value?.preferences?.template,
+  (t) => t && t !== themeTemplate.value && setTemplate(t),
+  { immediate: true },
+);
 
 // ── Theme: the user's saved preference wins (synced across devices); toggling saves it ──
 watch(
@@ -41,7 +48,11 @@ const isMe = computed(() => ME.some((i) => route.path === i.to || route.path.sta
 
 // ── Theme: scoped to the workspace so the public site never inherits it ──
 watch(isDark, (d) => document.documentElement.classList.toggle("app-dark", d), { immediate: true });
-onBeforeUnmount(() => document.documentElement.classList.remove("app-dark"));
+watch(themeTemplate, (t) => (document.documentElement.dataset.appTheme = t), { immediate: true });
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove("app-dark");
+  delete document.documentElement.dataset.appTheme;
+});
 
 // ── Sidebar: collapsible on desktop (remembered), drawer on mobile ──
 const COLLAPSE_KEY = "thimi.sidebar.collapsed";
@@ -68,7 +79,7 @@ watch(drawer, async (open) => {
 });
 
 // ── Badges: one nav-counts call, on every route change and every minute while the tab is visible ──
-interface NavCounts { leave_approvals: number; unread_notices: number; overdue_tasks: number; unread_notifications: number; attendance_corrections: number; finance_review: number; new_applications: number; new_inquiries: number }
+interface NavCounts { leave_approvals: number; unread_notices: number; overdue_tasks: number; unread_notifications: number; attendance_corrections: number; finance_review: number; new_applications: number; new_inquiries: number; bills_to_review: number; resource_requests: number }
 const badges = ref<Record<string, number>>({});
 const unreadNotifications = ref(0);
 const BADGE_LABEL: Record<string, string> = {
@@ -76,7 +87,8 @@ const BADGE_LABEL: Record<string, string> = {
   "/app/notices": "unread notices",
   "/app/projects": "overdue tasks",
   "/app/attendance": "attendance corrections to decide",
-  "/app/finance": "ledger lines and claims to review",
+  "/app/finance": "ledger lines, claims and VAT bills to review",
+  "/app/inventory": "resource requests waiting",
   "/app/hiring": "new job applications",
   "/app/inquiries": "new inquiries",
 };
@@ -88,7 +100,8 @@ async function refreshBadges() {
       "/app/notices": data.unread_notices,
       "/app/projects": data.overdue_tasks,
       "/app/attendance": data.attendance_corrections,
-      "/app/finance": data.finance_review,
+      "/app/finance": data.finance_review + (data.bills_to_review ?? 0),
+      "/app/inventory": data.resource_requests ?? 0,
       "/app/hiring": data.new_applications,
       "/app/inquiries": data.new_inquiries,
     };
@@ -188,7 +201,6 @@ const commands = computed<Command[]>(() => [
   ...groups.value.flatMap((g) =>
     g.items.map((i) => ({ id: i.to, label: i.label, group: g.title || "Home", icon: ICONS[i.icon], keywords: i.keywords, to: i.to })),
   ),
-  ...ME.map((i) => ({ id: i.to, label: i.label, group: "Me", icon: ICONS[i.icon], keywords: i.keywords, to: i.to })),
   { id: "act-leave", label: "Apply for leave", group: "Action", icon: ICONS.leave, keywords: "request time off", to: "/app/leave?apply=1" },
   { id: "act-correction", label: "Request attendance correction", group: "Action", icon: ICONS.attendance, keywords: "missed punch fix check in out", to: "/app/attendance?tab=corrections&new=1" },
   { id: "act-theme", label: isDark.value ? "Switch to light mode" : "Switch to dark mode", group: "Action", keywords: "theme dark light appearance", run: toggleTheme },
@@ -346,6 +358,7 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
+          <WorldClocks v-if="user?.preferences?.clocks !== false" class="hidden lg:flex" />
           <button
             type="button"
             class="flex items-center gap-2 rounded-lg border border-ink/12 bg-sheet/60 px-2.5 py-1.5 text-sm text-ink/55 transition hover:border-ink/25 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
@@ -388,7 +401,7 @@ onBeforeUnmount(() => {
               </div>
               <RouterLink v-for="m in ME" :key="m.to" :to="m.to" role="menuitem" class="menu-item" @click="menuOpen = false">{{ m.label }}</RouterLink>
               <div class="my-1 border-t border-dashed border-ink/15" role="separator" />
-              <button type="button" role="menuitem" class="menu-item" @click="toggleTheme">{{ isDark ? "Light mode" : "Dark mode" }}</button>
+              <button v-if="!themeForced" type="button" role="menuitem" class="menu-item" @click="toggleTheme">{{ isDark ? "Light mode" : "Dark mode" }}</button>
               <button type="button" role="menuitem" class="menu-item" @click="changePassword">Change password</button>
               <div class="my-1 border-t border-dashed border-ink/15" role="separator" />
               <button type="button" role="menuitem" class="menu-item menu-danger" @click="signOut">Sign out</button>
@@ -434,6 +447,7 @@ onBeforeUnmount(() => {
     <CommandPalette :open="paletteOpen" :commands="commands" @close="paletteOpen = false" @select="runCommand" />
     <PasswordModal :open="pwOpen" @close="pwOpen = false" @saved="pwOpen = false; toast.success('Password changed.')" />
     <ToastHost />
+    <ChatWidget v-if="user?.ai?.chat" />
     <!-- mounted on demand so it teleports after (= above) any open Modal -->
     <ConfirmHost v-if="confirmState.open" />
   </div>

@@ -22,7 +22,7 @@ from .serializers import (
 
 User = get_user_model()
 TAG = ['Org & staff profiles']
-STAFF_ROLES = [r for r in User.RANK if User.RANK[r] >= User.RANK['employee']]
+STAFF_ROLES = [r for r in User.RANK if User.RANK[r] >= User.RANK['employee'] and r != User.Role.AGENT]  # people, not the Claude bot
 PARSERS = [JSONParser, MultiPartParser, FormParser]
 
 

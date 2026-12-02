@@ -1,11 +1,13 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import (AccountViewSet, CategoryViewSet, ExpenseViewSet, ExportView, FiscalYearViewSet, InvoiceViewSet, ProjectOptionsView,
+from .views import (BillViewSet, MyBillViewSet, AccountViewSet, CategoryViewSet, ExpenseViewSet, ExportView, FiscalYearViewSet, InvoiceViewSet, ProjectOptionsView,
                     MyExpenseViewSet, MyPayslipViewSet, PayslipViewSet, ReportView, SalaryViewSet, StatementViewSet,
                     SummaryView, TransactionViewSet)
 router = DefaultRouter()
 router.register('my-payslips', MyPayslipViewSet, basename='finance-my-payslip')
 router.register('my-expenses', MyExpenseViewSet, basename='finance-my-expense')
+router.register('my-bills', MyBillViewSet, basename='finance-my-bill')
+router.register('bills', BillViewSet, basename='finance-bill')
 router.register('salaries', SalaryViewSet, basename='finance-salary')
 router.register('payslips', PayslipViewSet, basename='finance-payslip')
 router.register('expenses', ExpenseViewSet, basename='finance-expense')

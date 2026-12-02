@@ -4,7 +4,9 @@ import api from '@/api/api'
 import AssetDialog from '@/components/app/inventory/AssetDialog.vue'
 import AssignmentDialog from '@/components/app/inventory/AssignmentDialog.vue'
 import CategoriesPanel from '@/components/app/inventory/CategoriesPanel.vue'
+import RequestsPanel from '@/components/app/inventory/RequestsPanel.vue'
 import PageHeader from '@/components/app/ui/PageHeader.vue'
+import Modal from '@/components/app/ui/Modal.vue'
 import TabBar from '@/components/app/ui/TabBar.vue'
 import DataTable, { type Column } from '@/components/app/ui/DataTable.vue'
 import EmptyState from '@/components/app/ui/EmptyState.vue'
@@ -27,7 +29,7 @@ const summary = ref<InventorySummary | null>(null)
 const loading = ref(true)
 const refreshing = ref(false)
 const error = ref('')
-const TABS = ['Assets', 'Assignments', 'Categories'].map((id) => ({ id, label: id }))
+const TABS = ['Assets', 'Assignments', 'Requests', 'Categories'].map((id) => ({ id, label: id }))
 const tab = useTabQuery(() => TABS.map((t) => t.id), 'Assets')
 const status = ref('all')
 const editor = ref(false)
@@ -35,6 +37,7 @@ const selected = ref<Asset | null>(null)
 const assignmentAsset = ref<Asset | null>(null)
 const assignmentMode = ref<'assign' | 'return'>('assign')
 const historyAsset = ref<Asset | null>(null)
+const photoOf = ref<Asset | null>(null)
 const STATUSES = ['available', 'assigned', 'maintenance', 'retired']
 
 // Both registers are paged, searched and sorted on the server.
@@ -103,7 +106,7 @@ onMounted(() => load(true))
     <PageHeader
       eyebrow="Administration · Inventory"
       title="Inventory"
-      description="The asset register, handovers, and the full return history."
+      description="The asset register with photos, handovers, staff requests, and the full return history."
     >
       <template #actions>
         <button
@@ -172,8 +175,18 @@ onMounted(() => load(true))
             </template>
             <template #cell-tag="{ row }"><span class="readout text-xs text-flag">{{ row.tag }}</span></template>
             <template #cell-name="{ row }">
-              <span class="font-medium text-ink">{{ row.name }}</span>
-              <span class="block text-xs text-ink/55">{{ row.serial_number || 'No serial' }} · {{ row.location || 'No location' }}</span>
+              <span class="flex items-center gap-3">
+                <button v-if="row.photo_url" type="button" class="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-ink/10" :aria-label="`View photo of ${row.name}`" @click="photoOf = row">
+                  <img :src="row.photo_url" alt="" class="h-full w-full object-cover" loading="lazy" />
+                </button>
+                <span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-dashed border-ink/15 text-ink/25" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-8 8" /></svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="font-medium text-ink">{{ row.name }}</span>
+                  <span class="block text-xs text-ink/55">{{ row.serial_number || 'No serial' }} · {{ row.location || 'No location' }}</span>
+                </span>
+              </span>
             </template>
             <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
             <template #cell-assigned_to="{ row }">
@@ -248,6 +261,7 @@ onMounted(() => load(true))
           </template>
         </DataTable>
       </section>
+      <RequestsPanel v-else-if="tab === 'Requests'" @changed="load()" />
       <CategoriesPanel v-else :categories="categories" @changed="load()" />
     </div>
     <AssetDialog
@@ -256,7 +270,9 @@ onMounted(() => load(true))
       :categories="categories"
       @close="editor = false"
       @saved="load()"
-    /><AssignmentDialog
+    /><Modal :open="!!photoOf" :title="photoOf ? `${photoOf.tag} · ${photoOf.name}` : ''" width="max-w-3xl" @close="photoOf = null">
+      <img v-if="photoOf?.photo_url" :src="photoOf.photo_url" :alt="`Photo of ${photoOf.name}`" class="mx-auto max-h-[70vh] rounded-lg object-contain" />
+    </Modal><AssignmentDialog
       :asset="assignmentAsset"
       :staff="staff"
       :mode="assignmentMode"

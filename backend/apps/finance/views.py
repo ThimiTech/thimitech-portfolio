@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, OuterRef, Q, Subquery, Sum, Value
@@ -6,7 +7,7 @@ from django.db.models.deletion import ProtectedError
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -18,10 +19,11 @@ from apps.permissions.permissions import IsEmployee, IsFinance, IsSuperAdmin
 from config.pagination import ServerListMixin
 from . import exports, reports
 from .fiscal import current_fy, fy_of, fy_range, parse_fy, recent_fys
-from .models import (Account, Category, Expense, FiscalYearClose, Invoice, Payslip, SalaryStructure, Statement,
+from .models import (Account, Bill, Category, Expense, FiscalYearClose, Invoice, Payslip, SalaryStructure, Statement,
                      Transaction)
-from .services import assert_open, import_rows, match_payments, new_payslip, parse_statement, summary_payload
-from .serializers import (AccountSerializer, BulkSerializer, CategorySerializer, DecisionSerializer, ExpenseSerializer,
+from .services import (apply_attendance, apply_statutory, assert_open, attendance_days, attendance_snapshot, import_rows,
+                       match_payments, new_payslip, parse_statement, summary_payload)
+from .serializers import (BillDecisionSerializer, BillSerializer, MyBillSerializer, AccountSerializer, BulkSerializer, CategorySerializer, DecisionSerializer, ExpenseSerializer,
                           FinanceSummarySerializer, FiscalYearCloseSerializer, GenerateSerializer, ImportSerializer,
                           InvoiceSerializer, MyExpenseSerializer, MyPayslipSerializer, PaymentSerializer,
                           PayslipSerializer, PeriodSerializer, SalarySerializer, StatementSerializer,
@@ -189,7 +191,8 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
             raise ValidationError('This salary structure is inactive.')
         if Payslip.objects.filter(employee=salary.employee, period=d['period']).exists():
             raise ValidationError('A payslip already exists for this employee and month, including void records.')
-        slip = new_payslip(salary, d['period'], request.user, d.get('working_days'), d.get('days_worked'), d.get('bonus'))
+        slip = new_payslip(salary, d['period'], request.user, d.get('working_days'), d.get('days_worked'), d.get('bonus'),
+                           from_attendance=d.get('from_attendance'))
         return Response(self.get_serializer(slip).data, status=201)
 
     @extend_schema(request=PeriodSerializer)
@@ -199,7 +202,7 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
         """Draft payslips for every active salary structure effective in the month that has none yet."""
         s = PeriodSerializer(data=request.data)
         s.is_valid(raise_exception=True)
-        period, wd = s.validated_data['period'], s.validated_data.get('working_days')
+        period, wd, auto = s.validated_data['period'], s.validated_data.get('working_days'), s.validated_data.get('from_attendance')
         created, skipped = [], []
         for salary in SalaryStructure.objects.select_for_update().filter(
                 active=True, employee__is_active=True, effective_from__lte=reports.month_end(period)).exclude(
@@ -210,8 +213,57 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
             elif Payslip.objects.filter(employee=salary.employee, period=period).exists():
                 skipped.append(f'{name} (already has one)')
             else:
-                created.append(new_payslip(salary, period, request.user, wd, wd).pk)
+                created.append(new_payslip(salary, period, request.user, wd, wd, from_attendance=auto).pk)
         return Response({'created': len(created), 'skipped': skipped}, status=201 if created else 200)
+
+    @extend_schema(request=None, responses=PayslipSerializer)
+    @action(detail=True, methods=['post'])
+    @transaction.atomic
+    def reopen(self, request, pk=None):
+        """Issued (not yet paid) -> draft, so its numbers can be corrected; the employee no longer sees it until reissued."""
+        slip = self.get_object()
+        if slip.status != 'issued':
+            raise ValidationError('Only issued, unpaid payslips can be reopened. Void a paid one and generate it again.')
+        slip.status, slip.issued_at = 'draft', None
+        slip.save(update_fields=['status', 'issued_at'])
+        push([slip.employee], 'payslip_issued', f'Your payslip for {slip.period:%B %Y} is being corrected',
+             'HR reopened it to fix the figures. You will be notified when it is issued again.', '/app/my-pay', exclude=request.user)
+        return Response(self.get_serializer(slip).data)
+
+    @extend_schema(parameters=[OpenApiParameter('period', OpenApiTypes.DATE, description='First day of the month')],
+                   responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=['get'])
+    def attendance(self, request):
+        """Preview: each active salary's paid days for the month from attendance and leave, and the pay that gives."""
+        s = PeriodSerializer(data={'period': request.query_params.get('period')})
+        s.is_valid(raise_exception=True)
+        period = s.validated_data['period']
+        rows = []
+        for salary in SalaryStructure.objects.filter(active=True, employee__is_active=True,
+                                                     effective_from__lte=reports.month_end(period)).exclude(
+                employee__role='guest').select_related('employee__profile'):
+            days = attendance_days(salary.employee, period)
+            slip = apply_attendance(Payslip(basic=salary.basic, allowances=salary.allowances, deductions=salary.deductions), days)
+            apply_statutory(slip, salary.ssf_enrolled)
+            rows.append({'employee': salary.employee_id, 'employee_name': salary.employee.get_full_name() or salary.employee.email,
+                         **attendance_snapshot(days), 'earned': str(slip.earned), 'net': str(slip.net)})
+        return Response({'period': period, 'rows': rows})
+
+    @extend_schema(request=None, responses=PayslipSerializer)
+    @action(detail=True, methods=['post'], url_path='recalculate-attendance')
+    @transaction.atomic
+    def recalculate_attendance(self, request, pk=None):
+        """Redo a draft's paid days from attendance and leave, then SSF and TDS."""
+        slip = self.get_object()
+        if slip.status != 'draft':
+            raise ValidationError('Only drafts can be recalculated.')
+        apply_attendance(slip, attendance_days(slip.employee, slip.period))
+        st = getattr(slip.employee, 'salary_structure', None)
+        apply_statutory(slip, bool(st and st.ssf_enrolled))
+        if slip.net < 0:
+            raise ValidationError('Deductions would exceed pay for this month. Lower the other deductions first.')
+        slip.save(update_fields=['working_days', 'days_worked', 'attendance', 'ssf_employee', 'ssf_employer', 'tds'])
+        return Response(self.get_serializer(slip).data)
 
     @extend_schema(request=PeriodSerializer)
     @action(detail=False, methods=['post'], url_path='issue-month')
@@ -549,7 +601,7 @@ class ReportView(APIView):
 
 @extend_schema(tags=['Finance'])
 class ExportView(APIView):
-    """GET /api/finance/export/?what=ledger|payroll|statutory|claims|invoices|categories|parties|accounts|book&type=csv|xlsx&fy=&period=
+    """GET /api/finance/export/?what=ledger|payroll|statutory|claims|invoices|categories|parties|accounts|purchase_register|sales_register|book&type=csv|xlsx&fy=&period=
     GET /api/finance/export/audit-pack/?fy= -> zip for the CA (workbook + README + that year's documents)."""
     permission_classes = [IsFinance]
 
@@ -578,3 +630,173 @@ class ProjectOptionsView(APIView):
     def get(self, request):
         from apps.pm.models import Project
         return Response(list(Project.objects.order_by('name').values('id', 'name')))
+
+
+# ---------------------------------------------------------------- bills
+
+def finance_users():
+    from django.contrib.auth import get_user_model
+    return get_user_model().objects.filter(is_active=True).filter(Q(role='accountant') | Q(role__in=['hr_admin', 'super_admin']))
+
+
+def bill_filters(qs, params, request):
+    for f in ('kind', 'status'):
+        if params.get(f):
+            qs = qs.filter(**{f: params[f]})
+    for f in ('project', 'submitted_by', 'expense'):
+        if params.get(f, '').isdigit():
+            qs = qs.filter(**{f'{f}_id': params[f]})
+    if params.get('fy'):
+        qs = qs.filter(bill_date__range=fy_range(fy_param(request)))
+    return qs
+
+
+def replace_file(serializer, **extra):
+    """Save, then delete the bill's previous picture if a new one replaced it."""
+    old = serializer.instance.file.name if 'file' in serializer.validated_data else ''
+    bill = serializer.save(**extra)
+    if old and old != bill.file.name:
+        bill.file.storage.delete(old)
+    return bill
+
+
+class BillFileMixin:
+    @extend_schema(responses={(200, 'application/octet-stream'): OpenApiTypes.BINARY})
+    @action(detail=True, methods=['get'])
+    def file(self, request, pk=None):
+        from django.http import Http404
+        from apps.pm.views import serve_document
+        bill = self.get_object()
+        if not bill.file:
+            raise Http404
+        return serve_document(bill, download=request.query_params.get('download') == '1')
+
+
+@extend_schema(tags=['Finance'])
+class BillViewSet(BillFileMixin, ServerListMixin, viewsets.ModelViewSet):
+    """Purchase and sales bills (the VAT registers). Bills finance enters are accepted at once; staff submissions
+    wait in `?status=submitted` for accept / reject. The picture is served only through `{id}/file/`."""
+    permission_classes = [IsFinance]
+    serializer_class = BillSerializer
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+    search_fields = ['bill_number', 'party_name', 'party_pan', 'description']
+    ordering_fields = ['bill_date', 'taxable_amount', 'status', 'party_name', 'created_at']
+    status_choices = Bill.Status.values
+
+    def get_queryset(self):
+        qs = Bill.objects.select_related('submitted_by', 'reviewed_by', 'project')
+        return bill_filters(qs, self.request.query_params, self.request)
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, status=Bill.Status.ACCEPTED, reviewed_by=self.request.user,
+                        reviewed_at=timezone.now())
+
+    def perform_update(self, serializer):
+        replace_file(serializer)
+
+    def perform_destroy(self, bill):
+        assert_open(bill.bill_date)
+        bill.file.delete(save=False)
+        bill.delete()
+
+    def decide(self, request, status):
+        bill = self.get_object()
+        forbid_self(request, bill.submitted_by_id)
+        if bill.status == status:
+            raise ValidationError(f'This bill is already {status}.')
+        assert_open(bill.bill_date)
+        data = BillDecisionSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if status == Bill.Status.REJECTED and not data.validated_data['note'].strip():
+            raise ValidationError({'note': 'Say why the bill was rejected, so it can be fixed.'})
+        bill.status, bill.review_note = status, data.validated_data['note']
+        bill.reviewed_by, bill.reviewed_at = request.user, timezone.now()
+        bill.save(update_fields=['status', 'review_note', 'reviewed_by', 'reviewed_at', 'updated_at'])
+        if bill.submitted_by_id:
+            push([bill.submitted_by], 'bill_decided', f'Your bill {bill.bill_number} from {bill.party_name[:60]} was {status}',
+                 bill.review_note or f'{bill.currency} {bill.total}', '/app/my-pay?tab=bills', exclude=request.user)
+        return Response(self.get_serializer(bill).data)
+
+    @extend_schema(request=BillDecisionSerializer)
+    @action(detail=True, methods=['post'])
+    @transaction.atomic
+    def accept(self, request, pk=None):
+        return self.decide(request, Bill.Status.ACCEPTED)
+
+    @extend_schema(request=BillDecisionSerializer)
+    @action(detail=True, methods=['post'])
+    @transaction.atomic
+    def reject(self, request, pk=None):
+        return self.decide(request, Bill.Status.REJECTED)
+
+    @extend_schema(parameters=[OpenApiParameter('fy', str)], responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=['get'])
+    def register(self, request):
+        """VAT summary of accepted bills by Nepali month: purchase VAT (credit) against sales VAT, and what is payable."""
+        from .fiscal import fy_months
+        fy = fy_param(request)
+        start, end = fy_range(fy)
+        bills = Bill.objects.filter(status=Bill.Status.ACCEPTED, bill_date__range=(start, end))
+        zero = lambda: {'count': 0, 'taxable': Decimal('0'), 'vat': Decimal('0'), 'exempt': Decimal('0')}  # noqa: E731
+        months = [{'label': m['label'], 'start': m['start'], 'end': m['end'], 'purchase': zero(), 'sales': zero()} for m in fy_months(fy)]
+        for b in bills:
+            m = next(m for m in months if m['start'] <= b.bill_date <= m['end'])
+            row = m[b.kind]
+            row['count'] += 1
+            row['taxable'] += b.taxable_amount
+            row['vat'] += b.vat_amount
+            row['exempt'] += b.exempt_amount
+        totals = {'purchase': zero(), 'sales': zero()}
+        for m in months:
+            for k in ('purchase', 'sales'):
+                for f in ('count', 'taxable', 'vat', 'exempt'):
+                    totals[k][f] += m[k][f]
+            m['vat_payable'] = m['sales']['vat'] - m['purchase']['vat']
+        out = lambda d: {k: (str(v) if isinstance(v, Decimal) else v) for k, v in d.items()}  # noqa: E731
+        return Response({
+            'fy': fy,
+            'months': [{'label': m['label'], 'start': m['start'], 'end': m['end'], 'purchase': out(m['purchase']),
+                        'sales': out(m['sales']), 'vat_payable': str(m['vat_payable'])} for m in months],
+            'totals': {'purchase': out(totals['purchase']), 'sales': out(totals['sales']),
+                       'vat_payable': str(totals['sales']['vat'] - totals['purchase']['vat'])},
+            'awaiting_review': Bill.objects.filter(status=Bill.Status.SUBMITTED).count(),
+        })
+
+
+@extend_schema(tags=['Finance'])
+class MyBillViewSet(BillFileMixin, viewsets.ModelViewSet):
+    """My bills: VAT bills made out to the company that I paid for or collected. Submit a photo, fix and resubmit
+    a rejected one, or withdraw it while it is still awaiting review."""
+    permission_classes = [IsEmployee]
+    serializer_class = MyBillSerializer
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
+    pagination_class = None
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Bill.objects.none()
+        return Bill.objects.filter(submitted_by=self.request.user).select_related('project')
+
+    def notify(self, bill, verb):
+        push(finance_users(), 'bill_submitted', f'{self.request.user.full_name} {verb} a VAT bill from {bill.party_name[:60]}',
+             f'{bill.bill_number} · {bill.currency} {bill.total}', '/app/finance?tab=bills&status=submitted',
+             exclude=self.request.user)
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        bill = serializer.save(submitted_by=self.request.user, created_by=self.request.user, status=Bill.Status.SUBMITTED)
+        self.notify(bill, 'submitted')
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        if serializer.instance.status == Bill.Status.ACCEPTED:
+            raise ValidationError('This bill was accepted. Ask finance to change it.')
+        bill = replace_file(serializer, status=Bill.Status.SUBMITTED, review_note='', reviewed_by=None, reviewed_at=None)
+        self.notify(bill, 'resubmitted')
+
+    def perform_destroy(self, bill):
+        if bill.status == Bill.Status.ACCEPTED:
+            raise ValidationError('Accepted bills stay on record. Ask finance if this one is wrong.')
+        bill.file.delete(save=False)
+        bill.delete()

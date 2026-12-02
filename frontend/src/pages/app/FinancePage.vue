@@ -11,6 +11,7 @@ import LedgerPanel from '@/components/app/finance/LedgerPanel.vue'
 import PayrollPanel from '@/components/app/finance/PayrollPanel.vue'
 import ExpensePanel from '@/components/app/finance/ExpensePanel.vue'
 import InvoicePanel from '@/components/app/finance/InvoicePanel.vue'
+import BillsPanel from '@/components/app/finance/BillsPanel.vue'
 import ReportsPanel from '@/components/app/finance/ReportsPanel.vue'
 import SetupPanel from '@/components/app/finance/SetupPanel.vue'
 import { fiscalYear, loadLookups, type FiscalYear } from '@/components/app/finance/finance'
@@ -22,6 +23,7 @@ const TABS = [
   { id: 'ledger', label: 'Bank & cash' },
   { id: 'payroll', label: 'Payroll' },
   { id: 'claims', label: 'Staff claims' },
+  { id: 'bills', label: 'VAT bills' },
   { id: 'invoices', label: 'Invoices' },
   { id: 'reports', label: 'Reports & export' },
   { id: 'setup', label: 'Setup' },
@@ -58,7 +60,7 @@ function go(t: string, query: Record<string, string> = {}) {
 <template>
   <div>
     <PageHeader eyebrow="Administration · Books" title="Finance"
-      description="Bank and cash books, payroll with SSF and TDS, staff claims, invoices, and everything your CA needs.">
+      description="Bank and cash books, payroll with SSF and TDS, staff claims, VAT bills, invoices, and everything your CA needs.">
       <template #actions>
         <label class="sr-only" for="fin-fy">Fiscal year</label>
         <select id="fin-fy" v-model="fiscalYear" class="input w-auto font-mono text-sm" :disabled="loading">
@@ -77,6 +79,7 @@ function go(t: string, query: Record<string, string> = {}) {
       <LedgerPanel v-else-if="tab === 'ledger'" :fy="fiscalYear" />
       <PayrollPanel v-else-if="tab === 'payroll'" :fy="fiscalYear" />
       <ExpensePanel v-else-if="tab === 'claims'" />
+      <BillsPanel v-else-if="tab === 'bills'" :fy="fiscalYear" />
       <InvoicePanel v-else-if="tab === 'invoices'" />
       <ReportsPanel v-else-if="tab === 'reports'" :fy="fiscalYear" />
       <SetupPanel v-else :years="years" @changed="load" />

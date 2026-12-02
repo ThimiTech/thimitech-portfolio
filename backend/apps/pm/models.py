@@ -180,6 +180,8 @@ class Document(models.Model):
     size = models.PositiveIntegerField(default=0, editable=False)
     public = models.BooleanField(default=False)
     classification = classification_field()
+    summary = models.TextField(blank=True, max_length=2000,
+                               help_text='Shown in place of the content to people below its access level.')
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='pm_documents')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -199,6 +201,8 @@ class Note(models.Model):
     body = models.TextField(blank=True, max_length=200_000)
     pinned = models.BooleanField(default=False)
     classification = classification_field()
+    summary = models.TextField(blank=True, max_length=2000,
+                               help_text='Shown in place of the content to people below its access level.')
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='pm_notes')
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -260,3 +264,14 @@ class TaskActivity(models.Model):
     class Meta:
         ordering = ['-at', '-id']
         indexes = [models.Index(fields=['task', '-at'])]
+
+
+class ProjectPin(models.Model):
+    """A project someone pinned to their dashboard. Personal, so not audited."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='project_pins')
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='pins')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        constraints = [models.UniqueConstraint(fields=['user', 'project'], name='one_pin_per_user_project')]

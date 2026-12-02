@@ -67,6 +67,47 @@ html.app-dark .keep-ink {
   --color-flag: #d4693f;
 }
 
+/* ── Theme templates (Settings → Appearance) ───────────────────────────────
+   AppLayout sets html[data-app-theme] while the workspace is mounted. Light palettes first; the
+   `.app-dark` rules re-tint the dark surfaces and accents for templates that follow dark mode. */
+html[data-app-theme="glacier"] {
+  --color-ink: #16202a; --color-ink-2: #1f2b36; --color-paper: #eef2f5; --color-sheet: #f8fafc; --color-panel: #dde5ec;
+  --color-river: #4a6378; --color-contour: #6b8fa8; --color-contour-ink: #3f6680; --color-flag: #1f6f9f;
+  --color-sky: #3b6f8c; --color-moss: #3d7a5a;
+}
+html[data-app-theme="rhododendron"] {
+  --color-ink: #241417; --color-ink-2: #301b1f; --color-paper: #f8eff0; --color-sheet: #fdf8f8; --color-panel: #f0dfe1;
+  --color-river: #7d5560; --color-contour: #b57a86; --color-contour-ink: #8f4f5d; --color-flag: #b8264a;
+  --color-sky: #5b6d8a;
+}
+html[data-app-theme="terai"] {
+  --color-ink: #162016; --color-ink-2: #1f2b1f; --color-paper: #eef2e8; --color-sheet: #f9fbf5; --color-panel: #dfe7d4;
+  --color-river: #5c6f4a; --color-contour: #8fa06a; --color-contour-ink: #5f7040; --color-flag: #2f7d3a;
+  --color-sky: #3f6f72; --color-moss: #4b7d3c;
+}
+html[data-app-theme="contrast"] {
+  --color-ink: #000000; --color-ink-2: #111111; --color-paper: #ffffff; --color-sheet: #ffffff; --color-panel: #e6e6e6;
+  --color-river: #333333; --color-contour: #555555; --color-contour-ink: #4a3500; --color-flag: #b00020;
+  --color-moss: #1b5e20; --color-rust: #b00020; --color-sky: #0b4f6c;
+}
+html.app-dark[data-app-theme="glacier"] {
+  --color-paper: #10161b; --color-sheet: #171f26; --color-panel: #232e38; --color-ink: #e2e9ef; --color-ink-2: #c8d3dc;
+  --color-river: #9db4c8; --color-contour: #8fb3cc; --color-contour-ink: #a9c8dc; --color-flag: #5fa8d3; --color-sky: #8fc0d8;
+}
+html.app-dark[data-app-theme="rhododendron"] {
+  --color-paper: #191214; --color-sheet: #22191c; --color-panel: #33252a; --color-ink: #f1e4e6; --color-ink-2: #dccbce;
+  --color-river: #c9a0aa; --color-contour: #d39aa6; --color-contour-ink: #e0aab5; --color-flag: #e0587a;
+}
+html.app-dark[data-app-theme="terai"] {
+  --color-paper: #121711; --color-sheet: #1a2119; --color-panel: #273125; --color-ink: #e4ebdf; --color-ink-2: #cbd5c4;
+  --color-river: #a9bc94; --color-contour: #b5c78c; --color-contour-ink: #c3d39c; --color-flag: #6fbf7a; --color-moss: #92c383;
+}
+html.app-dark[data-app-theme="midnight"] {
+  --color-paper: #0f1420; --color-sheet: #161d2c; --color-panel: #222b3d; --color-ink: #e3e8f2; --color-ink-2: #c9d2e3;
+  --color-river: #9fb0cc; --color-contour: #c9a46e; --color-contour-ink: #d7b07a; --color-flag: #4a7fe0;
+  --color-sky: #8db3e0; --color-moss: #8fc29b; --color-rust: #ef8a73;
+}
+
 /* Composable utilities (usable in @apply and in markup) */
 @utility ledger-label {
   /* Small-caps mono label: section eyebrows, table heads, field labels */

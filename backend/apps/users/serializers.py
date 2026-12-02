@@ -1,3 +1,4 @@
+import json
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
@@ -77,22 +78,53 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         attrs['user'] = user
         return attrs
 
+PREFERENCE_KEYS = {'template', 'dashboard', 'clocks'}
+THEME_TEMPLATES = ['ledger', 'glacier', 'rhododendron', 'terai', 'midnight', 'contrast']
+
+
 class MeSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(read_only=True)
     department = serializers.SerializerMethodField()
     designation = serializers.SerializerMethodField()
     photo = serializers.SerializerMethodField()
+    ai = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'email', 'username', 'first_name', 'last_name', 'full_name',
-            'role', 'clearance', 'is_staff', 'department', 'designation', 'photo', 'theme',
+            'role', 'clearance', 'is_staff', 'department', 'designation', 'photo', 'theme', 'preferences', 'ai',
         ]
         read_only_fields = ['id', 'email', 'username', 'role', 'clearance', 'is_staff']
 
+    def validate_preferences(self, value):
+        """Merged into what is stored, so a client can PATCH one key. Only known keys, small values."""
+        if not isinstance(value, dict) or set(value) - PREFERENCE_KEYS:
+            raise serializers.ValidationError(f'Use only: {", ".join(sorted(PREFERENCE_KEYS))}.')
+        if 'template' in value and value['template'] not in THEME_TEMPLATES:
+            raise serializers.ValidationError({'template': f'Choose one of: {", ".join(THEME_TEMPLATES)}.'})
+        if 'clocks' in value and not isinstance(value['clocks'], bool):
+            raise serializers.ValidationError({'clocks': 'Use true or false.'})
+        if 'dashboard' in value:
+            d = value['dashboard']
+            ok = isinstance(d, dict) and set(d) <= {'order', 'hidden', 'size'}
+            ok = ok and all(isinstance(d.get(k, []), list) and all(isinstance(i, str) and len(i) <= 40 for i in d.get(k, []))
+                            for k in ('order', 'hidden'))
+            ok = ok and isinstance(d.get('size', {}), dict) and all(
+                isinstance(k, str) and len(k) <= 40 and v in (1, 2, 3) for k, v in d.get('size', {}).items())
+            if not ok or len(d.get('order', [])) > 50:
+                raise serializers.ValidationError({'dashboard': 'Send {order: [ids], hidden: [ids], size: {id: 1|2|3}}.'})
+        merged = {**(self.instance.preferences if self.instance else {}), **value}
+        if len(json.dumps(merged)) > 8000:
+            raise serializers.ValidationError('Preferences are too large.')
+        return merged
+
     def _profile(self, user):
         return getattr(user, 'profile', None)
+
+    def get_ai(self, user) -> dict:
+        from apps.ai.access import flags
+        return flags(user)
 
     def get_department(self, user):
         p = self._profile(user)

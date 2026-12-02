@@ -6,6 +6,7 @@ import DataTable, { type Column } from "../../components/app/ui/DataTable.vue";
 import StatusPill from "../../components/app/ui/StatusPill.vue";
 import LoadError from "../../components/app/org/LoadError.vue";
 import MyClaims from "../../components/app/finance/MyClaims.vue";
+import MyBills from "../../components/app/finance/MyBills.vue";
 import { errorMessage } from "../../components/app/pm/pm";
 import { amount, money, monthLabel, type MyPayslip } from "../../components/app/finance/finance";
 
@@ -51,7 +52,7 @@ const columns: Column<MyPayslip>[] = [
 <template>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-8">
     <div>
-      <PageHeader eyebrow="Self-service" title="My pay" description="Your payslips, yearly totals for tax and SSF, and expense claims.">
+      <PageHeader eyebrow="Self-service" title="My pay" description="Your payslips, yearly totals for tax and SSF, expense claims and VAT bills.">
         <template #actions>
           <RouterLink to="/app/drive?view=mine" class="btn-ghost">My documents →</RouterLink>
         </template>
@@ -93,5 +94,6 @@ const columns: Column<MyPayslip>[] = [
       </DataTable>
     </div>
     <MyClaims />
+    <MyBills />
   </div>
 </template>

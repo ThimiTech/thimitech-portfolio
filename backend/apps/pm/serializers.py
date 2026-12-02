@@ -87,6 +87,7 @@ class ProjectSerializer(serializers.ModelSerializer):
     boards = BoardSerializer(many=True, read_only=True)
     progress = serializers.SerializerMethodField()
     can_manage = serializers.SerializerMethodField()
+    pinned = serializers.SerializerMethodField(help_text='On my dashboard.')
     cover = serializers.ImageField(required=False, allow_null=True)
     remove_cover = serializers.BooleanField(write_only=True, required=False, default=False)
 
@@ -94,8 +95,14 @@ class ProjectSerializer(serializers.ModelSerializer):
         model = Project
         fields = ['id', 'name', 'key', 'description', 'lead', 'members', 'people', 'start_date', 'due_date', 'archived', 'health',
                   'visibility', 'slug', 'tagline', 'cover', 'remove_cover', 'story', 'tech', 'public_sections', 'published_at',
-                  'created_at', 'updated_at', 'boards', 'progress', 'can_manage']
+                  'created_at', 'updated_at', 'boards', 'progress', 'can_manage', 'pinned']
         read_only_fields = ['created_at', 'updated_at', 'published_at']
+
+    def get_pinned(self, project) -> bool:
+        if hasattr(project, 'is_pinned'):
+            return project.is_pinned
+        request = self.context.get('request')
+        return bool(request and project.pins.filter(user=request.user).exists())
 
     def validate_cover(self, value):
         if value and value.size > MAX_COVER_BYTES:
@@ -332,7 +339,7 @@ class DocumentSerializer(ClassifiedMixin, MemberChildSerializer):
 
     class Meta:
         model = Document
-        fields = ['id', 'project', 'title', 'folder', 'description', 'file', 'url', 'extension', 'size', 'public', 'classification',
+        fields = ['id', 'project', 'title', 'folder', 'description', 'file', 'url', 'extension', 'size', 'public', 'classification', 'summary',
                   'uploaded_by', 'uploaded_by_name', 'can_edit', 'created_at', 'updated_at']
         read_only_fields = ['size', 'uploaded_by', 'created_at', 'updated_at']
 
@@ -376,7 +383,7 @@ class NoteSerializer(ClassifiedMixin, MemberChildSerializer):
 
     class Meta:
         model = Note
-        fields = ['id', 'project', 'title', 'body', 'pinned', 'classification', 'author', 'author_name', 'updated_by_name', 'created_at', 'updated_at']
+        fields = ['id', 'project', 'title', 'body', 'pinned', 'classification', 'summary', 'author', 'author_name', 'updated_by_name', 'created_at', 'updated_at']
         read_only_fields = ['author', 'created_at', 'updated_at']
 
     def get_author_name(self, note) -> str:

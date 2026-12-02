@@ -25,7 +25,10 @@ export interface PersonRef {
 
 export interface Balance {
   leave_type: LeaveTypeRef;
+  /** yearly allowance including HR adjustments */
   quota: number;
+  /** days HR added (+) or took off (-) this year */
+  adjusted?: number;
   used: number;
   pending: number;
   /** quota - used; null when the type has no fixed quota. */

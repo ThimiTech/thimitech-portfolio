@@ -1,3 +1,4 @@
+from decimal import Decimal
 import re
 
 from django.db.models import Q
@@ -6,7 +7,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from . import services
-from .models import LeaveRequest, LeaveType
+from .models import LeaveAdjustment, LeaveRequest, LeaveType
 
 
 class LeaveUserSerializer(serializers.Serializer):
@@ -132,6 +133,8 @@ class RejectSerializer(serializers.Serializer):
 class BalanceSerializer(serializers.Serializer):
     leave_type = LeaveTypeBriefSerializer()
     quota = serializers.DecimalField(max_digits=6, decimal_places=1, coerce_to_string=False)
+    adjusted = serializers.DecimalField(max_digits=6, decimal_places=1, coerce_to_string=False,
+                                        help_text='Days HR added (+) or took off (-) for this person this year')
     used = serializers.DecimalField(max_digits=6, decimal_places=1, coerce_to_string=False)
     pending = serializers.DecimalField(max_digits=6, decimal_places=1, coerce_to_string=False)
     remaining = serializers.DecimalField(max_digits=6, decimal_places=1, coerce_to_string=False, allow_null=True)
@@ -145,3 +148,26 @@ class LeaveCalendarSerializer(serializers.ModelSerializer):
     class Meta:
         model = LeaveRequest
         fields = ['id', 'user', 'leave_type', 'start_date', 'end_date', 'half_day', 'days']
+
+
+class LeaveAdjustmentSerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(source='user.full_name', read_only=True)
+    leave_type_name = serializers.CharField(source='leave_type.name', read_only=True)
+    created_by_name = serializers.CharField(source='created_by.full_name', read_only=True)
+    days = serializers.DecimalField(max_digits=5, decimal_places=1, coerce_to_string=False,
+                                    min_value=Decimal('-366'), max_value=Decimal('366'))
+
+    class Meta:
+        model = LeaveAdjustment
+        fields = ['id', 'user', 'user_name', 'leave_type', 'leave_type_name', 'year', 'days', 'reason', 'created_by_name', 'created_at']
+        read_only_fields = ['created_at']
+
+    def validate_days(self, value):
+        if value == 0 or (value * 2) % 1:
+            raise serializers.ValidationError('Use a non-zero number of whole or half days, e.g. 2 or -0.5.')
+        return value
+
+    def validate_year(self, value):
+        if not 2000 <= value <= 2200:
+            raise serializers.ValidationError('Use a calendar year, e.g. 2026.')
+        return value

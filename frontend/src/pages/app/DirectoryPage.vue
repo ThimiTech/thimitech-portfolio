@@ -55,6 +55,7 @@ watch(() => [filters.department, filters.role, filters.guests, filters.status], 
 
 onMounted(async () => {
   load();
+  if (new URLSearchParams(window.location.search).get("new") === "1" && isHR.value) createOpen.value = true;
   try {
     departments.value = (await api.get<Department[]>("org/departments/")).data;
   } catch {

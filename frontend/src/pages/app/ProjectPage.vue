@@ -13,6 +13,7 @@ import StatusPill from '@/components/app/ui/StatusPill.vue'
 import LoadError from '@/components/app/org/LoadError.vue'
 import { useAuth } from '@/stores/auth'
 import ProjectHub from '@/components/app/pm/ProjectHub.vue'
+import PinButton from '@/components/app/pm/PinButton.vue'
 import ProjectSettings from '@/components/app/pm/ProjectSettings.vue'
 import LinkedFinance from '@/components/app/finance/LinkedFinance.vue'
 import ProjectOverview from '@/components/app/pm/ProjectOverview.vue'
@@ -157,6 +158,7 @@ onMounted(() => load(true))
         <template #actions>
           <StatusPill v-if="project.archived" status="neutral" label="Archived" />
           <StatusPill :status="HEALTH[project.health].pill" :label="HEALTH[project.health].label" />
+          <PinButton v-model="project.pinned" :project-id="project.id" :name="project.name" />
           <a
             v-if="project.visibility === 'public' && project.slug"
             :href="`/work/${project.slug}`"

@@ -7,6 +7,7 @@ import PageHeader from '@/components/app/ui/PageHeader.vue'
 import EmptyState from '@/components/app/ui/EmptyState.vue'
 import LoadError from '@/components/app/org/LoadError.vue'
 import { toast } from '@/components/app/ui/toast'
+import PinButton from '@/components/app/pm/PinButton.vue'
 import { errorMessage, dateLabel, type Project, type Summary } from '@/components/app/pm/pm'
 
 const { hasRole } = useAuth()
@@ -126,13 +127,12 @@ onMounted(load)
       </EmptyState>
     </div>
     <div v-else class="grid gap-5 md:grid-cols-2">
+      <div v-for="p in filtered" :key="p.id" class="relative">
       <RouterLink
-        v-for="p in filtered"
-        :key="p.id"
         :to="`/app/projects/${p.id}`"
-        class="group panel block p-6 transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+        class="group panel block h-full p-6 transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
       >
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-3 pr-8">
           <span class="font-mono text-xs text-flag">{{ p.key }}</span
           ><span class="text-sm text-ink/60">{{
             p.archived ? 'Archived' : dateLabel(p.due_date)
@@ -167,6 +167,8 @@ onMounted(load)
           >
         </div>
       </RouterLink>
+      <PinButton v-model="p.pinned" :project-id="p.id" :name="p.name" compact class="absolute top-5 right-4" />
+      </div>
     </div>
     <Modal :open="modal" title="Create project" @close="modal = false">
       <form class="grid gap-4" @submit.prevent="create">

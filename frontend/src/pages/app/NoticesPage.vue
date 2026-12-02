@@ -82,6 +82,7 @@ const clock = setInterval(() => (now.value = Date.now()), 60_000);
 onMounted(() => {
   load();
   loadUnread();
+  if (new URLSearchParams(window.location.search).get("new") === "1" && canPost.value) compose();
 });
 onBeforeUnmount(() => {
   clearInterval(clock);

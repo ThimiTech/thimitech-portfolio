@@ -56,3 +56,20 @@ def ensure_path(space, names, user=None, fiscal_year='', parent=None):
         parent.fiscal_year = fiscal_year
         parent.save(update_fields=['fiscal_year'])
     return parent
+
+
+def space_readers(space):
+    """Active users whose role opens `space` (before clearance)."""
+    from django.contrib.auth import get_user_model
+    users = get_user_model().objects.filter(is_active=True)
+    if space == Space.COMPANY:
+        return users.exclude(role='guest')
+    if space == Space.FINANCE:
+        return users.filter(Q(role='accountant') | Q(role__in=['hr_admin', 'super_admin']))
+    return users.filter(role__in=['hr_admin', 'super_admin'])
+
+
+def locked_files(user, space, folder):
+    """Files in one folder that sit above `user`'s clearance but carry a summary for people below their level."""
+    return (File.objects.filter(space=space, folder=folder, classification__gt=user.clearance).exclude(summary='')
+            .exclude(employee=user))

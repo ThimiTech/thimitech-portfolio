@@ -8,7 +8,7 @@ import { toast } from '../ui/toast'
 import { errorMessage } from '../pm/pm'
 import RecordActions from './RecordActions.vue'
 import SalaryPanel from './SalaryPanel.vue'
-import { amount, dateLabel, downloadFrom, lookups, monthLabel, type Payslip, type Salary, type Statutory } from './finance'
+import { amount, dateLabel, downloadFrom, lookups, monthLabel, type PayAttendance, type Payslip, type Salary, type Statutory } from './finance'
 
 const props = defineProps<{ fy: string }>()
 const month = ref(new Date().toISOString().slice(0, 7))
@@ -17,6 +17,7 @@ const salaries = ref<Salary[]>([])
 const dues = ref<Statutory | null>(null)
 const busy = ref(false)
 const workingDays = ref<number | ''>('')
+const fromAttendance = ref(true)
 const period = computed(() => month.value + '-01')
 
 async function loadSlips() {
@@ -59,7 +60,7 @@ async function run(action: string, body: object, done: (d: Record<string, unknow
     busy.value = false
   }
 }
-const generate = () => run('generate-month', { period: period.value, working_days: workingDays.value || null }, (d) =>
+const generate = () => run('generate-month', { period: period.value, from_attendance: fromAttendance.value, working_days: fromAttendance.value ? null : workingDays.value || null }, (d) =>
   `${d.created} draft payslips created.` + ((d.skipped as string[]).length ? ` Skipped: ${(d.skipped as string[]).join('; ')}` : ''))
 async function issueAll() {
   if (!(await confirmDialog({ title: `Issue ${drafts.value} payslips?`, body: 'Staff are notified and amounts are locked.', confirmLabel: 'Issue' }))) return
@@ -71,6 +72,41 @@ const match = () => run('match-payments', { period: period.value }, (d) => {
 })
 function exportSheet(type: 'xlsx' | 'csv') {
   downloadFrom('finance/export/', { what: 'payroll', type, period: period.value }).catch(() => toast.error('Export failed.'))
+}
+
+// ---- attendance: preview before generating, breakdown per slip, recalculate a draft
+type PreviewRow = PayAttendance & { employee: number; employee_name: string; earned: string; net: string }
+const preview = ref<PreviewRow[] | null>(null)
+async function showPreview() {
+  busy.value = true
+  try {
+    preview.value = (await api.get<{ rows: PreviewRow[] }>('finance/payslips/attendance/', { params: { period: period.value } })).data.rows
+  } catch (e) {
+    toast.error(errorMessage(e))
+  } finally {
+    busy.value = false
+  }
+}
+const att = (s: Payslip) => (s.attendance && 'working_days' in s.attendance ? (s.attendance as PayAttendance) : null)
+const fmtD = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
+function breakdown(a: PayAttendance) {
+  return [
+    a.absent && `${fmtD(a.absent)} absent`,
+    a.unpaid_leave && `${fmtD(a.unpaid_leave)} unpaid leave`,
+    a.paid_leave && `${fmtD(a.paid_leave)} paid leave`,
+    a.before_joining && `${a.before_joining} before joining`,
+    a.late && `${a.late} late (not deducted)`,
+  ].filter(Boolean).join(' · ') || 'Full attendance'
+}
+async function recalc() {
+  try {
+    const { data } = await api.post<Payslip>(`finance/payslips/${editing.value!.id}/recalculate-attendance/`)
+    edit(data)
+    await loadSlips()
+    toast.success('Days and pay worked out again from attendance.')
+  } catch (e) {
+    error.value = errorMessage(e)
+  }
 }
 
 // ---- edit a draft
@@ -106,7 +142,11 @@ const salaryChanged = () => loadAll().catch(() => {})
         </div>
         <span class="flex-1" />
         <label class="field"><span class="ledger-label">Month</span><input v-model="month" type="month" class="input w-auto" /></label>
-        <label class="field"><span class="ledger-label">Working days</span><input v-model.number="workingDays" type="number" min="1" max="31" class="input w-24" placeholder="full" /></label>
+        <label class="flex items-center gap-2 self-center text-sm" title="Absent days and unpaid leave reduce pay; paid leave, weekends and holidays don't; late days are shown, not deducted.">
+          <input v-model="fromAttendance" type="checkbox" class="accent-ink" /> From attendance &amp; leave
+        </label>
+        <label v-if="!fromAttendance" class="field"><span class="ledger-label">Working days</span><input v-model.number="workingDays" type="number" min="1" max="31" class="input w-24" placeholder="full" /></label>
+        <button v-if="fromAttendance" class="btn-ghost" :disabled="busy" @click="showPreview">Preview days</button>
         <button class="btn-ink" :disabled="busy" @click="generate">Generate drafts</button>
         <button class="btn-ghost" :disabled="busy || !drafts" @click="issueAll">Issue {{ drafts || '' }} drafts</button>
         <button class="btn-ghost" :disabled="busy || !slips.length" @click="match">Match bank payments</button>
@@ -131,7 +171,10 @@ const salaryChanged = () => loadAll().catch(() => {})
               <td class="readout text-right">{{ amount(s.basic, 0) }}</td>
               <td class="readout text-right">{{ amount(s.allowances, 0) }}</td>
               <td class="readout text-right">{{ Number(s.bonus) ? amount(s.bonus, 0) : '' }}</td>
-              <td class="readout text-right">{{ s.working_days ? `${s.days_worked}/${s.working_days}` : '' }}</td>
+              <td class="readout text-right whitespace-nowrap">
+                <span v-if="s.working_days" :title="att(s) ? breakdown(att(s)!) : 'Entered by hand'">{{ fmtD(Number(s.days_worked)) }}/{{ s.working_days }}</span>
+                <span v-if="att(s)" class="block text-[10.5px] text-ink/50">{{ att(s)!.absent || att(s)!.unpaid_leave ? `−${fmtD(att(s)!.absent + att(s)!.unpaid_leave)} unpaid` : 'full' }}{{ att(s)!.late ? ` · ${att(s)!.late} late` : '' }}</span>
+              </td>
               <td class="readout text-right">{{ amount(s.gross) }}</td>
               <td class="readout text-right">{{ Number(s.ssf_employee) ? amount(s.ssf_employee) : '' }}</td>
               <td class="readout text-right">{{ Number(s.tds) ? amount(s.tds) : '' }}</td>
@@ -188,6 +231,29 @@ const salaryChanged = () => loadAll().catch(() => {})
 
     <SalaryPanel :salaries="salaries" :staff="lookups.staff" @changed="salaryChanged" />
 
+    <Modal :open="!!preview" :title="`Paid days from attendance · ${monthLabel(period)}`" width="max-w-4xl" @close="preview = null">
+      <p class="mb-3 text-sm text-ink/65">Absent days (no check-in, no approved leave) and unpaid leave reduce pay. Paid leave, weekends and holidays are paid. Late check-ins are listed but not deducted. Days still ahead in the month count as worked, so generate after month end for final figures.</p>
+      <div class="relative max-h-[60vh] overflow-auto rounded-lg border border-ink/10">
+        <table class="ledger-table text-[13px]">
+          <thead><tr><th>Employee</th><th class="text-right">Working</th><th class="text-right">Absent</th><th class="text-right">Unpaid leave</th><th class="text-right">Paid leave</th><th class="text-right">Late</th><th class="text-right">Paid days</th><th class="text-right">Earned</th><th class="text-right">Net</th></tr></thead>
+          <tbody>
+            <tr v-for="r in preview" :key="r.employee">
+              <td>{{ r.employee_name }}<span v-if="r.before_joining" class="block text-[11px] text-ink/50">joined mid-month ({{ r.before_joining }} days before)</span></td>
+              <td class="readout text-right">{{ r.working_days }}</td>
+              <td class="readout text-right" :class="{ 'text-rust': r.absent }">{{ fmtD(r.absent) }}</td>
+              <td class="readout text-right" :class="{ 'text-rust': r.unpaid_leave }">{{ fmtD(r.unpaid_leave) }}</td>
+              <td class="readout text-right">{{ fmtD(r.paid_leave) }}</td>
+              <td class="readout text-right text-ink/60">{{ r.late }}</td>
+              <td class="readout text-right font-medium">{{ fmtD(r.days_worked) }}</td>
+              <td class="readout text-right">{{ amount(r.earned) }}</td>
+              <td class="readout text-right font-medium">{{ amount(r.net) }}</td>
+            </tr>
+            <tr v-if="preview && !preview.length"><td colspan="9" class="py-6 text-center text-ink/60">No active salary structures for this month.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </Modal>
+
     <Modal :open="!!editing" :title="editing ? `Payslip · ${editing.employee_name} · ${monthLabel(editing.period)}` : ''" @close="editing = null">
       <form class="grid gap-3" @submit.prevent="save">
         <div class="grid grid-cols-3 gap-3">
@@ -195,8 +261,12 @@ const salaryChanged = () => loadAll().catch(() => {})
           <label class="field"><span class="ledger-label">Allowances</span><input v-model="form.allowances" type="number" step="0.01" min="0" class="input readout" required /></label>
           <label class="field"><span class="ledger-label">Bonus</span><input v-model="form.bonus" type="number" step="0.01" min="0" class="input readout" /></label>
           <label class="field"><span class="ledger-label">Working days</span><input v-model.number="form.working_days" type="number" min="1" max="31" class="input" /></label>
-          <label class="field"><span class="ledger-label">Days worked</span><input v-model.number="form.days_worked" type="number" min="0" max="31" class="input" /></label>
+          <label class="field"><span class="ledger-label">Days paid</span><input v-model.number="form.days_worked" type="number" min="0" max="31" step="0.5" class="input" /></label>
           <label class="field"><span class="ledger-label">Other deductions</span><input v-model="form.deductions" type="number" step="0.01" min="0" class="input readout" /></label>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-ink/15 px-3 py-2 text-sm">
+          <span class="min-w-0 flex-1 text-ink/65">{{ editing && att(editing) ? breakdown(att(editing)!) : 'Days were not worked out from attendance.' }}</span>
+          <button type="button" class="btn-ghost btn-sm" @click="recalc">Recalculate from attendance</button>
         </div>
         <label class="flex items-center gap-2 text-sm"><input v-model="form.auto" type="checkbox" class="accent-ink" /> Work out SSF and TDS automatically</label>
         <div v-if="!form.auto" class="grid grid-cols-3 gap-3">

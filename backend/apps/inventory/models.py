@@ -24,6 +24,7 @@ class Asset(models.Model):
     currency = models.CharField(max_length=3, default='NPR')
     status = models.CharField(max_length=12, choices=[('available', 'Available'), ('assigned', 'Assigned'), ('maintenance', 'Maintenance'), ('retired', 'Retired')], default='available')
     notes = models.TextField(blank=True)
+    photo = models.ImageField(upload_to='inventory/assets/%Y/', blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -47,3 +48,43 @@ class Assignment(models.Model):
     class Meta:
         ordering = ['-assigned_at', '-id']
         constraints = [models.UniqueConstraint(fields=['asset'], condition=models.Q(returned_at__isnull=True), name='one_active_assignment_per_asset')]
+
+
+class ResourceRequest(models.Model):
+    """A staff member asking for something: a monitor, a desk, drinking water, stationery. HR approves, then fulfils
+    it, optionally by handing over an asset from inventory (which creates the assignment)."""
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        APPROVED = 'approved', 'Approved'
+        FULFILLED = 'fulfilled', 'Fulfilled'
+        REJECTED = 'rejected', 'Rejected'
+        CANCELLED = 'cancelled', 'Cancelled'
+
+    class Urgency(models.TextChoices):
+        LOW = 'low', 'Whenever possible'
+        NORMAL = 'normal', 'Normal'
+        HIGH = 'high', 'Urgent'
+
+    OPEN = (Status.PENDING, Status.APPROVED)
+
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='resource_requests')
+    item = models.CharField(max_length=200)
+    category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name='requests')
+    quantity = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)])
+    reason = models.TextField(blank=True)
+    urgency = models.CharField(max_length=8, choices=Urgency.choices, default=Urgency.NORMAL)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    decision_note = models.TextField(blank=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    decided_at = models.DateTimeField(null=True, blank=True)
+    assignment = models.OneToOneField(Assignment, null=True, blank=True, on_delete=models.SET_NULL, related_name='request')
+    fulfilled_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        indexes = [models.Index(fields=['status', 'created_at'])]
+
+    def __str__(self):
+        return f'{self.requester} wants {self.quantity} x {self.item}'

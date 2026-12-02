@@ -3,11 +3,12 @@ import os
 from datetime import timezone as dt_timezone
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.db.models.deletion import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -16,14 +17,17 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from apps.notifications.services import push
+from apps.notifications.services import email_people, push
 from apps.permissions.permissions import IsEmployee, IsManager
 from apps.users.models import Clearance
-from .access import visible_projects, can_manage, require_manager
+from apps.users.visibility import visibility_payload
+from .access import project_people, visible_projects, can_manage, require_manager
+from apps.ai import hooks as ai_hooks
 from . import activity
 from .activity import next_position
 from .importer import import_sheet
-from .models import Project, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting, Whiteboard, TaskActivity
+from .models import (Project, ProjectPin, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting,
+                     Whiteboard, TaskActivity)
 from .serializers import (ProjectSerializer, BoardSerializer, ColumnSerializer, TaskSerializer, CommentSerializer, MilestoneSerializer,
                           LinkSerializer, ProjectSummarySerializer, SprintSerializer, DocumentSerializer, NoteSerializer,
                           MeetingSerializer, WhiteboardSerializer, TaskActivitySerializer, name_of)
@@ -63,6 +67,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return visible_projects(self.request.user).select_related('lead').prefetch_related('members', 'boards__columns').annotate(
+            is_pinned=Exists(ProjectPin.objects.filter(project=OuterRef('pk'), user=self.request.user)),
             total_tasks=Count('boards__columns__tasks', filter=WORK_ITEM, distinct=True),
             done_tasks=Count('boards__columns__tasks', filter=WORK_ITEM & Q(boards__columns__status='done'), distinct=True),
         )
@@ -82,6 +87,16 @@ class ProjectViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         require_manager(self.request.user, instance)
         raise ValidationError('Archive projects to preserve their task history.')
+
+    @extend_schema(request=None, responses={204: None}, summary='Pin (POST) or unpin (DELETE) a project on my dashboard')
+    @action(detail=True, methods=['post', 'delete'])
+    def pin(self, request, pk=None):
+        project = self.get_object()
+        if request.method == 'POST':
+            ProjectPin.objects.get_or_create(user=request.user, project=project)
+        else:
+            ProjectPin.objects.filter(user=request.user, project=project).delete()
+        return Response(status=204)
 
 
 def create_board(project, name):
@@ -158,6 +173,7 @@ class TaskViewSet(ScopedViewSet):
         task = serializer.save(created_by=self.request.user, **extra)
         activity.created(task, self.request.user)
         notify_assignee(task, None, self.request.user)
+        ai_hooks.on_task_saved(task, None, self.request.user)  # assigned to Claude: start a session
 
     @transaction.atomic
     def perform_update(self, serializer):
@@ -166,6 +182,7 @@ class TaskViewSet(ScopedViewSet):
         task = serializer.save()
         activity.record(task, before, self.request.user)
         notify_assignee(task, before_assignee, self.request.user)
+        ai_hooks.on_task_saved(task, before_assignee, self.request.user)
 
     @extend_schema(request=dict, responses=dict)
     @action(detail=False, methods=['post'])
@@ -224,11 +241,19 @@ def issue_link(task):
 
 
 def notify_assignee(task, previous_assignee_id, actor):
-    """In-app notice to a task's new assignee (not when you assign yourself)."""
+    """In-app notice and an email to a task's new assignee (not when you assign yourself)."""
     if task.assignee_id and task.assignee_id != previous_assignee_id:
         project = task.column.board.project
-        push([task.assignee], 'task_assigned', f'{actor.full_name} assigned you {project.key}-{task.pk}',
-             task.title, issue_link(task), exclude=actor)
+        key = f'{project.key}-{task.pk}'
+        push([task.assignee], 'task_assigned', f'{actor.full_name} assigned you {key}', task.title, issue_link(task), exclude=actor)
+        details = [f'{task.get_type_display()} · {project.name}', f'Priority: {task.get_priority_display()}']
+        if task.due_date:
+            details.append(f'Due: {task.due_date:%d %b %Y}')
+        if task.description:
+            details += ['', task.description[:1000]]
+        email_people([task.assignee], f'[{key}] {actor.full_name} assigned you: {task.title}'[:200],
+                     f'{actor.full_name} assigned you {key}: {task.title}\n\n' + '\n'.join(details),
+                     issue_link(task), exclude=actor)
 
 
 @extend_schema(tags=['Project management'])
@@ -300,6 +325,17 @@ class MemberScopedViewSet(ScopedViewSet):
     """Members create and edit; only the owner or a project manager deletes."""
     owner_field = 'created_by'
 
+    def can_edit_level(self, instance):
+        return True  # any member may edit (and so re-level) it
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, summary='Who can open this, level by level')
+    @action(detail=True, methods=['get'])
+    def visibility(self, request, pk=None):
+        item = self.get_object()
+        if not hasattr(item, 'classification'):
+            raise Http404
+        return Response(visibility_payload(item, project_people(item.project), request.user, self.can_edit_level(item)))
+
     def perform_destroy(self, instance):
         if getattr(instance, f'{self.owner_field}_id') != self.request.user.pk:
             require_manager(self.request.user, instance.project)
@@ -328,6 +364,9 @@ class DocumentViewSet(MemberScopedViewSet):
     @action(detail=True, methods=['get'], url_name='file')
     def file(self, request, pk=None):
         return serve_document(self.get_object(), download=request.query_params.get('download') == '1')
+
+    def can_edit_level(self, doc):
+        return doc.uploaded_by_id == self.request.user.pk or can_manage(self.request.user, doc.project)
 
 
 @extend_schema(tags=['Project management'])
@@ -482,6 +521,7 @@ class CommentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.Dest
         project = task.column.board.project
         push([task.assignee, task.created_by], 'task_comment', f'{name_of(self.request.user)} commented on {project.key}-{task.pk}',
              comment.body[:200], issue_link(task), exclude=self.request.user)
+        ai_hooks.on_comment(comment)  # answers a question Claude asked on this ticket
 
     def perform_destroy(self, instance):
         if instance.author_id != self.request.user.pk:
@@ -499,3 +539,24 @@ class SummaryView(APIView):
         tasks = Task.objects.filter(column__board__project__in=projects)
         counts = tasks.aggregate(tasks=Count('id'), done=Count('id', filter=Q(column__status='done')), active=Count('id', filter=Q(column__status='active')), overdue=Count('id', filter=Q(due_date__lt=timezone.localdate()) & ~Q(column__status='done')))
         return Response({'projects': projects.count(), **counts, 'assigned_to_me': tasks.filter(assignee=request.user).exclude(column__status='done').count()})
+
+
+@extend_schema(tags=['Project management'], responses={200: OpenApiTypes.OBJECT})
+class LockedView(APIView):
+    """GET /api/pm/locked/?project= -- documents and notes above my clearance whose authors left a summary for
+    people below its level: title, level and summary only. Items without a summary stay invisible (404 as before)."""
+    permission_classes = [IsEmployee]
+
+    def get(self, request):
+        project = request.query_params.get('project', '')
+        if not project.isdigit():
+            raise ValidationError({'project': 'Use a project id.'})
+        project = get_object_or_404(visible_projects(request.user), pk=project)
+        above = dict(project=project, classification__gt=request.user.clearance)
+        rows = [{'kind': 'document', 'id': d.pk, 'title': d.title, 'folder': d.folder, 'classification': d.classification,
+                 'summary': d.summary, 'updated_at': d.updated_at}
+                for d in Document.objects.filter(**above).exclude(summary='')]
+        rows += [{'kind': 'note', 'id': n.pk, 'title': n.title, 'folder': '', 'classification': n.classification,
+                  'summary': n.summary, 'updated_at': n.updated_at}
+                 for n in Note.objects.filter(**above).exclude(summary='')]
+        return Response(sorted(rows, key=lambda r: (r['kind'], r['title'].lower())))

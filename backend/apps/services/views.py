@@ -4,7 +4,8 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from .models import Service
 from .serializers import ServiceSerializer
-from apps.permissions.permissions import IsAdminOrReadOnly
+from apps.permissions.permissions import IsHRAdminOrReadOnly
+from django.shortcuts import get_object_or_404
 
 @extend_schema_view(
     get=extend_schema(
@@ -18,7 +19,7 @@ from apps.permissions.permissions import IsAdminOrReadOnly
     post=extend_schema(
         tags=['Services'],
         summary='Create a service',
-        description='Allows staff users to create a new service.',
+        description='HR/admin (or Django staff) add a service to the public website.',
         request=ServiceSerializer,
         responses={
             201: ServiceSerializer,
@@ -32,7 +33,7 @@ from apps.permissions.permissions import IsAdminOrReadOnly
     ),
 )
 @api_view(['GET', 'POST'])
-@permission_classes([IsAdminOrReadOnly])
+@permission_classes([IsHRAdminOrReadOnly])
 def service_list(request):
 
     if request.method == 'GET':
@@ -48,3 +49,21 @@ def service_list(request):
             return Response(serializer.data, status=201)
 
         return Response(serializer.errors, status=400)
+
+
+
+@extend_schema(tags=['Services'], request=ServiceSerializer, responses=ServiceSerializer,
+               summary='Read, edit (HR/admin) or delete (HR/admin) one service')
+@api_view(['GET', 'PATCH', 'DELETE'])
+@permission_classes([IsHRAdminOrReadOnly])
+def service_detail(request, pk):
+    service = get_object_or_404(Service, pk=pk)
+    if request.method == 'DELETE':
+        service.delete()
+        return Response(status=204)
+    if request.method == 'PATCH':
+        serializer = ServiceSerializer(service, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+    return Response(ServiceSerializer(service).data)
