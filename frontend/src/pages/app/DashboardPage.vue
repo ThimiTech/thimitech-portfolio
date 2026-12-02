@@ -56,11 +56,12 @@ const error = ref("");
 
 type CountKey =
   | "leave_approvals" | "attendance_corrections" | "overdue_tasks" | "new_applications"
-  | "new_inquiries" | "finance_review" | "bills_to_review" | "resource_requests" | "onboarding_open" | "unread_notices";
+  | "new_inquiries" | "finance_review" | "bills_to_review" | "resource_requests" | "onboarding_open" | "unread_notices" | "server_alerts";
 const counts = ref<Partial<Record<CountKey, number>>>({});
 
 // Only things that need the reader to act, most urgent first. Zero counts are left out.
 const ATTENTION: { key: CountKey; one: string; many: string; to: string }[] = [
+  { key: "server_alerts", one: "server problem (service failed or site down)", many: "server problems (services failed or sites down)", to: "/app/server" },
   { key: "leave_approvals", one: "leave request to decide", many: "leave requests to decide", to: "/app/leave?tab=approvals" },
   { key: "attendance_corrections", one: "attendance correction to decide", many: "attendance corrections to decide", to: "/app/attendance?tab=corrections" },
   { key: "overdue_tasks", one: "overdue task", many: "overdue tasks", to: "/app/projects" },

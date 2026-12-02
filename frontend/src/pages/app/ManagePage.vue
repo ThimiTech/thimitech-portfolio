@@ -12,7 +12,7 @@ const { hasRole } = useAuth();
 const counts = ref<Counts>({});
 onMounted(() => api.get<Counts>("nav-counts/").then((r) => (counts.value = r.data)).catch(() => {}));
 
-interface Task { label: string; hint: string; to: string; count?: string; minRole?: "super_admin" | "finance" }
+interface Task { label: string; hint: string; to: string; count?: string; minRole?: "super_admin" | "finance" | "server" }
 interface Area { title: string; icon: keyof typeof ICONS; tasks: Task[] }
 const AREAS: Area[] = [
   {
@@ -63,6 +63,8 @@ const AREAS: Area[] = [
     title: "Oversight", icon: "monitoring", tasks: [
       { label: "Monitoring", hint: "Headcount, attendance trends, leave liability, project health", to: "/app/monitoring", minRole: "super_admin" },
       { label: "Audit trail", hint: "Who changed what, and when", to: "/app/audit", minRole: "super_admin" },
+      { label: "Server health", hint: "Services, sites, memory, disk, Claude's footprint", to: "/app/server", count: "server_alerts", minRole: "server" },
+      { label: "Server access", hint: "Who may see and operate the server", to: "/app/server?tab=access", minRole: "super_admin" },
     ],
   },
   {

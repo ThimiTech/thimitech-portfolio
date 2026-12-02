@@ -88,12 +88,13 @@ class MeSerializer(serializers.ModelSerializer):
     designation = serializers.SerializerMethodField()
     photo = serializers.SerializerMethodField()
     ai = serializers.SerializerMethodField()
+    server = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'email', 'username', 'first_name', 'last_name', 'full_name',
-            'role', 'clearance', 'is_staff', 'department', 'designation', 'photo', 'theme', 'preferences', 'ai',
+            'role', 'clearance', 'is_staff', 'department', 'designation', 'photo', 'theme', 'preferences', 'ai', 'server',
         ]
         read_only_fields = ['id', 'email', 'username', 'role', 'clearance', 'is_staff']
 
@@ -125,6 +126,11 @@ class MeSerializer(serializers.ModelSerializer):
     def get_ai(self, user) -> dict:
         from apps.ai.access import flags
         return flags(user)
+
+    def get_server(self, user) -> dict:
+        """Server health: on the access list (see and operate), and whether they manage that list."""
+        from apps.server.services import can_manage_access, has_access
+        return {'access': has_access(user), 'manage': can_manage_access(user)}
 
     def get_department(self, user):
         p = self._profile(user)

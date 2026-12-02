@@ -145,15 +145,13 @@ def start(project, user, kind, branch=''):
 
 
 def launch(pk):
+    """Detached, in its own (uncapped) scope: a deploy that restarts the site must not be killed by that restart."""
     if settings.AI_RUN_INLINE:
         execute(pk)
         return
+    from .isolation import detach
     from .runner import runtime_dir
-    log = runtime_dir('logs') / f'deploy-{pk}.log'
-    cmd = [sys.executable, str(Path(settings.BASE_DIR) / 'manage.py'), 'ai_deploy', str(pk)]
-    subprocess.run(['/bin/sh', '-c', 'log="$1"; shift; nohup "$@" >>"$log" 2>&1 </dev/null &', 'sh', str(log), *cmd],
-                   cwd=settings.BASE_DIR, check=False, timeout=10,
-                   env={k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_')})
+    detach('deploy', pk, ['ai_deploy', str(pk)], runtime_dir('logs') / f'deploy-{pk}.log', limited=False)
 
 
 # ---------------------------------------------------------------- running (in the detached process)

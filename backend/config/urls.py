@@ -75,6 +75,7 @@ urlpatterns = [
     path('api/mail/', include('apps.mail.urls')),
     path('api/todos/', include('apps.todos.urls')),
     path('api/ai/', include('apps.ai.urls')),
+    path('api/server/', include('apps.server.urls')),
 
     path('api/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', CustomTokenRefreshView.as_view(), name='token_refresh'),

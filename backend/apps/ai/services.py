@@ -160,3 +160,16 @@ def overview(runs):
                    'today': runs.filter(created_at__date=today).count(),
                    'completed': runs.filter(status='completed').count(), 'failed': runs.filter(status='failed').count()},
     }
+
+
+def chat_capacity():
+    """Why a new chat turn can't start now ('' = it can): too many answering at once, or the server short of memory."""
+    from . import isolation
+    from .models import ChatConversation
+    s = AISettings.load()
+    if ChatConversation.objects.filter(status='running').count() >= s.max_parallel_chats:
+        return 'Claude is answering several people right now. Try again in a minute.'
+    if not isolation.memory_ok(s):
+        isolation.note_deferred()
+        return 'The server is short of memory right now, so Claude is paused. Try again in a few minutes.'
+    return ''

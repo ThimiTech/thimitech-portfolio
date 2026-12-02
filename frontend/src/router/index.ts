@@ -67,6 +67,7 @@ const router = createRouter({
         { path: 'manage', name: 'app-manage', component: () => import('../pages/app/ManagePage.vue'), meta: { title: 'Manage company', minRole: 'hr_admin' } },
         { path: 'website', name: 'app-website', component: () => import('../pages/app/WebsitePage.vue'), meta: { title: 'Website', minRole: 'hr_admin' } },
         { path: 'inventory', name: 'app-inventory', component: () => import('../pages/app/InventoryPage.vue'), meta: { title: 'Inventory', minRole: 'hr_admin' } },
+        { path: 'server', name: 'app-server', component: () => import('../pages/app/ServerHealthPage.vue'), meta: { title: 'Server health', minRole: 'server' } },
         { path: 'monitoring', name: 'app-monitoring', component: () => import('../pages/app/MonitoringPage.vue'), meta: { title: 'Monitoring', minRole: 'super_admin' } },
         { path: 'audit', name: 'app-audit', component: () => import('../pages/app/AuditPage.vue'), meta: { title: 'Audit trail', minRole: 'super_admin' } },
         { path: 'attendance', name: 'app-attendance', component: () => import('../pages/app/AttendancePage.vue'), meta: { title: 'Attendance' } },

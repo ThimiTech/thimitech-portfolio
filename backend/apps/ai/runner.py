@@ -26,7 +26,7 @@ from django.utils import timezone
 
 from .models import AgentEvent, AgentRun, AISettings, ChatConversation, ChatMessage, ProjectAgent
 from .mcp import AGENT_TOOLS, CHAT_TOOLS, make_token
-from . import prompts, workspace
+from . import isolation, prompts, workspace
 
 STRIP_ENV = ('ANTHROPIC_', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION', 'CLAUDE_CODE_CHILD',
              'CLAUDE_CODE_MESSAGING', 'CLAUDE_CODE_SSE', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_CODE_USE_', 'CLAUDE_PID', 'AI_AGENT')
@@ -312,6 +312,15 @@ def agent_cmd(run, cfg):
     return cmd, model
 
 
+def memory_cap_message():
+    killed, limit = isolation.oom_killed()
+    if not killed:
+        return ''
+    cap = f' ({limit // isolation.MB} MB)' if limit else ''
+    return (f'The session went over its memory limit{cap}, so the server stopped part of it. Ask Claude to do less at '
+            'once (one test file, no full build), or raise the per-session limit in Server health → AI.')
+
+
 def event(run, kind, text='', **data):
     return AgentEvent.objects.create(run=run, kind=kind, text=text[:20000], data=data)
 
@@ -444,6 +453,8 @@ def run_agent(run_id):
         session.proc.wait()
         if session.proc.returncode not in (0, None) and not stopped and not result_msg:
             error = (''.join(session.stderr).strip() or f'claude exited with {session.proc.returncode}')[-2000:]
+        if not stopped and (oom := memory_cap_message()):
+            error = oom
     except FileNotFoundError:
         error = 'The claude CLI is not installed on the server.'
     except Exception as e:  # record, so the run never stays "running"
@@ -534,23 +545,23 @@ def reap():
 
 
 def start_queued():
-    """Fill free slots (max_parallel_runs) with queued runs, oldest first."""
+    """Fill free slots (max_parallel_runs) with queued runs, oldest first. While the server is short of memory
+    nothing starts; the per-minute tick (tasks.tick) tries again."""
     with transaction.atomic():
         s = AISettings.objects.select_for_update().get_or_create(pk=1)[0]
         free = max(0, s.max_parallel_runs - AgentRun.objects.filter(status=AgentRun.Status.RUNNING).count())
+        if free and not isolation.memory_ok(s) and AgentRun.objects.filter(status=AgentRun.Status.QUEUED).exists():
+            isolation.note_deferred()
+            free = 0
         ids = list(AgentRun.objects.filter(status=AgentRun.Status.QUEUED).order_by('created_at', 'id').values_list('pk', flat=True)[:free])
     for pk in ids:
         launch('agent', pk)
 
 
 def launch(kind, pk):
-    """Start `manage.py ai_run` fully detached (double fork via sh), so it survives the request and gunicorn
-    worker restarts and never lingers as a zombie of the web worker."""
+    """Start `manage.py ai_run` detached, in its own capped scope (isolation.py), so it survives the request and
+    restarts of the site, and can't take the whole server's memory."""
     if settings.AI_RUN_INLINE:
         (run_chat if kind == 'chat' else run_agent)(pk)
         return
-    log = runtime_dir('logs') / f'{kind}-{pk}.log'
-    cmd = [sys.executable, str(Path(settings.BASE_DIR) / 'manage.py'), 'ai_run', kind, str(pk)]
-    subprocess.run(['/bin/sh', '-c', 'log="$1"; shift; nohup "$@" >>"$log" 2>&1 </dev/null &', 'sh', str(log), *cmd],
-                   cwd=settings.BASE_DIR, check=False, timeout=10,
-                   env={k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_')})
+    isolation.detach(kind, pk, ['ai_run', kind, str(pk)], runtime_dir('logs') / f'{kind}-{pk}.log')

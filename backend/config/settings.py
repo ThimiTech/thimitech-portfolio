@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'apps.mail',
     'apps.todos',
     'apps.ai',
+    'apps.server',
 
 
     "rest_framework",
@@ -305,11 +306,33 @@ AI_WORKTREE_DIR = os.getenv('AI_WORKTREE_DIR', str(Path.home() / 'worktrees'))
 AI_PLUGIN_DIRS = [p for p in os.getenv('AI_PLUGIN_DIRS', '').split(os.pathsep) if p]
 # The server-projects `proj` CLI that ships, deploys and restarts projects from the workspace (default: on PATH).
 AI_PROJ_BIN = os.getenv('AI_PROJ_BIN', '')
+# Sessions, chats and deploys run in their own systemd scopes (not inside the web service, so restarting the site
+# never kills them). Sessions and chats share AI_SLICE, which carries the memory/CPU caps set in /app/server.
+# "auto" = when running as root under systemd; "off" = plain detached processes (dev machines, tests).
+AI_ISOLATION = os.getenv('AI_ISOLATION', 'auto')
+AI_SLICE = os.getenv('AI_SLICE', 'thimiai.slice')  # no dash: a top-level slice, so its CPU weight competes with system.slice
+AI_OPS_SLICE = os.getenv('AI_OPS_SLICE', 'thimiops.slice')
+
+# Server health (apps.server, /app/server). Where hosted projects live (disk usage per directory), the nginx sites
+# whose server_names are checked, extra units to list besides those in /etc/systemd/system, and history length.
+SERVER_PROJECT_ROOTS = [p for p in os.getenv('SERVER_PROJECT_ROOTS', '/root/webapps').split(os.pathsep) if p]
+SERVER_EXTRA_DIRS = [p for p in os.getenv('SERVER_EXTRA_DIRS', '/root/worktrees:/root/backups').split(os.pathsep) if p]
+SERVER_NGINX_SITES = os.getenv('SERVER_NGINX_SITES', '/etc/nginx/sites-enabled')
+SERVER_EXTRA_UNITS = [u for u in os.getenv(
+    'SERVER_EXTRA_UNITS', 'nginx.service,redis-server.service,postgresql@*.service,docker.service,snap.certbot.renew.service',
+).split(',') if u]
+SERVER_HIDDEN_UNITS = [u for u in os.getenv('SERVER_HIDDEN_UNITS', 'snap.*').split(',') if u]
+SERVER_HISTORY_DAYS = int(os.getenv('SERVER_HISTORY_DAYS', '7'))
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TIMEZONE = TIME_ZONE
 # Static schedule below; Celery's default file scheduler persists last-run times here.
 CELERY_BEAT_SCHEDULE_FILENAME = str(BASE_DIR / 'celerybeat-schedule')
 CELERY_BEAT_SCHEDULE = {
+    # Server health: one small sample every 5 minutes (pruned after SERVER_HISTORY_DAYS), disk usage 4x a day.
+    'server-sample': {'task': 'apps.server.tasks.sample', 'schedule': crontab(minute='*/5')},
+    'server-disk': {'task': 'apps.server.tasks.scan_disk', 'schedule': crontab(minute=17, hour='*/6')},
+    # Claude: mark vanished sessions failed and start queued ones once memory allows.
+    'ai-tick': {'task': 'apps.ai.tasks.tick', 'schedule': crontab(minute='*')},
     'attendance-mark-absentees': {
         'task': 'apps.attendance.tasks.mark_absentees',
         'schedule': crontab(hour=23, minute=30),

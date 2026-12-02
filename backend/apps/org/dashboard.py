@@ -20,6 +20,7 @@ from apps.notices.serializers import NoticeSerializer, user_brief
 from apps.notices.views import NoticeViewSet
 from apps.permissions.permissions import IsEmployee
 from apps.pm.access import my_tasks_summary, open_tasks_for, pinned_projects
+from apps.server import services as server_health
 from apps.todos.models import Todo
 from apps.todos.serializers import TodoSerializer
 
@@ -155,6 +156,7 @@ class NavCountsView(APIView):
         'bills_to_review': serializers.IntegerField(help_text="Staff VAT bills awaiting finance review, not counting my own (finance roles; else 0)"),
         'resource_requests': serializers.IntegerField(help_text='Pending resource requests (hr_admin+; else 0)'),
         'open_todos': serializers.IntegerField(help_text='My unfinished personal to-dos'),
+        'server_alerts': serializers.IntegerField(help_text='Failed services + domains down at the last check (server access list; else 0)'),
     }))
     def get(self, request):
         from apps.attendance.models import AttendanceCorrection
@@ -177,4 +179,5 @@ class NavCountsView(APIView):
             'bills_to_review': bills_to_review(user),
             'resource_requests': resource_requests_open(user),
             'open_todos': Todo.objects.filter(user=user, done=False).count(),
+            'server_alerts': server_health.attention_count() if server_health.has_access(user) else 0,
         })

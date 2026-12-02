@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -12,13 +12,18 @@ from apps.permissions.permissions import IsSuperAdmin
 from apps.pm.access import can_manage, visible_projects
 from apps.pm.models import Task
 
-from . import deploys, runner, services
+from . import deploys, isolation, runner, services
 from .access import CanChat, CanSeeAgent, agent_user, can_use_project, is_super, runs_visible_to, staff_for_access
 from .models import AgentRun, AIAccess, AISettings, ChatConversation, ChatMessage, DeployRun, ProjectAgent
 from .serializers import (AgentEventSerializer, AgentRunSerializer, AISettingsSerializer, ChatConversationSerializer,
                           ChatDetailSerializer, DeployRunDetailSerializer, DeployRunSerializer, ProjectAgentSerializer)
 
 TAG = ['Claude AI']
+
+
+class Busy(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = 'Claude is busy. Try again in a minute.'
 
 
 @extend_schema(tags=TAG)
@@ -47,6 +52,9 @@ class ChatViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
             raise ValidationError({'text': 'Write a message.'})
         if len(text) > 8000:
             raise ValidationError({'text': 'Keep it under 8,000 characters.'})
+        busy = services.chat_capacity()  # outside the transaction: the 503 must not roll back `deferred_at`
+        if busy:
+            raise Busy(busy)
         with transaction.atomic():
             conv = ChatConversation.objects.select_for_update().get(pk=self.get_object().pk)
             if conv.status == 'running':
@@ -254,8 +262,10 @@ class RunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gene
         events = run.events.select_related('author').filter(id__gt=int(after) if after.isdigit() else 0)
         events = list(events.order_by('-id')[:500])[::-1]
         ship = deploys.ship_info(run.task) if run.task_id and is_super(request.user) else None
+        usage = isolation.usage(run.pid) if run.status == AgentRun.Status.RUNNING else None
         return Response({**AgentRunSerializer(run).data, 'events': AgentEventSerializer(events, many=True).data,
-                         'can_act': can_use_project(request.user, run.project), 'ship': ship})
+                         'can_act': can_use_project(request.user, run.project), 'ship': ship,
+                         'usage': usage and {k: usage[k] for k in ('memory', 'tasks', 'limit', 'isolated')}})
 
     def _actable(self):
         run = self.get_object()

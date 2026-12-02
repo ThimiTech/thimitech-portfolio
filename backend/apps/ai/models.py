@@ -29,6 +29,12 @@ class AISettings(models.Model):
     chat_model = models.CharField(max_length=60, default='claude-haiku-5-5')
     agent_model = models.CharField(max_length=60, blank=True, help_text="Default for projects; blank = the plan's default.")
     max_parallel_runs = models.PositiveSmallIntegerField(default=2)
+    # Resource caps (apps.ai.isolation), edited in Server health -> AI by people with server access.
+    memory_max_mb = models.PositiveIntegerField(default=5120, help_text='All sessions and chats together.')
+    run_memory_max_mb = models.PositiveIntegerField(default=2048, help_text='One session or chat, with its builds and tests.')
+    cpu_weight = models.PositiveSmallIntegerField(default=20, help_text='CPU/IO share vs. the websites (100 = equal).')
+    min_free_mb = models.PositiveIntegerField(default=1024, help_text='New sessions wait while less memory than this is free.')
+    max_parallel_chats = models.PositiveSmallIntegerField(default=3)
     rate_limit = models.JSONField(default=dict, blank=True)  # last `rate_limit_event.rate_limit_info` from the CLI
     rate_limit_at = models.DateTimeField(null=True, blank=True)
 

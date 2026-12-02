@@ -52,7 +52,8 @@ export interface RunEvent {
   id: number;
   kind: EventKind;
   text: string;
-  data: { name?: string; input?: string; is_error?: boolean };
+  /** tool / tool_result: `id` pairs a call with its output */
+  data: { name?: string; input?: string; is_error?: boolean; id?: string };
   author_name: string | null;
   delivered: boolean;
   created_at: string;
@@ -61,6 +62,8 @@ export interface RunDetail extends Run {
   events: RunEvent[];
   can_act: boolean;
   ship: ShipInfo | null;
+  /** while running: memory (bytes) of the session and everything it started, its cap, process count */
+  usage: { memory: number; tasks: number; limit: number | null; isolated: boolean } | null;
 }
 
 /** Production operations (super admin): ship a branch, deploy, restart, all through the server's `proj` CLI. */

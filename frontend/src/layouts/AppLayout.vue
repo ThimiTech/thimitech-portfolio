@@ -79,7 +79,7 @@ watch(drawer, async (open) => {
 });
 
 // ── Badges: one nav-counts call, on every route change and every minute while the tab is visible ──
-interface NavCounts { leave_approvals: number; unread_notices: number; overdue_tasks: number; unread_notifications: number; attendance_corrections: number; finance_review: number; new_applications: number; new_inquiries: number; bills_to_review: number; resource_requests: number }
+interface NavCounts { leave_approvals: number; unread_notices: number; overdue_tasks: number; unread_notifications: number; attendance_corrections: number; finance_review: number; new_applications: number; new_inquiries: number; bills_to_review: number; resource_requests: number; server_alerts?: number }
 const badges = ref<Record<string, number>>({});
 const unreadNotifications = ref(0);
 const BADGE_LABEL: Record<string, string> = {
@@ -102,6 +102,7 @@ async function refreshBadges() {
       "/app/attendance": data.attendance_corrections,
       "/app/finance": data.finance_review + (data.bills_to_review ?? 0),
       "/app/inventory": data.resource_requests ?? 0,
+      "/app/server": data.server_alerts ?? 0,
       "/app/hiring": data.new_applications,
       "/app/inquiries": data.new_inquiries,
     };

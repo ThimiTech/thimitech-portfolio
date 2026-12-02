@@ -4,8 +4,9 @@ import api from "../api/api";
 
 export type Role = "guest" | "employee" | "accountant" | "manager" | "hr_admin" | "super_admin" | "agent";
 /** A role, or "finance": HR/admin and above, or the accountant role (books, payroll, finance drive);
- *  or "ai": the Claude page (the AI permission, or leading a project). */
-export type Access = Role | "finance" | "ai";
+ *  or "ai": the Claude page (the AI permission, or leading a project);
+ *  or "server": Server health (on the server access list). */
+export type Access = Role | "finance" | "ai" | "server";
 
 // Ascending privilege — mirrors backend User.RANK.
 export const ROLE_RANK: Record<Role, number> = {
@@ -63,6 +64,8 @@ export interface Me {
   preferences?: Preferences;
   /** Claude: chat bubble, the Claude page (permission / project lead), admin controls. */
   ai?: { chat: boolean; agent: boolean; lead: boolean; manage: boolean };
+  /** Server health: on the access list; manage = may change that list (super admin). */
+  server?: { access: boolean; manage: boolean };
 }
 
 const accessToken = ref<string | null>(localStorage.getItem("access_token"));
@@ -115,6 +118,7 @@ export function useAuth() {
   function hasRole(min: Access): boolean {
     if (!user.value) return false;
     if (min === "ai") return !!user.value.ai && (user.value.ai.agent || user.value.ai.lead);
+    if (min === "server") return !!user.value.server?.access;
     if (min === "finance") return user.value.role === "accountant" || ROLE_RANK[user.value.role] >= ROLE_RANK.hr_admin;
     return ROLE_RANK[user.value.role] >= ROLE_RANK[min];
   }

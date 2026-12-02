@@ -446,6 +446,28 @@ days; no cash-out policy has been defined.
     moves the ticket to Done with a comment. The checkout must be registered with the skill (`proj info` resolves it).
   - Tests use `ai/testing/fake_claude.py`. `AI_LIVE_TEST=1 … manage.py test apps.ai.tests_live` runs real Haiku sessions
     (TransactionTestCase, so the MCP process sees the test DB).
+- **Server health** (`apps/server`, `/app/server`, `/api/server/`): only people on the **server access list**
+  (`ServerAccess`; `Me.server.access`, frontend `hasRole('server')`) see it; super admins add/remove people (themselves
+  included; migration `server.0002` seeded the super admins of the day). Tabs: Overview (CPU, memory, disk, PSI "waiting on
+  memory", trends, heaviest processes) · Services (systemd units from `/etc/systemd/system` + `SERVER_EXTRA_UNITS`, minus
+  `SERVER_HIDDEN_UNITS`; start/stop/restart/reload via `systemctl --no-block`, journal log) · Sites (every `server_name` in
+  nginx sites-enabled, HEAD every 5 min, cert days, uptime) · Claude · Storage (`du` per project dir at nice 19 / idle IO,
+  4x a day or on request) · Access. Stopping this site's own unit, nginx, postgres or redis is refused (restart allowed).
+  Operations are `ServerAction` rows (audited); a systemd refusal still answers 200 with `succeeded=false`, because the
+  audit middleware rolls back every write on a 4xx/5xx. Readers live in `server/probe.py` (plain `/proc` + cgroup v2, no
+  psutil); `GET live/` takes one 0.4 s CPU window per call and the page polls only while visible. Beat `server-sample`
+  (5 min) stores a `HealthSample` (kept `SERVER_HISTORY_DAYS`, default 7) and notifies the list on transitions (site down
+  after 2 failed checks, back up, unit failed, disk ≥ 90%, memory stalls ≥ 20%, cert < 10 days). Badge: `server_alerts`.
+- **Claude isolation** (`ai/isolation.py`): sessions, chats and deploys are launched with `systemd-run --scope`, so they no
+  longer live inside `thimitech-portfolio.service` (before, a site restart killed every session and a deploy that
+  restarted the site killed itself). Sessions/chats go to `AI_SLICE` (`thimiai.slice`: total `MemoryMax`, CPU/IO weight
+  20 vs the sites' 100), each scope has its own `MemoryMax` + `TasksMax`; deploys go to `AI_OPS_SLICE` uncapped.
+  **Never use `MemoryHigh`** there: with no swap a process over it is throttled for minutes (a "hang") instead of being
+  stopped. Limits live on `AISettings` (`memory_max_mb`, `run_memory_max_mb`, `cpu_weight`, `min_free_mb`,
+  `max_parallel_chats`), edited in Server health → Claude, re-applied (`systemctl set-property --runtime`) at every launch.
+  Admission: queued sessions wait while `MemAvailable < min_free_mb` (beat `ai-tick` every minute reaps and starts them);
+  chat turns answer 503 when too many are running or memory is short. A session killed at its cap reports it in plain
+  words (`runner.memory_cap_message`). `AI_ISOLATION=auto|on|off` (auto = root + systemd; tests and dev machines: off).
 - Tables that scroll sideways need `relative` on the `overflow-x-auto` wrapper, or `sr-only` headers escape it and widen the page.
 - Frontend tests need Node 22 (`C:\Users\Admin\AppData\Local\nvm\v22.14.0`); Node 20 crashes vitest. On Node 25 run them with
   `NODE_OPTIONS=--no-experimental-webstorage` (its built-in `localStorage` breaks jsdom). npm 10 hits an

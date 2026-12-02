@@ -35,6 +35,7 @@ export const ICONS = {
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   manage: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
   ai: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z",
+  server: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01M12 7h4M12 17h4",
   website: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20",
 } as const;
 
@@ -81,6 +82,7 @@ export const NAV: NavGroup[] = [
       { label: "Inquiries", to: "/app/inquiries", icon: "inquiries", minRole: "manager", keywords: "contact leads messages clients inbox" },
       { label: "Finance", to: "/app/finance", icon: "finance", minRole: "finance", keywords: "bank ledger statement salary payroll payslips ssf tds claims expenses invoices reports audit export ca" },
       { label: "Inventory", to: "/app/inventory", icon: "inventory", minRole: "hr_admin", keywords: "assets equipment" },
+      { label: "Server health", to: "/app/server", icon: "server", minRole: "server", keywords: "services processes cpu ram memory disk domains uptime ssl restart stop systemd nginx claude agents" },
       { label: "Monitoring", to: "/app/monitoring", icon: "monitoring", minRole: "super_admin", keywords: "metrics trends health" },
       { label: "Audit trail", to: "/app/audit", icon: "audit", minRole: "super_admin", keywords: "log events history" },
     ],
