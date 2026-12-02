@@ -2,9 +2,14 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import Modal from '../ui/Modal.vue'
 import MarkdownView from './MarkdownView.vue'
+import TabBar from '../ui/TabBar.vue'
+import VisibilityPanel from '../ui/VisibilityPanel.vue'
+import AccessBadge from '../ui/AccessBadge.vue'
 import { downloadDoc, fetchBlob, fileSize, previewKind, type Doc } from './pm'
 const props = defineProps<{ doc: Doc | null }>()
-const emit = defineEmits<{ close: []; wikilink: [target: string] }>()
+const emit = defineEmits<{ close: []; wikilink: [target: string]; changed: [] }>()
+const TABS = [{ id: 'preview', label: 'Preview' }, { id: 'visibility', label: 'Visibility' }]
+const tab = ref('preview')
 const src = ref('')
 const text = ref('')
 const loading = ref(false)
@@ -28,6 +33,7 @@ watch(
   () => props.doc,
   async (doc) => {
     clear()
+    tab.value = 'preview'
     error.value = ''
     if (!doc || !kind.value) return
     loading.value = true
@@ -53,8 +59,14 @@ onBeforeUnmount(clear)
         <span>{{ doc.folder || 'Unfiled' }}</span>
         <span>Uploaded by {{ doc.uploaded_by_name }}</span>
         <span v-if="doc.public" class="text-moss">Public</span>
+        <AccessBadge :level="doc.classification" />
         <button class="btn-ghost btn-sm ml-auto" @click="downloadDoc(doc)">Download</button>
       </div>
+      <TabBar v-model="tab" :tabs="TABS" label="Document views" id-prefix="docv" class="mb-4" />
+      <div v-if="tab === 'visibility'" id="docv-panel-visibility" role="tabpanel" aria-labelledby="docv-tab-visibility">
+        <VisibilityPanel :endpoint="`pm/documents/${doc.id}/`" :public-item="doc.public" @changed="emit('changed')" />
+      </div>
+      <div v-else id="docv-panel-preview" role="tabpanel" aria-labelledby="docv-tab-preview">
       <p v-if="doc.description" class="mb-4 text-sm text-ink/70">{{ doc.description }}</p>
       <div v-if="loading" class="h-[60vh] rounded-lg bg-panel/70 motion-safe:animate-pulse" aria-busy="true" />
       <p v-else-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
@@ -75,6 +87,7 @@ onBeforeUnmount(clear)
           <p>{{ doc.extension.toUpperCase() }} files can't be previewed in the browser.</p>
           <button class="btn-ink mt-4" @click="downloadDoc(doc)">Download {{ doc.file }}</button>
         </div>
+      </div>
       </div>
     </template>
   </Modal>

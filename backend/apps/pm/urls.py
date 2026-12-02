@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from .views import (ProjectViewSet, BoardViewSet, ColumnViewSet, TaskViewSet, CommentViewSet, MilestoneViewSet, LinkViewSet,
-                    SummaryView, SprintViewSet, DocumentViewSet, NoteViewSet, MeetingViewSet, WhiteboardViewSet, PublicProjectViewSet, ActivityViewSet)
+                    SummaryView, SprintViewSet, DocumentViewSet, NoteViewSet, MeetingViewSet, WhiteboardViewSet, PublicProjectViewSet, ActivityViewSet, LockedView)
 
 router = DefaultRouter()
 router.register('projects', ProjectViewSet, basename='pm-project')
@@ -18,4 +18,4 @@ router.register('meetings', MeetingViewSet, basename='pm-meeting')
 router.register('whiteboards', WhiteboardViewSet, basename='pm-whiteboard')
 router.register('activity', ActivityViewSet, basename='pm-activity')
 router.register('public', PublicProjectViewSet, basename='pm-public')
-urlpatterns = [path('summary/', SummaryView.as_view())] + router.urls
+urlpatterns = [path('summary/', SummaryView.as_view()), path('locked/', LockedView.as_view())] + router.urls

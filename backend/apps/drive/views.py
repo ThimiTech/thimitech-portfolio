@@ -2,6 +2,7 @@ import os
 import tempfile
 import zipfile
 
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import FileResponse, Http404
@@ -20,7 +21,8 @@ from rest_framework.views import APIView
 
 from apps.permissions.permissions import IsEmployee
 from apps.pm.views import serve_document
-from .access import can_delete, can_share, can_write, files_for, folders_for, readable_spaces
+from apps.users.visibility import visibility_payload
+from .access import can_delete, can_share, can_write, files_for, folders_for, locked_files, readable_spaces, space_readers
 from .models import File, Folder, ShareLink, Space
 from .serializers import FileSerializer, FolderSerializer, ShareLinkSerializer
 
@@ -120,6 +122,8 @@ class BrowseView(APIView):
                            folder=FolderSerializer(folder).data if folder else None,
                            folders=FolderSerializer(with_counts(folders_for(user).filter(space=space, parent=folder), user), many=True).data)
             files = files.filter(space=space, folder=folder)
+            payload['locked'] = [{'id': f.pk, 'name': f.name, 'extension': f.extension, 'classification': f.classification,
+                                  'summary': f.summary, 'updated_at': f.updated_at} for f in locked_files(user, space, folder)]
         payload['files'] = FileSerializer(files, many=True).data
         return Response(payload)
 
@@ -184,6 +188,14 @@ class FileViewSet(mixins.RetrieveModelMixin, mixins.CreateModelMixin, mixins.Upd
     @action(detail=True, methods=['get'])
     def content(self, request, pk=None):
         return serve_document(self.get_object(), download=request.query_params.get('download') == '1')
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, summary='Who can open this file, level by level')
+    @action(detail=True, methods=['get'])
+    def visibility(self, request, pk=None):
+        f = self.get_object()
+        audience = space_readers(f.space) | get_user_model().objects.filter(pk=f.employee_id, is_active=True)
+        return Response(visibility_payload(f, audience.distinct(), request.user, can_delete(request.user, f),
+                                           always=[f.employee_id] if f.employee_id else ()))
 
 
 @extend_schema(tags=['Drive'])

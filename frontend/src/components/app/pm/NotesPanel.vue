@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import AccessLevel from '../ui/AccessLevel.vue'
 import AccessBadge from '../ui/AccessBadge.vue'
+import VisibilityPanel from '../ui/VisibilityPanel.vue'
+import LockedItems from './LockedItems.vue'
 import type { Level } from '@/stores/auth'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import api from '@/api/api'
@@ -41,6 +43,8 @@ watch(
   },
 )
 const view = ref<'split' | 'edit' | 'preview'>('preview')
+const showVisibility = ref(false)
+watch(selectedId, () => (showVisibility.value = false))
 const search = ref('')
 const title = ref('')
 const body = ref('')
@@ -216,6 +220,7 @@ function onKey(e: KeyboardEvent) {
 const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Not saved — needs a title' }
 </script>
 <template>
+  <div>
   <div class="grid gap-4 lg:grid-cols-[240px_1fr]">
     <!-- sidebar -->
     <aside class="panel flex max-h-[75vh] flex-col overflow-hidden">
@@ -279,11 +284,15 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
               </button>
             </div>
             <AccessLevel compact :model-value="selected.classification" @update:model-value="setLevel" />
+            <button class="btn-ghost btn-sm" :aria-pressed="showVisibility" @click="showVisibility = !showVisibility">Visibility</button>
             <button class="btn-ghost btn-sm" :aria-pressed="selected.pinned" @click="togglePin">{{ selected.pinned ? 'Unpin' : 'Pin' }}</button>
             <button class="btn-danger btn-sm" @click="remove">Delete</button>
           </div>
         </div>
-        <div class="grid min-h-[420px]" :class="view === 'split' ? 'md:grid-cols-2' : ''">
+        <div v-if="showVisibility" class="p-5">
+          <VisibilityPanel :endpoint="`pm/notes/${selected.id}/`" @changed="(n) => emit('upsert', n as unknown as Note)" />
+        </div>
+        <div v-else class="grid min-h-[420px]" :class="view === 'split' ? 'md:grid-cols-2' : ''">
           <div v-if="view !== 'preview'" class="relative border-ink/10" :class="view === 'split' ? 'md:border-r' : ''">
             <label class="sr-only" for="note-editor">Note body (Markdown)</label>
             <textarea
@@ -369,5 +378,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
         />
       </aside>
     </div>
+  </div>
+  <LockedItems :project="project.id" kind="note" />
   </div>
 </template>

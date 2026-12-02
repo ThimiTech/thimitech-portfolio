@@ -12,6 +12,7 @@ import RequestsTable from "../../components/app/leave/RequestsTable.vue";
 import ApprovalsPanel from "../../components/app/leave/ApprovalsPanel.vue";
 import TeamRequests from "../../components/app/leave/TeamRequests.vue";
 import LeaveTypesManager from "../../components/app/leave/LeaveTypesManager.vue";
+import BalancesAdmin from "../../components/app/leave/BalancesAdmin.vue";
 import {
   type Balance, type BalancesResponse, type LeaveRequest,
   cancelRequest, currentYear, errorMessage, plural,
@@ -85,12 +86,12 @@ async function loadApprovals() {
 }
 
 // ── Tabs ───────────────────────────────────────────────
-type Tab = "mine" | "approvals" | "team" | "types";
+type Tab = "mine" | "approvals" | "team" | "types" | "balances";
 const tabs = computed(() => {
   const t: { id: Tab; label: string; count?: number }[] = [{ id: "mine", label: "My leave" }];
   if (approvals.value.length || hasRole("manager")) t.push({ id: "approvals", label: "Approvals", count: approvals.value.length });
   if (hasRole("manager")) t.push({ id: "team", label: "Team" });
-  if (hasRole("hr_admin")) t.push({ id: "types", label: "Leave types" });
+  if (hasRole("hr_admin")) t.push({ id: "types", label: "Leave types" }, { id: "balances", label: "Balances" });
   return t;
 });
 const active = ref<Tab>((route.query.tab as Tab) || "mine");
@@ -218,6 +219,10 @@ watch(
 
     <div v-if="visited.has('types')" v-show="active === 'types'" id="panel-types" role="tabpanel" aria-labelledby="tab-types">
       <LeaveTypesManager @changed="loadBalances" />
+    </div>
+
+    <div v-if="visited.has('balances')" v-show="active === 'balances'" id="panel-balances" role="tabpanel" aria-labelledby="tab-balances">
+      <BalancesAdmin @changed="loadBalances" />
     </div>
 
     <ApplyLeaveModal :open="applyOpen" :balances="balances" :year="year" @close="applyOpen = false" @created="onCreated" />

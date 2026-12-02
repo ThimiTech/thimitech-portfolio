@@ -103,3 +103,25 @@ class DriveTests(APITestCase):
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual((r.data['employee'], File.objects.get().folder.path()[0]), (self.emp.pk, 'Receipts & claims'))
         self.assertEqual(self.upload(self.emp, 'x.jpg', space='finance', expense=theirs.pk).status_code, 400)
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class DriveVisibilityTests(APITestCase):
+    def setUp(self):
+        from apps.users.models import Clearance
+        self.boss = User.objects.create_user(username='boss@v.com', email='boss@v.com', password='x', role='hr_admin', clearance=Clearance.RESTRICTED)
+        self.emp = user('emp@v.com', 'employee')
+        self.client.force_authenticate(self.boss)
+        self.f = self.client.post('/api/drive/files/', {'file': SimpleUploadedFile('nda.pdf', b'%PDF-1.4 x'), 'space': 'company',
+                                                        'classification': 3, 'summary': 'Client NDA, signed.'}, format='multipart').data
+
+    def test_locked_summary_in_folder_listing_and_visibility(self):
+        v = self.client.get(f"/api/drive/files/{self.f['id']}/visibility/").data
+        self.assertEqual(([p['name'] for p in v['can_open']], v['can_edit']), (['boss@v.com'], True))
+        self.assertGreaterEqual(v['below'], 1)
+        self.client.force_authenticate(self.emp)
+        r = self.client.get('/api/drive/browse/', {'space': 'company'}).data
+        self.assertEqual(r['files'], [])
+        self.assertEqual([(x['name'], x['summary']) for x in r['locked']], [('nda.pdf', 'Client NDA, signed.')])
+        self.assertEqual(self.client.get(f"/api/drive/files/{self.f['id']}/visibility/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/drive/files/{self.f['id']}/content/").status_code, 404)

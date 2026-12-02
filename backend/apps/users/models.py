@@ -25,6 +25,7 @@ class User(AbstractUser):
         MANAGER = 'manager', 'Manager'
         HR_ADMIN = 'hr_admin', 'HR / Admin'
         SUPER_ADMIN = 'super_admin', 'Super admin'
+        AGENT = 'agent', 'AI agent'  # the Claude bot account (apps.ai): assignable on AI projects, never signs in
 
     # Ascending privilege; a higher rank implies every lower one.
     RANK = {
@@ -34,6 +35,7 @@ class User(AbstractUser):
         Role.MANAGER: 2,
         Role.HR_ADMIN: 3,
         Role.SUPER_ADMIN: 4,
+        Role.AGENT: 1,  # reaches the projects it is a member of; left out of every STAFF_ROLES list
     }
 
     email = models.EmailField(unique=True)
@@ -43,6 +45,9 @@ class User(AbstractUser):
     # Workspace appearance, synced across devices; 'system' follows the OS.
     theme = models.CharField(max_length=6, choices=[('system', 'System'), ('light', 'Light'), ('dark', 'Dark')],
                              default='system')
+    # Per-person UI settings, synced across devices: {'template': theme template id, 'dashboard': {order, hidden, size},
+    # 'clocks': bool}. Shape checked in MeSerializer.validate_preferences.
+    preferences = models.JSONField(default=dict, blank=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']

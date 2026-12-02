@@ -42,6 +42,10 @@ async function finalize(action: string) {
     return
   await change(action)
 }
+async function reopen() {
+  if (!(await confirmDialog({ title: 'Reopen this payslip?', body: 'It goes back to draft so you can change any amount, then issue it again. The employee is told it is being corrected.', confirmLabel: 'Reopen' }))) return
+  await change('reopen')
+}
 function open(action: string) {
   note.value = ''
   error.value = ''
@@ -98,6 +102,14 @@ function submitNote() {
           @click="open('mark-paid')"
         >
           Record payment</button
+        ><button
+          v-if="resource === 'payslips' && status === 'issued'"
+          class="btn-ghost btn-sm"
+          :disabled="busy"
+          title="Back to draft so the amounts can be changed; the employee is told it's being corrected"
+          @click="reopen"
+        >
+          Reopen to edit</button
         ><button
           v-if="['draft', 'issued'].includes(status)"
           class="btn-danger btn-sm"

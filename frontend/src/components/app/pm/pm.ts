@@ -44,6 +44,8 @@ export interface Project {
   tech: string[]
   public_sections: string[]
   published_at: string | null
+  /** pinned to my dashboard */
+  pinned: boolean
 }
 export type Health = 'on_track' | 'at_risk' | 'off_track'
 export const HEALTH: Record<Health, { label: string; pill: string }> = {
@@ -133,6 +135,8 @@ export interface Doc {
   size: number
   public: boolean
   classification: Level
+  /** shown in place of the file to people below its level */
+  summary: string
   uploaded_by: number
   uploaded_by_name: string
   can_edit: boolean
@@ -146,10 +150,21 @@ export interface Note {
   body: string
   pinned: boolean
   classification: Level
+  summary: string
   author: number
   author_name: string
   updated_by_name: string | null
   created_at: string
+  updated_at: string
+}
+/** A document or note above my clearance whose author left a summary for people below its level. */
+export interface LockedItem {
+  kind: 'document' | 'note'
+  id: number
+  title: string
+  folder: string
+  classification: Level
+  summary: string
   updated_at: string
 }
 export interface ActionItem {

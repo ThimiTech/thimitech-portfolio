@@ -77,6 +77,7 @@ describe('Asset returns', () => {
       category: 1,
       category_name: 'Survey',
       serial_number: '',
+      photo_url: null,
       location: '',
       purchase_date: null,
       purchase_cost: null,

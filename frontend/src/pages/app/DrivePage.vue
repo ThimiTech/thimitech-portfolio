@@ -13,6 +13,8 @@ import ShareDialog from '@/components/app/drive/ShareDialog.vue'
 import MoveDialog from '@/components/app/drive/MoveDialog.vue'
 import AccessLevel from '@/components/app/ui/AccessLevel.vue'
 import AccessBadge from '@/components/app/ui/AccessBadge.vue'
+import VisibilityPanel from '@/components/app/ui/VisibilityPanel.vue'
+import TabBar from '@/components/app/ui/TabBar.vue'
 import type { Level } from '@/stores/auth'
 import { asDoc, BADGE_TONE, fileBadge, SPACE_HINT, uploadFile, type Browse, type DriveFile, type FolderRef, type Space, type SpaceId } from '@/components/app/drive/drive'
 import { dateLabel, downloadFrom, type Lookup, type Staff } from '@/components/app/finance/finance'
@@ -152,6 +154,9 @@ const zip = (f: FolderRef) => downloadFrom(`drive/folders/${f.id}/zip/`, {}, f.n
 // ---------------------------------------------------------------- files
 const viewing = ref<Doc | null>(null)
 const details = reactive({ name: '', description: '', fiscal_year: '', classification: 1 as Level, employee: null as number | null, project: null as number | null, error: '' })
+const ASIDE_TABS = [{ id: 'details', label: 'Details' }, { id: 'visibility', label: 'Visibility' }]
+const asideTab = ref('details')
+watch(selected, (f, old) => f?.id !== old?.id && (asideTab.value = 'details'))
 watch(selected, (f) => f && Object.assign(details, { name: f.name, description: f.description, fiscal_year: f.fiscal_year, classification: f.classification, employee: f.employee, project: f.project, error: '' }))
 async function saveDetails() {
   try {
@@ -301,6 +306,18 @@ async function loadPickers() {
                 </table>
               </div>
             </template>
+            <section v-if="data?.locked?.length" class="mt-6" aria-labelledby="drv-locked">
+              <p id="drv-locked" class="ledger-label mb-2">Above your access level · {{ data.locked.length }}</p>
+              <ul class="grid gap-2 sm:grid-cols-2">
+                <li v-for="f in data.locked" :key="f.id" class="rounded-lg border border-dashed border-ink/20 bg-panel/30 p-3">
+                  <p class="flex items-center gap-2 text-sm text-ink/80">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-ink/45" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                    <span class="min-w-0 flex-1 truncate">{{ f.name }}</span><AccessBadge :level="f.classification" />
+                  </p>
+                  <p class="mt-1 text-sm text-ink/65">{{ f.summary }}</p>
+                </li>
+              </ul>
+            </section>
           </div>
 
           <aside v-if="selected" class="panel h-fit p-4 xl:sticky xl:top-4" aria-label="File details">
@@ -308,6 +325,11 @@ async function loadPickers() {
               <p class="ledger-label">Details</p>
               <button type="button" class="text-ink/50 hover:text-ink" aria-label="Close details" @click="selected = null">✕</button>
             </div>
+            <TabBar v-model="asideTab" :tabs="ASIDE_TABS" label="File panels" id-prefix="drv" class="mb-3" />
+            <div v-if="asideTab === 'visibility'" id="drv-panel-visibility" role="tabpanel" aria-labelledby="drv-tab-visibility">
+              <VisibilityPanel :endpoint="`drive/files/${selected.id}/`" @changed="load()" />
+            </div>
+            <template v-else>
             <div class="mb-3 flex flex-wrap gap-2">
               <button class="btn-ink btn-sm" @click="viewing = asDoc(selected)">Open</button>
               <button class="btn-ghost btn-sm" @click="downloadDoc(asDoc(selected))">Download</button>
@@ -332,6 +354,7 @@ async function loadPickers() {
                 <button type="button" class="btn-danger btn-sm ml-auto" @click="deleteFile(selected)">Delete</button>
               </div>
             </form>
+            </template>
           </aside>
         </div>
       </section>

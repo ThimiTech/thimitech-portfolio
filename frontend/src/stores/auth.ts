@@ -2,9 +2,10 @@ import { ref, computed } from "vue";
 import axios from "axios";
 import api from "../api/api";
 
-export type Role = "guest" | "employee" | "accountant" | "manager" | "hr_admin" | "super_admin";
-/** A role, or "finance": HR/admin and above, or the accountant role (books, payroll, finance drive). */
-export type Access = Role | "finance";
+export type Role = "guest" | "employee" | "accountant" | "manager" | "hr_admin" | "super_admin" | "agent";
+/** A role, or "finance": HR/admin and above, or the accountant role (books, payroll, finance drive);
+ *  or "ai": the Claude page (the AI permission, or leading a project). */
+export type Access = Role | "finance" | "ai";
 
 // Ascending privilege — mirrors backend User.RANK.
 export const ROLE_RANK: Record<Role, number> = {
@@ -14,6 +15,7 @@ export const ROLE_RANK: Record<Role, number> = {
   manager: 2,
   hr_admin: 3,
   super_admin: 4,
+  agent: 1, // the Claude bot account; never signs in
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -23,6 +25,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   manager: "Manager",
   hr_admin: "HR / Admin",
   super_admin: "Super admin",
+  agent: "AI agent",
 };
 
 /** Security clearance (users) and classification (documents, notes, drive files…) — mirrors backend Clearance.
@@ -35,6 +38,13 @@ export const LEVEL_HINT: Record<Level, string> = {
   3: "Contracts, agreements, HR and finance papers",
   4: "Owner and directors only",
 };
+
+/** Per-person UI settings synced across devices (PATCH me/ {preferences} merges keys). */
+export interface Preferences {
+  template?: string;
+  clocks?: boolean;
+  dashboard?: { order?: string[]; hidden?: string[]; size?: Record<string, 1 | 2 | 3> };
+}
 
 export interface Me {
   id: number;
@@ -50,6 +60,9 @@ export interface Me {
   designation: string;
   photo: string | null;
   theme: "system" | "light" | "dark";
+  preferences?: Preferences;
+  /** Claude: chat bubble, the Claude page (permission / project lead), admin controls. */
+  ai?: { chat: boolean; agent: boolean; lead: boolean; manage: boolean };
 }
 
 const accessToken = ref<string | null>(localStorage.getItem("access_token"));
@@ -101,6 +114,7 @@ export function useAuth() {
   /** True when the loaded user's role is at least `min` ("finance": HR/admin+ or accountant). */
   function hasRole(min: Access): boolean {
     if (!user.value) return false;
+    if (min === "ai") return !!user.value.ai && (user.value.ai.agent || user.value.ai.lead);
     if (min === "finance") return user.value.role === "accountant" || ROLE_RANK[user.value.role] >= ROLE_RANK.hr_admin;
     return ROLE_RANK[user.value.role] >= ROLE_RANK[min];
   }

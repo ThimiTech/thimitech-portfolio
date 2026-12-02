@@ -47,6 +47,7 @@ def import_sheet(project, text, actor):
             people[u.email.lower()] = people[(u.get_full_name() or u.email).lower()] = u
     existing = {(t.parent_id, t.type, t.title.lower()): t for t in Task.objects.filter(column__board__project=project)}
     path, created, updated, warnings = [None] * 4, set(), set(), []
+    assigned = {}  # user -> [task]: one digest each at the end, not a message per row
 
     lines = text.splitlines()
     if len(lines) > MAX_ROWS:
@@ -88,6 +89,8 @@ def import_sheet(project, text, actor):
                 warnings.append(f'Row {n}: "{assignee}" is not a project member; left unassigned.')
             elif user.pk != item.assignee_id:
                 item.assignee, changed = user, changed + ['assignee']
+                if user.pk != actor.pk:
+                    assigned.setdefault(user, []).append(item)
         if deadline:
             due = date_of(deadline)
             if not due:
@@ -97,4 +100,18 @@ def import_sheet(project, text, actor):
         if changed:
             item.save(update_fields=changed)
             updated.add(item.pk)
+    notify_imported(project, actor, assigned)
     return {'created': len(created), 'updated': len(updated - created), 'warnings': warnings}
+
+
+def notify_imported(project, actor, assigned):
+    from apps.notifications.services import email_people, push
+    link = f'/app/projects/{project.pk}/work/list'
+    for user, tasks in assigned.items():
+        tasks = list({t.pk: t for t in tasks}.values())
+        what = f'{project.key}-{tasks[0].pk}' if len(tasks) == 1 else f'{len(tasks)} issues in {project.key}'
+        lines = '\n'.join(f'- {project.key}-{t.pk} {t.title}' + (f' (due {t.due_date:%d %b %Y})' if t.due_date else '') for t in tasks[:50])
+        more = f'\n…and {len(tasks) - 50} more.' if len(tasks) > 50 else ''
+        push([user], 'task_assigned', f'{actor.full_name} assigned you {what}', tasks[0].title if len(tasks) == 1 else project.name, link)
+        email_people([user], f'[{project.key}] {actor.full_name} assigned you {what}',
+                     f'{actor.full_name} assigned you {what} (imported from a sheet):\n\n{lines}{more}', link)

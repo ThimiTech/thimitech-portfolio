@@ -33,6 +33,7 @@ export interface Payslip extends PayAmounts {
   bonus: string
   working_days: number | null
   days_worked: number | null
+  attendance: PayAttendance | Record<string, never>
   ssf_employee: string
   ssf_employer: string
   tds: string
@@ -127,6 +128,7 @@ export interface MyPayslip extends PayAmounts {
   bonus: string
   working_days: number | null
   days_worked: number | null
+  attendance: PayAttendance | Record<string, never>
   earned: string
   ssf_employee: string
   ssf_employer: string
@@ -347,4 +349,58 @@ export async function loadLookups() {
 export const KINDS: CategoryKind[] = ['expense', 'payroll', 'tax', 'income', 'transfer']
 export function categoriesByKind(list: Category[]) {
   return KINDS.map((k) => ({ kind: k, label: KIND_LABEL[k], items: list.filter((c) => c.kind === k && c.active) })).filter((g) => g.items.length)
+}
+
+// ---------------------------------------------------------------- bills (VAT / PAN)
+export type BillKind = 'purchase' | 'sales'
+export type BillStatus = 'submitted' | 'accepted' | 'rejected'
+export const BILL_STATUS_LABEL: Record<BillStatus, string> = { submitted: 'Awaiting review', accepted: 'Accepted', rejected: 'Rejected' }
+export const VAT_RATE = 0.13
+export interface Bill {
+  id: number
+  kind: BillKind
+  bill_number: string
+  bill_date: string
+  party_name: string
+  party_pan: string
+  taxable_amount: string
+  vat_amount: string
+  exempt_amount: string
+  total: string
+  currency: string
+  description: string
+  has_file: boolean
+  file_type: string
+  in_company_name: boolean
+  status: BillStatus
+  submitted_by?: number | null
+  submitted_by_name?: string
+  project: number | null
+  project_name: string
+  expense: number | null
+  transaction?: number | null
+  review_note: string
+  reviewed_by_name?: string
+  reviewed_at?: string | null
+  created_at: string
+}
+export interface VatRow { count: number; taxable: string; vat: string; exempt: string }
+export interface VatRegister {
+  fy: string
+  months: { label: string; start: string; end: string; purchase: VatRow; sales: VatRow; vat_payable: string }[]
+  totals: { purchase: VatRow; sales: VatRow; vat_payable: string }
+  awaiting_review: number
+}
+
+/** Attendance figures stored on a payslip worked out from attendance. */
+export interface PayAttendance {
+  source?: 'attendance'
+  working_days: number
+  days_worked: number
+  absent: number
+  unpaid_leave: number
+  paid_leave: number
+  late: number
+  before_joining: number
+  computed_at?: string
 }

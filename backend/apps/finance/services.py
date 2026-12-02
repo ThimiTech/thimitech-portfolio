@@ -46,10 +46,70 @@ def apply_statutory(slip, ssf_enrolled):
     return slip
 
 
-def new_payslip(salary, period, user, working_days=None, days_worked=None, bonus=ZERO):
+def attendance_days(employee, period):
+    """Payroll day counts for one employee in the month that starts on `period`, from attendance and approved leave.
+
+    Paid: working days present, late or remote; paid leave; weekends and holidays (not counted at all).
+    Unpaid: absent working days, unpaid leave, and working days before the join date.
+    A past working day with no check-in and no approved leave is absent; days after today count as worked, so
+    generate after month end for final figures. A half-day leave pays or docks half a day; its other half needs a
+    check-in like any other day. Late check-ins are reported, never deducted."""
+    from apps.attendance import services as att
+    from apps.attendance.models import AttendanceRecord
+    S = AttendanceRecord.Status
+    start = period
+    end = (period.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    working = [d for d, (kind, _) in att.month_kinds(start, end).items() if kind == 'working']
+    records = {r.date: r for r in AttendanceRecord.objects.filter(user=employee, date__range=(start, end))}
+    leave = {}
+    for lr in att.approved_leaves(start, end, [employee]):
+        d = max(lr.start_date, start)
+        while d <= min(lr.end_date, end):
+            leave[d] = lr
+            d += timedelta(days=1)
+    joined, today = att.join_date(employee), timezone.localdate()
+    half, one = Decimal('0.5'), Decimal('1')
+    c = {'absent': ZERO, 'unpaid_leave': ZERO, 'paid_leave': ZERO, 'late': 0, 'before_joining': 0}
+    for d in working:
+        if joined and d < joined:
+            c['before_joining'] += 1
+            continue
+        rec, lr = records.get(d), leave.get(d)
+        worked = rec is not None and rec.status in (S.PRESENT, S.LATE)
+        if rec and rec.status == S.LATE:
+            c['late'] += 1
+        if lr:
+            share = half if lr.half_day else one
+            c['paid_leave' if lr.leave_type.is_paid else 'unpaid_leave'] += share
+            if lr.half_day and not worked and d < today:
+                c['absent'] += half
+        elif rec and rec.status == S.ON_LEAVE:
+            c['paid_leave'] += one  # marked on leave by HR without a request: treated as paid
+        elif not worked and (rec is not None or d < today):
+            c['absent'] += one
+    payable = Decimal(len(working) - c['before_joining']) - c['absent'] - c['unpaid_leave']
+    return {'working_days': len(working), 'days_worked': max(payable, ZERO), **c}
+
+
+def attendance_snapshot(days):
+    """JSON-safe copy of attendance_days() stored on the payslip."""
+    return {k: (float(v) if isinstance(v, Decimal) else v) for k, v in days.items()} | {
+        'source': 'attendance', 'computed_at': timezone.now().isoformat(timespec='seconds')}
+
+
+def apply_attendance(slip, days):
+    slip.working_days = days['working_days'] or None
+    slip.days_worked = days['days_worked'] if days['working_days'] else None
+    slip.attendance = attendance_snapshot(days)
+    return slip
+
+
+def new_payslip(salary, period, user, working_days=None, days_worked=None, bonus=ZERO, from_attendance=False):
     slip = Payslip(employee=salary.employee, period=period, basic=salary.basic, allowances=salary.allowances,
                    deductions=salary.deductions, bonus=bonus, working_days=working_days, days_worked=days_worked,
                    created_by=user)
+    if from_attendance:
+        apply_attendance(slip, attendance_days(salary.employee, period))
     apply_statutory(slip, salary.ssf_enrolled)
     if slip.net < 0:
         raise ValidationError(f'{salary.employee.get_full_name()}: deductions exceed pay for this month.')

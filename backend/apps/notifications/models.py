@@ -18,6 +18,10 @@ class Notification(models.Model):
         MEETING = 'meeting', 'Meeting scheduled'
         CLAIM_DECIDED = 'claim_decided', 'Expense claim decided'
         TASK_COMMENT = 'task_comment', 'Task comment'
+        BILL_SUBMITTED = 'bill_submitted', 'VAT bill submitted'
+        BILL_DECIDED = 'bill_decided', 'VAT bill reviewed'
+        RESOURCE_REQUESTED = 'resource_requested', 'Resource requested'
+        RESOURCE_DECIDED = 'resource_decided', 'Resource request updated'
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
     kind = models.CharField(max_length=20, choices=Kind.choices)

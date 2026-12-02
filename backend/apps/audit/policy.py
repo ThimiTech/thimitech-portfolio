@@ -1,6 +1,9 @@
-TRACKED_APPS = {'users', 'org', 'attendance', 'leave', 'calendar_app', 'notices', 'pm', 'finance', 'drive', 'inventory', 'projects', 'services', 'team', 'jobs', 'inquiries'}
-EXCLUDED_MODELS = {'notices.noticeread', 'pm.whiteboard', 'pm.taskactivity', 'org.onboardingtask'}  # whiteboard autosaves every few seconds
-EXCLUDED_FIELDS = {'id', 'created_at', 'updated_at', 'date_joined', 'last_login', 'emailed_at'}
+TRACKED_APPS = {'users', 'org', 'attendance', 'leave', 'calendar_app', 'notices', 'pm', 'finance', 'drive', 'inventory', 'projects', 'services', 'team', 'jobs', 'inquiries', 'ai'}
+# whiteboard autosaves every few seconds. Claude: access grants and project set-up are audited; conversations,
+# session transcripts and usage readings are not.
+EXCLUDED_MODELS = {'notices.noticeread', 'pm.whiteboard', 'pm.taskactivity', 'pm.projectpin', 'org.onboardingtask',
+                   'ai.chatconversation', 'ai.chatmessage', 'ai.agentrun', 'ai.agentevent', 'ai.aisettings'}
+EXCLUDED_FIELDS = {'id', 'created_at', 'updated_at', 'date_joined', 'last_login', 'emailed_at', 'preferences'}
 # Everything else, including new fields, defaults to redacted. FK identities are metadata.
 PUBLIC_FIELDS = {
     'name', 'title', 'key', 'code', 'role', 'is_active', 'active', 'is_staff', 'is_superuser',
@@ -11,7 +14,7 @@ PUBLIC_FIELDS = {
     'late_grace_minutes', 'weekend_days', 'work_mode', 'source', 'check_in', 'check_out',
     'publish_at', 'expires_at', 'pinned', 'audience', 'employment_type', 'join_date',
     'assigned_at', 'returned_at', 'return_condition', 'issued_at', 'paid_at', 'decided_at',
-    'clearance', 'classification',
+    'clearance', 'classification', 'chat', 'agent', 'enabled', 'permission_mode', 'auto_start', 'finish_status',
 }
 
 

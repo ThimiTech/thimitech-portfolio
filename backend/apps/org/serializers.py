@@ -307,6 +307,8 @@ class PersonSerializer(serializers.ModelSerializer):
             raise PermissionDenied('You cannot change your own role.')
         if not actor.has_role('hr_admin'):
             raise PermissionDenied('Only HR admins can change roles.')
+        if User.Role.AGENT in (new_role, getattr(target, 'role', None)):
+            raise serializers.ValidationError({'role': 'The AI agent role belongs only to the Claude account.'})
         if not actor.has_role('super_admin'):
             if new_role not in HR_GRANTABLE_ROLES:
                 raise PermissionDenied('Only a super admin can grant the HR admin or super admin role.')

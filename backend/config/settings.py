@@ -63,6 +63,8 @@ INSTALLED_APPS = [
     'apps.drive',
     'apps.inquiries',
     'apps.mail',
+    'apps.todos',
+    'apps.ai',
 
 
     "rest_framework",
@@ -287,6 +289,20 @@ from celery.schedules import crontab
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', CELERY_BROKER_URL)
 CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_TASK_ALWAYS_EAGER') == 'True'
+
+# Claude (apps.ai) runs the `claude` CLI on this server's Claude subscription login, never an API key.
+# Sign the server in once as the user the services run as: `claude auth login` (or CLAUDE_CODE_OAUTH_TOKEN
+# from `claude setup-token`). AI_PROJECT_ROOTS (os.pathsep-separated) limits where project checkouts may live.
+AI_CLAUDE_BIN = os.getenv('AI_CLAUDE_BIN', '')
+AI_RUNTIME_DIR = os.getenv('AI_RUNTIME_DIR', str(Path.home() / '.thimitech-ai'))  # outside the repo: no CLAUDE.md
+AI_EXTRA_PATH = os.getenv('AI_EXTRA_PATH', '')
+AI_PROJECT_ROOTS = [p for p in os.getenv('AI_PROJECT_ROOTS', '').split(os.pathsep) if p]
+AI_AGENT_EMAIL = os.getenv('AI_AGENT_EMAIL', 'claude@agent.thimitech.com')
+AI_RUN_INLINE = os.getenv('AI_RUN_INLINE') == 'True'  # tests: run sessions in-process
+# Each agent session works in its own git worktree here (<dir>/<repo name>/<key>), so sessions can run in parallel.
+AI_WORKTREE_DIR = os.getenv('AI_WORKTREE_DIR', str(Path.home() / 'worktrees'))
+# Claude Code plugin directories loaded into agent sessions (os.pathsep-separated), e.g. the server-projects skill.
+AI_PLUGIN_DIRS = [p for p in os.getenv('AI_PLUGIN_DIRS', '').split(os.pathsep) if p]
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TIMEZONE = TIME_ZONE
 # Static schedule below; Celery's default file scheduler persists last-run times here.

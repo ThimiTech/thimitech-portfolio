@@ -11,6 +11,7 @@ import LoadError from "../../components/app/org/LoadError.vue";
 import { toast } from "../../components/app/ui/toast";
 import { errorMessage } from "../../components/app/pm/pm";
 import { timestamp, type MyAssignment } from "../../components/app/inventory/inventory";
+import MyRequests from "../../components/app/inventory/MyRequests.vue";
 
 const rows = ref<MyAssignment[]>([]);
 const loading = ref(true);
@@ -64,7 +65,7 @@ const columns: Column<MyAssignment>[] = [
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="Self-service" title="My assets" description="Equipment checked out to you, and everything you have handed back." />
+    <PageHeader eyebrow="Self-service" title="My assets" description="Equipment checked out to you, what you have asked for, and everything you have handed back." />
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
     <SkeletonBlock v-else-if="loading" :rows="3" height="h-24" label="Loading your assets" />
     <template v-else>
@@ -74,7 +75,8 @@ const columns: Column<MyAssignment>[] = [
         <ul v-else class="grid gap-3 md:grid-cols-2">
           <li v-for="a in current" :key="a.id" class="panel flex flex-col">
             <div class="panel-head">
-              <div class="min-w-0">
+              <img v-if="a.asset_photo" :src="a.asset_photo" :alt="`Photo of ${a.asset_name}`" class="mr-3 h-12 w-12 shrink-0 rounded-md border border-ink/10 object-cover" loading="lazy" />
+              <div class="min-w-0 flex-1">
                 <p class="truncate font-medium text-ink">{{ a.asset_name }}</p>
                 <p class="readout text-[11px] text-ink/50">{{ a.asset_tag }} · {{ a.category }}<template v-if="a.serial_number"> · S/N {{ a.serial_number }}</template></p>
               </div>
@@ -91,6 +93,8 @@ const columns: Column<MyAssignment>[] = [
           </li>
         </ul>
       </section>
+
+      <MyRequests />
 
       <section aria-labelledby="history-heading">
         <h2 id="history-heading" class="ledger-label mb-3">History</h2>

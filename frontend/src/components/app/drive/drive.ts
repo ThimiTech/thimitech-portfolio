@@ -34,6 +34,7 @@ export interface DriveFile {
   description: string
   fiscal_year: string
   classification: Level
+  summary: string
   employee: number | null
   employee_name: string
   project: number | null
@@ -55,6 +56,8 @@ export interface Browse {
   folders: FolderRef[]
   files: DriveFile[]
   can_write: boolean
+  /** files here above my clearance that carry a summary (folder view only) */
+  locked?: { id: number; name: string; extension: string; classification: Level; summary: string; updated_at: string }[]
 }
 export interface ShareLink {
   id: number

@@ -19,7 +19,9 @@ from apps.leave.views import REQUEST_SELECT
 from apps.notices.serializers import NoticeSerializer, user_brief
 from apps.notices.views import NoticeViewSet
 from apps.permissions.permissions import IsEmployee
-from apps.pm.access import my_tasks_summary, open_tasks_for
+from apps.pm.access import my_tasks_summary, open_tasks_for, pinned_projects
+from apps.todos.models import Todo
+from apps.todos.serializers import TodoSerializer
 
 from .models import Department
 from .views import STAFF_ROLES
@@ -75,6 +77,8 @@ class DashboardView(APIView):
                 'items': NoticeSerializer(notices.order_by('-publish_at')[:5], many=True, context=ctx).data,
             },
             'my_tasks': my_tasks_summary(user),
+            'pinned_projects': pinned_projects(user),
+            'todos': TodoSerializer(Todo.objects.filter(user=user, done=False)[:50], many=True).data,
             'upcoming': {'days': UPCOMING_DAYS, 'items': upcoming},
             'celebrations': [i for i in upcoming
                              if i['kind'] in ('birthday', 'work_anniversary') and i['start'] <= week_end],
@@ -120,6 +124,20 @@ def finance_review_count(user):
     return Transaction.objects.filter(status=Transaction.Status.REVIEW).count() + Expense.objects.filter(status='submitted').count()
 
 
+def bills_to_review(user):
+    if not user.can_finance():
+        return 0
+    from apps.finance.models import Bill
+    return Bill.objects.filter(status=Bill.Status.SUBMITTED).exclude(submitted_by=user).count()
+
+
+def resource_requests_open(user):
+    if not user.has_role('hr_admin'):
+        return 0
+    from apps.inventory.models import ResourceRequest
+    return ResourceRequest.objects.filter(status=ResourceRequest.Status.PENDING).count()
+
+
 class NavCountsView(APIView):
     """GET /api/nav-counts/ -- sidebar/top-bar badges in one cheap call (the layout polls it)."""
     permission_classes = [IsEmployee]
@@ -134,6 +152,9 @@ class NavCountsView(APIView):
         'new_applications': serializers.IntegerField(help_text='Unreviewed job applications (hr_admin+; else 0)'),
         'new_inquiries': serializers.IntegerField(help_text='Unanswered contact-form inquiries (manager+; else 0)'),
         'onboarding_open': serializers.IntegerField(help_text='My unfinished onboarding steps'),
+        'bills_to_review': serializers.IntegerField(help_text="Staff VAT bills awaiting finance review, not counting my own (finance roles; else 0)"),
+        'resource_requests': serializers.IntegerField(help_text='Pending resource requests (hr_admin+; else 0)'),
+        'open_todos': serializers.IntegerField(help_text='My unfinished personal to-dos'),
     }))
     def get(self, request):
         from apps.attendance.models import AttendanceCorrection
@@ -153,4 +174,7 @@ class NavCountsView(APIView):
             'new_applications': JobApplication.objects.filter(status='pending').count() if user.has_role('hr_admin') else 0,
             'new_inquiries': Inquiry.objects.filter(status='new').count() if user.has_role('manager') else 0,
             'onboarding_open': user.onboarding_tasks.filter(done_at__isnull=True).count(),
+            'bills_to_review': bills_to_review(user),
+            'resource_requests': resource_requests_open(user),
+            'open_todos': Todo.objects.filter(user=user, done=False).count(),
         })

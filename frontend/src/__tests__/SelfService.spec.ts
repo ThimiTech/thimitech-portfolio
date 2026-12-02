@@ -60,12 +60,15 @@ describe('Attendance corrections', () => {
 })
 
 describe('Self-service navigation', () => {
-  it('offers My pay and My assets to everyone, from the account menu rather than the sidebar', () => {
-    const labels = navFor((r) => r === 'employee').flatMap((g) => g.items.map((i) => i.label))
-    expect(ME.map((i) => i.label)).toEqual(expect.arrayContaining(['My pay', 'My assets']))
+  it('offers My pay, My assets and Settings to everyone, in a "Me" sidebar group', () => {
+    const groups = navFor((r) => r === 'employee')
+    const labels = groups.flatMap((g) => g.items.map((i) => i.label))
+    expect(ME.map((i) => i.label)).toEqual(expect.arrayContaining(['My pay', 'My assets', 'Settings']))
     expect(ME.every((i) => !i.minRole)).toBe(true)
-    expect(labels).toHaveLength(10)
+    expect(groups.find((g) => g.title === 'Me')?.items).toEqual(ME)
+    expect(labels).toHaveLength(14)
     expect(labels).not.toContain('Finance')
     expect(labels).not.toContain('Hiring')
+    expect(labels).not.toContain('Manage company')
   })
 })

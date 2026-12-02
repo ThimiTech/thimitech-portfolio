@@ -8,8 +8,8 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 from apps.pm.models import Project
 from .fiscal import bs_str, fy_of
-from .models import (Account, Category, Expense, FiscalYearClose, Invoice, InvoiceLine, Payslip, SalaryStructure,
-                     Statement, Transaction)
+from .models import (VAT_RATE, Account, Bill, Category, Expense, FiscalYearClose, Invoice, InvoiceLine, Payslip,
+                     SalaryStructure, Statement, Transaction, q2)
 from .services import apply_statutory, assert_open
 
 User = get_user_model()
@@ -73,6 +73,7 @@ class PayslipSerializer(serializers.ModelSerializer):
     cost_to_company = serializers.DecimalField(**MONEY)
     employee_meta = serializers.SerializerMethodField()
     transaction_ids = serializers.SerializerMethodField()
+    days_worked = serializers.DecimalField(max_digits=4, decimal_places=1, coerce_to_string=False, required=False, allow_null=True, min_value=Decimal('0'), max_value=Decimal('31'))
     recalculate = serializers.BooleanField(write_only=True, required=False, default=False,
                                            help_text='Recompute SSF and TDS from the salary structure after applying this edit.')
 
@@ -80,8 +81,8 @@ class PayslipSerializer(serializers.ModelSerializer):
         model = Payslip
         fields = ['id', 'employee', 'employee_name', 'employee_meta', 'period', *PAYSLIP_AMOUNTS, 'earned', 'gross',
                   'total_deductions', 'net', 'cost_to_company', 'currency', 'status', 'notes', 'payment_reference',
-                  'issued_at', 'paid_at', 'created_at', 'transaction_ids', 'recalculate']
-        read_only_fields = ['employee', 'period', 'currency', 'status', 'payment_reference', 'issued_at', 'paid_at', 'created_at']
+                  'issued_at', 'paid_at', 'created_at', 'transaction_ids', 'attendance', 'recalculate']
+        read_only_fields = ['employee', 'period', 'currency', 'status', 'payment_reference', 'issued_at', 'paid_at', 'created_at', 'attendance']
 
     def get_employee_meta(self, slip) -> dict:
         st, prof = getattr(slip.employee, 'salary_structure', None), getattr(slip.employee, 'profile', None)
@@ -117,13 +118,14 @@ class MyPayslipSerializer(serializers.ModelSerializer):
     total_deductions = serializers.DecimalField(**MONEY)
     net = serializers.DecimalField(**MONEY)
     fiscal_year = serializers.SerializerMethodField()
+    days_worked = serializers.DecimalField(max_digits=4, decimal_places=1, coerce_to_string=False, read_only=True)
 
     class Meta:
         model = Payslip
         fields = ['id', 'employee_name', 'employee_email', 'designation', 'department', 'period', 'fiscal_year', 'basic',
                   'allowances', 'bonus', 'working_days', 'days_worked', 'earned', 'ssf_employee', 'ssf_employer', 'tds',
                   'deductions', 'gross', 'total_deductions', 'net', 'currency', 'status', 'notes', 'payment_reference',
-                  'issued_at', 'paid_at']
+                  'issued_at', 'paid_at', 'attendance']
         read_only_fields = fields
 
     def get_fiscal_year(self, slip) -> str:
@@ -151,7 +153,9 @@ class GenerateSerializer(serializers.Serializer):
     salary = serializers.PrimaryKeyRelatedField(queryset=SalaryStructure.objects.filter(active=True, employee__is_active=True).exclude(employee__role='guest'))
     period = serializers.DateField()
     working_days = serializers.IntegerField(required=False, allow_null=True, min_value=1, max_value=31)
-    days_worked = serializers.IntegerField(required=False, allow_null=True, min_value=0, max_value=31)
+    days_worked = serializers.DecimalField(max_digits=4, decimal_places=1, coerce_to_string=False, required=False, allow_null=True, min_value=Decimal('0'), max_value=Decimal('31'))
+    from_attendance = serializers.BooleanField(required=False, default=False,
+                                               help_text='Work out the days from attendance and approved leave (ignores working_days/days_worked).')
     bonus = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, min_value=Decimal('0'), default=Decimal('0'))
 
     def validate(self, attrs):
@@ -167,6 +171,8 @@ class GenerateSerializer(serializers.Serializer):
 class PeriodSerializer(serializers.Serializer):
     period = serializers.DateField()
     working_days = serializers.IntegerField(required=False, allow_null=True, min_value=1, max_value=31)
+    from_attendance = serializers.BooleanField(required=False, default=False,
+                                               help_text='Pro-rate each slip by attendance and unpaid leave (ignores working_days).')
 
     def validate_period(self, value):
         return first_of_month(value)
@@ -436,3 +442,117 @@ class FiscalYearCloseSerializer(serializers.ModelSerializer):
         except ValueError as e:
             raise serializers.ValidationError(str(e))
         return value
+
+
+# ---------------------------------------------------------------- bills (VAT / PAN)
+
+BILL_TYPES = {'pdf', 'png', 'jpg', 'jpeg', 'webp'}
+MAX_BILL_BYTES = 10 * 1024 * 1024
+
+
+def check_bill_file(f):
+    ext = f.name.rsplit('.', 1)[-1].lower() if '.' in f.name else ''
+    if ext not in BILL_TYPES:
+        raise serializers.ValidationError('Upload a photo (JPG, PNG, WebP) or a PDF of the bill.')
+    if f.size > MAX_BILL_BYTES:
+        raise serializers.ValidationError('Bill files must be 10 MB or smaller.')
+    return f
+
+
+class BillBase(serializers.ModelSerializer):
+    total = serializers.DecimalField(**MONEY)
+    has_file = serializers.SerializerMethodField()
+    file_type = serializers.CharField(source='extension', read_only=True)
+    vat_amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal('0'), required=False,
+                                          help_text='Defaults to 13% of the taxable amount.')
+    submitted_by_name = serializers.SerializerMethodField()
+    project_name = serializers.CharField(source='project.name', read_only=True, default='')
+
+    def get_has_file(self, bill) -> bool:
+        return bool(bill.file)
+
+    def get_submitted_by_name(self, bill) -> str:
+        return person_name(bill.submitted_by)
+
+    def validate_file(self, f):
+        return check_bill_file(f) if f else f
+
+    def validate(self, attrs):
+        get = lambda f, d=None: attrs.get(f, getattr(self.instance, f, d) if self.instance else d)  # noqa: E731
+        taxable, exempt = get('taxable_amount', Decimal('0')), get('exempt_amount', Decimal('0'))
+        if 'vat_amount' not in attrs and (not self.instance or 'taxable_amount' in attrs):
+            attrs['vat_amount'] = q2(taxable * VAT_RATE)
+        if attrs.get('vat_amount', get('vat_amount', Decimal('0'))) > taxable:
+            raise serializers.ValidationError({'vat_amount': 'VAT cannot exceed the taxable amount.'})
+        if taxable <= 0 and exempt <= 0:
+            raise serializers.ValidationError({'taxable_amount': 'Enter the taxable or the non-taxable amount.'})
+        if self.instance:
+            assert_open(self.instance.bill_date)
+        assert_open(get('bill_date'))
+        kind, number = get('kind', Bill.Kind.PURCHASE), (get('bill_number') or '').strip()
+        dupes = Bill.objects.filter(kind=kind, bill_number__iexact=number).exclude(status=Bill.Status.REJECTED)
+        if kind == Bill.Kind.PURCHASE:
+            pan = (get('party_pan') or '').strip()
+            dupes = dupes.filter(party_pan__iexact=pan) if pan else dupes.filter(party_name__iexact=(get('party_name') or '').strip())
+        if self.instance:
+            dupes = dupes.exclude(pk=self.instance.pk)
+        if dupes.exists():
+            raise serializers.ValidationError({'bill_number': 'This bill is already recorded.'})
+        return attrs
+
+
+class BillSerializer(BillBase):
+    """Finance's register: every purchase and sales bill, including staff submissions to review."""
+    reviewed_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Bill
+        fields = ['id', 'kind', 'bill_number', 'bill_date', 'party_name', 'party_pan', 'taxable_amount', 'vat_amount',
+                  'exempt_amount', 'total', 'currency', 'description', 'file', 'has_file', 'file_type', 'in_company_name',
+                  'status', 'submitted_by', 'submitted_by_name', 'project', 'project_name', 'expense', 'transaction',
+                  'review_note', 'reviewed_by', 'reviewed_by_name', 'reviewed_at', 'created_at', 'updated_at']
+        read_only_fields = ['currency', 'status', 'submitted_by', 'review_note', 'reviewed_by', 'reviewed_at', 'created_at', 'updated_at']
+        extra_kwargs = {'file': {'write_only': True, 'required': False}}
+
+    def get_reviewed_by_name(self, bill) -> str:
+        return person_name(bill.reviewed_by)
+
+
+class MyBillSerializer(BillBase):
+    """A staff member's own purchase bills: VAT bills made out to the company that they bring in."""
+
+    class Meta:
+        model = Bill
+        fields = ['id', 'bill_number', 'bill_date', 'party_name', 'party_pan', 'taxable_amount', 'vat_amount',
+                  'exempt_amount', 'total', 'currency', 'description', 'file', 'has_file', 'file_type', 'in_company_name',
+                  'status', 'project', 'project_name', 'expense', 'review_note', 'created_at']
+        read_only_fields = ['currency', 'status', 'review_note', 'created_at']
+        extra_kwargs = {'file': {'write_only': True, 'required': False}}
+
+    def validate_in_company_name(self, value):
+        if not value:
+            raise serializers.ValidationError("Only bills made out to the company's name and PAN can be submitted.")
+        return value
+
+    def validate_expense(self, value):
+        if value and value.employee_id != self.context['request'].user.pk:
+            raise serializers.ValidationError('Choose one of your own claims.')
+        return value
+
+    def validate_project(self, value):
+        from apps.pm.access import visible_projects
+        if value and not visible_projects(self.context['request'].user).filter(pk=value.pk).exists():
+            raise serializers.ValidationError('Project not found.')
+        return value
+
+    def validate(self, attrs):
+        if not self.instance and not attrs.get('file'):
+            raise serializers.ValidationError({'file': 'Attach a photo or PDF of the bill.'})
+        if not self.instance and 'in_company_name' not in attrs:
+            raise serializers.ValidationError({'in_company_name': "Confirm the bill is made out to the company."})
+        attrs['kind'] = Bill.Kind.PURCHASE
+        return super().validate(attrs)
+
+
+class BillDecisionSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=2000, required=False, allow_blank=True, default='')

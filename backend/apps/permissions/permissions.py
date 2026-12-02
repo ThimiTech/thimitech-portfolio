@@ -13,6 +13,16 @@ class IsAdminOrReadOnly(BasePermission):
         return request.user.is_authenticated and request.user.is_staff
 
 
+class IsHRAdminOrReadOnly(BasePermission):
+    """Public reads; writes for HR/admin+ (or Django staff), e.g. the public website's content."""
+
+    def has_permission(self, request, view):
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return True
+        u = request.user
+        return u.is_authenticated and (u.is_staff or u.has_role('hr_admin'))
+
+
 def min_role(role):
     """Permission class allowing authenticated users whose role rank >= `role`."""
 

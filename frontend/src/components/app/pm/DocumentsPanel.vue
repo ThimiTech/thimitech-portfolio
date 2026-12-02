@@ -6,6 +6,7 @@ import { confirmDialog } from '../ui/confirm'
 import Modal from '../ui/Modal.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import DocViewer from './DocViewer.vue'
+import LockedItems from './LockedItems.vue'
 import AccessLevel from '../ui/AccessLevel.vue'
 import AccessBadge from '../ui/AccessBadge.vue'
 import type { Level } from '@/stores/auth'
@@ -188,7 +189,8 @@ async function remove(d: Doc) {
         </table>
       </div>
     </div>
-    <DocViewer :doc="viewing" @close="viewing = null" @wikilink="emit('wikilink', $event)" />
+    <LockedItems :project="project.id" kind="document" />
+    <DocViewer :doc="viewing" @close="viewing = null" @wikilink="emit('wikilink', $event)" @changed="emit('changed')" />
     <Modal :open="!!editing" title="Edit document" @close="editing = null">
       <form class="grid gap-4" @submit.prevent="saveEdit">
         <label class="field"><span class="ledger-label">Title</span><input v-model="form.title" required maxlength="200" class="input" /></label>

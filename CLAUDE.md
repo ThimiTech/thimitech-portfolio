@@ -335,9 +335,10 @@ days; no cash-out policy has been defined.
   `scp` it over, then `manage.py migrate`, `createsuperuser` (once), `manage.py load_books_bundle /path/bundle.zip`,
   delete the zip. It replays `import_books` + `import_drive` and is idempotent (re-running adds nothing). Files go to
   `MEDIA_ROOT` (env var; default `backend/media`). Never put real names, salaries, balances or account numbers in tests.
-- **Shell**: the sidebar has four groups (Dashboard · Work · Company · Admin) in `components/app/nav.ts`. Personal
-  pages (profile, pay, assets) are `ME` in the same file: they share `layouts/MeLayout.vue` and are reached from the
-  account menu, not the sidebar. The dashboard leads with "Needs your attention", built from `/api/nav-counts/`;
+- **Shell**: the sidebar groups (Dashboard · Work · Company · Admin · Me) live in `components/app/nav.ts`. Personal
+  pages (profile, pay, assets, settings) are `ME` in the same file: they share `layouts/MeLayout.vue` and appear both
+  as the sidebar "Me" group and in the account menu. The top bar shows Nepal / Dubai / Bhutan clocks (`ui/WorldClocks.vue`,
+  lg+ screens, off via Settings). The dashboard leads with "Needs your attention", built from `/api/nav-counts/`;
   add a count there and to `ATTENTION` in `DashboardPage.vue` rather than adding a panel.
 - **Finding things**: Ctrl/Cmd+K or `/` opens search (`ui/CommandPalette.vue`): pages and actions, plus
   `GET /api/search/?q=` (`apps/org/search.py`) for people, projects, tasks (`KEY-12` works), notes, documents and
@@ -368,6 +369,76 @@ days; no cash-out policy has been defined.
   `ZOHO_ACCOUNTS_URL` (default accounts.zoho.com), optional `ZOHO_REDIRECT_URI`. A rejected refresh token sets
   `needs_reconnect`; every mail endpoint then answers 409 and the page shows "Reconnect". Message HTML is DOMPurify'd and
   shown in a script-less sandboxed iframe whose CSP blocks remote images until "Show images". Tests mock `zoho._http`.
+- **Salary from attendance** (`finance.services.attendance_days`): `generate`/`generate-month` take `from_attendance`;
+  `GET /api/finance/payslips/attendance/?period=` previews, `POST …/{id}/recalculate-attendance/` redoes a draft. Paid days =
+  working days − absent (past working day, no check-in, no approved leave) − unpaid leave − days before `join_date`; paid
+  leave, weekends and holidays are paid; half-day leave counts ½ (its other half still needs a check-in); days after today
+  count as worked; **late is shown, never deducted** (confirmed policy). `Payslip.days_worked` is decimal (½ days) and
+  `Payslip.attendance` snapshots the figures.
+- **VAT bills** (`finance.Bill`, tab `/app/finance?tab=bills`): purchase and sales bills with a photo/PDF, 13% VAT default.
+  Staff submit purchase bills made out to the company at `/api/finance/my-bills/` (My pay → VAT bills); finance accepts or
+  rejects (reason required, never their own) at `/api/finance/bills/`. `bills/register/?fy=` = VAT by Nepali month; accepted
+  bills feed the `purchase_register`/`sales_register` exports and the audit pack (`bills/…`). Pictures only via
+  `…/{id}/file/`: in production block `location /media/finance/bills/ { internal; }`.
+- **Inventory extras**: `Asset.photo` (served from `/media/inventory/assets/` like profile photos; `remove_photo` clears it).
+  `ResourceRequest` (monitor, desk, water…): staff `inventory/my-requests/` (create, cancel); HR `inventory/requests/`
+  (`?open=1`, approve / reject with reason / fulfil, optionally handing over an available asset = a normal assignment).
+- **Dashboard extras**: `pm.ProjectPin` (`POST|DELETE /api/pm/projects/{id}/pin/`, `Project.pinned`, not audited) feeds
+  `pinned_projects`; personal to-dos are `apps/todos` (`/api/todos/`, owner-only, `reorder`, `clear-done`, not audited).
+- **Visibility tab** on project docs, notes and drive files: `GET …/{id}/visibility/` (`apps.users.visibility`) gives the
+  ladder with counts per level, who can open it, and how many can't (never anyone's exact clearance). `summary` on
+  `pm.Document`, `pm.Note`, `drive.File` is shown **instead of the content** to people below the level:
+  `GET /api/pm/locked/?project=` and `locked` in drive browse. No summary = hidden as before (404).
+- **Assignment email**: `notify_assignee` (and the sheet importer, one digest per person) also emails via
+  `notifications.services.email_people`, which writes to the person's connected Zoho mailbox address, else their
+  account email, on commit. Self-assignments send nothing.
+- **Preferences** (`User.preferences` JSON, `PATCH /api/me/ {preferences}` merges keys, not audited): `template` (theme
+  template id), `clocks` (bool), `dashboard` `{order, hidden, size: {id: 1|2|3}}`. Frontend `ui/preferences.ts savePreferences`.
+  Themes: `ui/theme.ts TEMPLATES` + `html[data-app-theme]` palettes in `Tailwind.css` (set by AppLayout, workspace only, like
+  `app-dark`; `midnight`/`contrast` force a mode). Settings page `/app/settings`.
+- **Dashboard** is a widget grid (`WIDGETS` in `DashboardPage.vue`): Customise (or `/app?customise=1`) drags, moves (arrow
+  buttons), resizes (S/M/L = 1–3 columns) and hides panels; saved per person. Add a panel there, with a default size.
+- **Admin hub** `/app/manage` (hr_admin+, `ManagePage.vue`) links every management task with live counts; keep it in step
+  when adding an admin screen. Deep links: `/app/calendar?view=holidays`, `/app/people?new=1`, `/app/notices?new=1`,
+  `/app/leave?tab=balances`. Website content `/app/website`: services (`/api/services/` + `services/{id}/`, HR writes,
+  `display_order`).
+- **Leave adjustments** (`leave.LeaveAdjustment`, `/api/leave/adjustments/`, hr_admin+, never your own unless super admin):
+  signed days per person/type/year, added to the quota in balances and in the request limit (a quota-0 type becomes
+  limited once adjusted).
+- **Payslip reopen**: `POST /api/finance/payslips/{id}/reopen/` takes an issued (unpaid) slip back to draft so any amount
+  can be edited, then it is issued again. Paid slips stay locked (void + regenerate).
+- **Claude AI** (`apps/ai`, `/app/ai`, `/api/ai/`): runs the `claude` CLI on the **server's Claude subscription
+  login, never an API key** (`ANTHROPIC_*` is stripped from its env; the status page checks `authMethod`). Sign the
+  server in once as the services' user (`claude auth login`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`).
+  Env: `AI_CLAUDE_BIN`, `AI_RUNTIME_DIR` (default `~/.thimitech-ai`, keep it outside the repo), `AI_PROJECT_ROOTS`
+  (where project checkouts may live), `AI_EXTRA_PATH`, `AI_AGENT_EMAIL`. `runner.launch` detaches
+  `manage.py ai_run chat|agent <id>` (no Celery); the UI polls. Tools reach Claude over MCP: `manage.py ai_mcp <signed token>`
+  (`ai/mcp.py`, hand-rolled JSON-RPC on stdio).
+  - **Chat** (floating bubble in `AppLayout`, `ai/ChatWidget.vue`): Haiku (`AISettings.chat_model`), no built-in tools, only
+    `search_workspace` + `api_get`, which call the platform API **in-process as that person** (`APIClient.force_authenticate`),
+    so roles, project membership and clearance apply unchanged; access is re-checked on every tool call. Who gets it:
+    `AIAccess.chat` (super admin sets it in `/app/ai?tab=access`; super admins always have it). `Me.ai` carries the flags.
+  - **Agent**: the bot account (role `agent`: rank 1, never signs in, left out of every staff list; `org.views.STAFF_ROLES`
+    excludes it; HR cannot give or take the role). `ProjectAgent` per project: leads edit enabled/model/instructions/
+    finish column/auto-start; only a super admin sets `repo_path`, `permission_mode` (`acceptEdits` or `auto`;
+    `bypassPermissions` is refused as root) and extra tool rules. Enabling adds Claude to the project members. Assigning an
+    issue to Claude (pm hooks `ai.hooks.on_task_saved`) or *Assign to Claude* in the issue panel starts an `AgentRun`: it moves
+    the issue to In progress, works in the checkout on branch `claude/<key>` with commits as Claude (git push/remote/
+    destructive git are denied unless an extra rule allows push), reports via board tools (`ai/board.py`: comment, ask,
+    move, update, subtask, complete). `ask_question` parks the run as `waiting`; a comment on the ticket (`ai.hooks.on_comment`)
+    or a message in `/app/ai/sessions/:id` resumes it (`--resume <session_id>`). Messages sent while it runs are fed in live
+    (stream-json stdin). `AISettings.max_parallel_runs` caps concurrency; the rest queue. Who sees/starts sessions:
+    super admin, the project's managers, or `AIAccess.agent` on projects they can open.
+  - **Parallel sessions & shared context** (`ai/workspace.py`): on a git repo each session works in its own worktree
+    `AI_WORKTREE_DIR/<repo>/<key>-<id>` on branch `claude/<key>-<id>` (`AgentRun.cwd`; resumes reuse it, the live checkout
+    never moves). Start/finish/waiting/failed go to `<repo>/.git/agents/journal.jsonl` with a claim in `claims/`, the same
+    files the server-projects skill's `proj` CLI uses (`~/.claude/skills/server-projects`, `proj status <slug>`). Agent MCP
+    tools `project_context` (other sessions, recent results, journal) and `log_note`. `AI_PLUGIN_DIRS` loads that skill
+    into sessions (`--plugin-dir`); `allowed_tools` lines starting with `!` are deny rules. Production env sets
+    `AI_EXTRA_PATH` (nvm Node), `AI_PLUGIN_DIRS`, `AI_WORKTREE_DIR=/root/worktrees`, `AI_PROJECT_ROOTS=/root/webapps`.
+    Onboarding a project (board + agent config + sprint + issues): the skill's `references/portfolio-onboarding.md`.
+  - Tests use `ai/testing/fake_claude.py`. `AI_LIVE_TEST=1 … manage.py test apps.ai.tests_live` runs real Haiku sessions
+    (TransactionTestCase, so the MCP process sees the test DB).
 - Tables that scroll sideways need `relative` on the `overflow-x-auto` wrapper, or `sr-only` headers escape it and widen the page.
 - Frontend tests need Node 22 (`C:\Users\Admin\AppData\Local\nvm\v22.14.0`); Node 20 crashes vitest. On Node 25 run them with
   `NODE_OPTIONS=--no-experimental-webstorage` (its built-in `localStorage` breaks jsdom). npm 10 hits an

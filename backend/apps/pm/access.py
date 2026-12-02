@@ -4,6 +4,13 @@ from rest_framework.exceptions import PermissionDenied
 from .models import Project, Task
 
 
+def project_people(project):
+    """Everyone who can open the project: its lead, its members, and HR/admin (who see every project)."""
+    from django.contrib.auth import get_user_model
+    return (get_user_model().objects.filter(Q(pk=project.lead_id) | Q(work_projects=project) | Q(role__in=['hr_admin', 'super_admin']),
+                                            is_active=True).exclude(role='guest').distinct())
+
+
 def visible_projects(user):
     if not user.is_authenticated or not user.has_role('employee'):
         return Project.objects.none()
@@ -42,3 +49,25 @@ def my_tasks_summary(user, limit=5):
         'overdue': qs.filter(due_date__lt=timezone.localdate()).count(),
         'items': TaskSerializer(qs[:limit], many=True).data,
     }
+
+
+def pinned_projects(user):
+    """Projects `user` pinned to the dashboard (still visible to them), pin order, with delivery at a glance."""
+    from django.db.models import Count
+    from .models import Column, Sprint
+    work = Q(boards__columns__tasks__type__in=[t for t in Task.RANK if t not in Task.CONTAINERS])
+    open_cols = [c for c in Column.Status.values if c != 'done']
+    mine = work & Q(boards__columns__tasks__assignee=user, boards__columns__status__in=open_cols)
+    projects = (visible_projects(user).filter(pins__user=user)
+                .annotate(total=Count('boards__columns__tasks', filter=work, distinct=True),
+                          done=Count('boards__columns__tasks', filter=work & Q(boards__columns__status='done'), distinct=True),
+                          mine=Count('boards__columns__tasks', filter=mine, distinct=True))
+                .order_by('pins__created_at').select_related('lead'))
+    sprints = {s.project_id: s for s in Sprint.objects.filter(project__in=projects, status='active')}
+    return [{
+        'id': p.pk, 'name': p.name, 'key': p.key, 'health': p.health, 'archived': p.archived, 'due_date': p.due_date,
+        'lead': p.lead.full_name if p.lead else '',
+        'progress': {'total': p.total, 'done': p.done, 'percent': round(p.done / p.total * 100) if p.total else 0},
+        'my_open': p.mine,
+        'sprint': {'name': s.name, 'end_date': s.end_date} if (s := sprints.get(p.pk)) else None,
+    } for p in projects]

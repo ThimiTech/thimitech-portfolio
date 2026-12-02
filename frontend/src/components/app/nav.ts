@@ -32,9 +32,21 @@ export const ICONS = {
   inquiries: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z",
   mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
   drive: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  manage: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  ai: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z",
+  website: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20",
 } as const;
 
-// Four groups. Personal pages (profile, pay, assets) live under the account menu, not here.
+/** Personal pages: the "Me" sidebar group, the tabs of the Me area, the account menu and the command palette. */
+export const ME: NavItem[] = [
+  { label: "My profile", to: "/app/profile", icon: "profile", keywords: "account me onboarding" },
+  { label: "My pay", to: "/app/my-pay", icon: "finance", keywords: "payslip salary payroll me print claims reimbursement ssf tds vat bills" },
+  { label: "My assets", to: "/app/my-assets", icon: "inventory", keywords: "equipment laptop report issue request monitor desk me" },
+  { label: "Settings", to: "/app/settings", icon: "settings", keywords: "theme template appearance dark light colours dashboard clocks preferences" },
+];
+
+// Five groups: dashboard, work, company, admin, and me (my payslips, assets and settings).
 export const NAV: NavGroup[] = [
   {
     title: "",
@@ -48,6 +60,7 @@ export const NAV: NavGroup[] = [
       { label: "Leave", to: "/app/leave", icon: "leave", keywords: "time off holiday request approvals" },
       { label: "Calendar", to: "/app/calendar", icon: "calendar", keywords: "events holidays schedule" },
       { label: "Projects", to: "/app/projects", icon: "projects", keywords: "tasks board jira kanban" },
+      { label: "Claude", to: "/app/ai", icon: "ai", minRole: "ai", keywords: "ai agent assistant sessions claude code subscription automation" },
     ],
   },
   {
@@ -62,6 +75,8 @@ export const NAV: NavGroup[] = [
   {
     title: "Admin",
     items: [
+      { label: "Manage company", to: "/app/manage", icon: "manage", minRole: "hr_admin", keywords: "admin console control panel holidays payroll attendance leave balances roles settings everything" },
+      { label: "Website", to: "/app/website", icon: "website", minRole: "hr_admin", keywords: "public site services portfolio content founder" },
       { label: "Hiring", to: "/app/hiring", icon: "hiring", minRole: "hr_admin", keywords: "jobs applicants recruitment candidates cv onboarding postings" },
       { label: "Inquiries", to: "/app/inquiries", icon: "inquiries", minRole: "manager", keywords: "contact leads messages clients inbox" },
       { label: "Finance", to: "/app/finance", icon: "finance", minRole: "finance", keywords: "bank ledger statement salary payroll payslips ssf tds claims expenses invoices reports audit export ca" },
@@ -70,13 +85,7 @@ export const NAV: NavGroup[] = [
       { label: "Audit trail", to: "/app/audit", icon: "audit", minRole: "super_admin", keywords: "log events history" },
     ],
   },
-];
-
-/** Personal pages: tabs of the "Me" area and entries in the account menu and command palette. */
-export const ME: NavItem[] = [
-  { label: "My profile", to: "/app/profile", icon: "profile", keywords: "account me settings onboarding" },
-  { label: "My pay", to: "/app/my-pay", icon: "finance", keywords: "payslip salary payroll me print claims reimbursement ssf tds" },
-  { label: "My assets", to: "/app/my-assets", icon: "inventory", keywords: "equipment laptop report issue me" },
+  { title: "Me", items: ME },
 ];
 
 /** Groups/items visible to a user, given a role check. */

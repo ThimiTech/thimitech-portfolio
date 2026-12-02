@@ -74,6 +74,8 @@ class File(models.Model):
     description = models.TextField(blank=True)
     fiscal_year = models.CharField(max_length=7, blank=True)
     classification = classification_field()
+    summary = models.TextField(blank=True, max_length=2000,
+                               help_text='Shown in place of the file to people below its access level.')
     # What the document is about: these drive the "linked documents" on people, projects and finance records,
     # and an employee can always read files linked to them (their payslip transfers, offer letter, receipts).
     employee = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='drive_files')

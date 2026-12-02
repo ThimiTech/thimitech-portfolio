@@ -47,3 +47,22 @@ class LeaveRequest(models.Model):
 
     def __str__(self):
         return f'{self.user} {self.leave_type} {self.start_date}–{self.end_date}'
+
+
+class LeaveAdjustment(models.Model):
+    """HR's manual change to one person's yearly allowance of a leave type: +2 carried over, -1 for an unrecorded
+    day off. Adds to LeaveType.annual_quota in balances and in the request limit."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='leave_adjustments')
+    leave_type = models.ForeignKey(LeaveType, on_delete=models.PROTECT, related_name='adjustments')
+    year = models.PositiveSmallIntegerField()
+    days = models.DecimalField(max_digits=5, decimal_places=1)  # signed
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        constraints = [models.CheckConstraint(condition=~models.Q(days=0), name='leave_adjustment_nonzero')]
+
+    def __str__(self):
+        return f'{self.user} {self.leave_type} {self.year} {self.days:+}'

@@ -16,6 +16,7 @@ export interface Asset {
   currency: string
   status: string
   notes: string
+  photo_url: string | null
   assigned_to: { assignment: number; id: number; name: string; due_back: string | null } | null
 }
 export interface Assignment {
@@ -59,4 +60,36 @@ export interface MyAssignment {
   notes: string
   returned_at: string | null
   return_condition: string
+  asset_photo: string | null
+}
+
+export type RequestStatus = 'pending' | 'approved' | 'fulfilled' | 'rejected' | 'cancelled'
+export type Urgency = 'low' | 'normal' | 'high'
+export const URGENCY_LABEL: Record<Urgency, string> = { low: 'Whenever possible', normal: 'Normal', high: 'Urgent' }
+export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = {
+  pending: 'Pending', approved: 'Approved', fulfilled: 'Fulfilled', rejected: 'Declined', cancelled: 'Cancelled',
+}
+export const REQUEST_TONE: Record<RequestStatus, string> = {
+  pending: 'pending', approved: 'in_progress', fulfilled: 'done', rejected: 'rejected', cancelled: 'void',
+}
+/** Things people often ask for; anything else can be typed. */
+export const COMMON_REQUESTS = ['Monitor', 'Keyboard', 'Mouse', 'Desk', 'Chair', 'Laptop stand', 'Headset', 'Drinking water', 'Stationery', 'Whiteboard markers']
+export interface ResourceRequest {
+  id: number
+  requester: number
+  requester_name: string
+  requester_department: string
+  item: string
+  category: number | null
+  category_name: string
+  quantity: number
+  reason: string
+  urgency: Urgency
+  status: RequestStatus
+  decision_note: string
+  decided_by_name: string
+  decided_at: string | null
+  asset: { id: number; tag: string; name: string } | null
+  fulfilled_at: string | null
+  created_at: string
 }

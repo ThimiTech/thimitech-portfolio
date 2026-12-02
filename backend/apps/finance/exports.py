@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from . import reports
 from .fiscal import bs_str, fy_range
-from .models import Account, Expense, Invoice, Payslip, Statement, Transaction
+from .models import Account, Bill, Expense, Invoice, Payslip, Statement, Transaction
 
 MONEY_FMT = '#,##0.00'
 
@@ -100,9 +100,23 @@ def accounts(fy):
     return (['Account', 'Kind', 'Bank', 'Number', 'Currency', 'Opening (FY start)', 'Closing (FY end)', 'Reconciled'], rows)
 
 
+def bill_register(kind):
+    def sheet(fy):
+        party = 'Supplier' if kind == Bill.Kind.PURCHASE else 'Customer'
+        rows = [[b.bill_date, bs_str(b.bill_date), b.bill_number, b.party_name, b.party_pan, b.taxable_amount, b.vat_amount,
+                 b.exempt_amount, b.total, b.description, _name(b.submitted_by), 'yes' if b.has_picture else 'no']
+                for b in Bill.objects.filter(kind=kind, status=Bill.Status.ACCEPTED, bill_date__range=fy_range(fy))
+                .select_related('submitted_by').order_by('bill_date', 'id')]
+        return (['Date', 'Miti (BS)', 'Bill no.', party, f'{party} PAN', 'Taxable', 'VAT 13%', 'Non-taxable', 'Total',
+                 'Description', 'Submitted by', 'Picture'], rows)
+    return sheet
+
+
 SHEETS = {'ledger': ('Ledger', ledger), 'categories': ('Categories', categories), 'payroll': ('Payroll', payroll),
           'statutory': ('TDS & SSF', statutory), 'claims': ('Staff claims', claims), 'invoices': ('Invoices', invoices),
-          'parties': ('Parties', parties), 'accounts': ('Accounts', accounts)}
+          'parties': ('Parties', parties), 'accounts': ('Accounts', accounts),
+          'purchase_register': ('Purchase register', bill_register(Bill.Kind.PURCHASE)),
+          'sales_register': ('Sales register', bill_register(Bill.Kind.SALES))}
 
 
 def workbook(sheets):
@@ -174,6 +188,7 @@ def audit_pack(fy, user):
         Q(fiscal_year=fy) | Q(folder__fiscal_year=fy) | Q(transaction__date__range=(start, end))
         | Q(expense__date__range=(start, end)) | Q(statement__end__range=(start, end)),
         classification__lte=user.clearance).select_related('folder').distinct()
+    bills = Bill.objects.filter(status=Bill.Status.ACCEPTED, bill_date__range=(start, end)).exclude(file='')
     acct_rows = accounts(fy)[1]
     lines = [f'Thimi Tech - books for fiscal year {fy} ({start} to {end})', f'Generated {timezone.localtime():%Y-%m-%d %H:%M} NPT', '',
              'Accounts (opening -> closing, reconciled):']
@@ -181,7 +196,8 @@ def audit_pack(fy, user):
     review = Transaction.objects.filter(date__range=(start, end), status=Transaction.Status.REVIEW).count()
     lines += ['', f'Ledger lines still marked "needs review": {review}', f'Documents included: {files.count()}',
               f'Statements recorded: {Statement.objects.filter(end__range=(start, end)).count()}', '',
-              f'books-FY{slug}.xlsx has one sheet per register: Ledger, Categories, Payroll, TDS & SSF, Staff claims, Invoices, Parties, Accounts.']
+              f'Accepted VAT bills: {bills.count()} (pictures under bills/)', '',
+              f'books-FY{slug}.xlsx has one sheet per register: Ledger, Categories, Payroll, TDS & SSF, Staff claims, Invoices, Parties, Accounts, Purchase register, Sales register.']
     tmp = tempfile.SpooledTemporaryFile(max_size=32 * 1024 * 1024)
     seen = set()
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -198,6 +214,12 @@ def audit_pack(fy, user):
             try:
                 with f.file.open('rb') as fh:
                     zf.writestr(arc, fh.read())
+            except FileNotFoundError:
+                continue
+        for b in bills:
+            try:
+                with b.file.open('rb') as fh:
+                    zf.writestr(f'bills/{b.kind}/{b.bill_date:%Y-%m-%d} {b.download_name}', fh.read())
             except FileNotFoundError:
                 continue
     tmp.seek(0)

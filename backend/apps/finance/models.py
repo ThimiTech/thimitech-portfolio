@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
@@ -56,7 +57,9 @@ class Payslip(SalaryAmounts):
     period = models.DateField(help_text='First day of the payroll month.')
     bonus = money_field(default=0, help_text='Festival (Dashain) bonus or other one-off pay.')
     working_days = models.PositiveSmallIntegerField(null=True, blank=True)
-    days_worked = models.PositiveSmallIntegerField(null=True, blank=True)
+    days_worked = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True, validators=[MinValueValidator(ZERO)],
+                                      help_text='Paid days; half days come from half-day leave.')
+    attendance = models.JSONField(default=dict, blank=True, help_text='Snapshot of the attendance figures days_worked was worked out from.')
     ssf_employee = money_field(default=0, help_text="Employee's SSF share, deducted from pay.")
     ssf_employer = money_field(default=0, help_text="Company's SSF share, paid on top of pay.")
     tds = money_field(default=0, help_text='Tax deducted at source (1% SST when not in SSF).')
@@ -286,3 +289,68 @@ class FiscalYearClose(models.Model):
 
     class Meta:
         ordering = ['-name']
+
+
+VAT_RATE = Decimal('0.13')
+
+
+class Bill(models.Model):
+    """A paper VAT/PAN bill: a purchase bill the company received (staff can photograph and submit one made out to the
+    company) or a sales bill it issued. Accepted bills make up the purchase and sales VAT registers."""
+    class Kind(models.TextChoices):
+        PURCHASE = 'purchase', 'Purchase bill'
+        SALES = 'sales', 'Sales bill'
+
+    class Status(models.TextChoices):
+        SUBMITTED = 'submitted', 'Awaiting review'
+        ACCEPTED = 'accepted', 'Accepted'
+        REJECTED = 'rejected', 'Rejected'
+
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.PURCHASE)
+    bill_number = models.CharField(max_length=60)
+    bill_date = models.DateField(default=timezone.localdate)
+    party_name = models.CharField(max_length=200, help_text='Supplier (purchase) or customer (sales).')
+    party_pan = models.CharField(max_length=20, blank=True, help_text="The other party's PAN / VAT number.")
+    taxable_amount = money_field(default=0)
+    vat_amount = money_field(default=0)
+    exempt_amount = money_field(default=0, help_text='Non-taxable part of the bill.')
+    currency = models.CharField(max_length=3, default='NPR')
+    description = models.CharField(max_length=500, blank=True)
+    file = models.FileField(upload_to='finance/bills/%Y/%m/', blank=True)
+    in_company_name = models.BooleanField(default=False, help_text="Made out to the company's name and PAN (needed to claim the VAT).")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.SUBMITTED)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='submitted_bills')
+    project = models.ForeignKey('pm.Project', null=True, blank=True, on_delete=models.SET_NULL, related_name='finance_bills')
+    expense = models.ForeignKey(Expense, null=True, blank=True, on_delete=models.SET_NULL, related_name='bills')
+    transaction = models.ForeignKey(Transaction, null=True, blank=True, on_delete=models.SET_NULL, related_name='bills')
+    review_note = models.TextField(blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='+')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-bill_date', '-id']
+        indexes = [models.Index(fields=['kind', 'status', 'bill_date'])]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(vat_amount__lte=models.F('taxable_amount')), name='bill_vat_within_taxable'),
+            models.CheckConstraint(condition=models.Q(taxable_amount__gt=0) | models.Q(exempt_amount__gt=0), name='bill_has_amount'),
+        ]
+
+    @property
+    def total(self):
+        return self.taxable_amount + self.vat_amount + self.exempt_amount
+
+    @property
+    def has_picture(self):
+        return bool(self.file)
+
+    @property
+    def extension(self):
+        return self.file.name.rsplit('.', 1)[-1].lower() if self.file and '.' in self.file.name else ''
+
+    @property
+    def download_name(self):
+        safe = re.sub(r'[^\w-]+', '-', self.bill_number).strip('-') or str(self.pk)
+        return f'{self.kind}-bill-{safe}.{self.extension}' if self.extension else None

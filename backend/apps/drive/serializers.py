@@ -86,7 +86,7 @@ class FileSerializer(ClassifiedMixin, serializers.ModelSerializer):
 
     class Meta:
         model = File
-        fields = ['id', 'space', 'folder', 'folder_name', 'name', 'title', 'extension', 'size', 'description', 'fiscal_year', 'classification',
+        fields = ['id', 'space', 'folder', 'folder_name', 'name', 'title', 'extension', 'size', 'description', 'fiscal_year', 'classification', 'summary',
                   'employee', 'employee_name', 'project', 'project_name', 'transaction', 'transaction_label', 'expense',
                   'invoice', 'statement', 'uploaded_by_name', 'created_at', 'updated_at', 'url', 'file', 'relative_path']
         read_only_fields = ['size', 'created_at', 'updated_at']

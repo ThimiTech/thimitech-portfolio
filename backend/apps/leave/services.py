@@ -102,19 +102,36 @@ def _usage(user, year, statuses, exclude_pk=None):
     return out
 
 
+def adjustments(user, year):
+    """{leave_type_id: signed days} HR added to or took off this person's allowance for `year`."""
+    from django.db.models import Sum
+    from .models import LeaveAdjustment
+    return {r['leave_type']: r['total'] for r in LeaveAdjustment.objects.filter(user=user, year=year)
+            .values('leave_type').annotate(total=Sum('days'))}
+
+
+def allowance(leave_type, adjusted):
+    """(quota, limited): the yearly allowance after adjustments, and whether requests are capped by it.
+    A type with annual_quota 0 has no fixed allowance unless HR has adjusted it for this person."""
+    return leave_type.annual_quota + adjusted, leave_type.annual_quota > 0 or adjusted != 0
+
+
 def balances(user, year):
     used = _usage(user, year, [LeaveRequest.Status.APPROVED])
     pending = _usage(user, year, [LeaveRequest.Status.PENDING])
+    adjusted = adjustments(user, year)
     rows = []
     for lt in LeaveType.objects.filter(is_active=True):
-        u, p = used.get(lt.pk, Decimal(0)), pending.get(lt.pk, Decimal(0))
+        u, p, a = used.get(lt.pk, Decimal(0)), pending.get(lt.pk, Decimal(0)), adjusted.get(lt.pk, Decimal(0))
+        quota, limited = allowance(lt, a)
         rows.append({
             'leave_type': lt,
-            'quota': lt.annual_quota,
+            'quota': quota,
+            'adjusted': a,
             'used': u,
             'pending': p,
-            # quota 0 = no fixed allowance (unpaid / case-by-case)
-            'remaining': lt.annual_quota - u if lt.annual_quota > 0 else None,
+            # no fixed allowance (unpaid / case-by-case) -> None
+            'remaining': quota - u if limited else None,
         })
     return rows
 
@@ -125,12 +142,15 @@ def balance_shortfall(user, leave_type, start, end, half_day, days, *, count_pen
     Only paid types with a quota are limited. On create, pending requests also count
     (count_pending=True) so several pending requests can't overbook the quota.
     """
-    if not leave_type.is_paid or leave_type.annual_quota <= 0:
+    if not leave_type.is_paid:
         return None
     statuses = [LeaveRequest.Status.APPROVED] + ([LeaveRequest.Status.PENDING] if count_pending else [])
     for year, need in days_by_year(start, end, half_day, days).items():
+        quota, limited = allowance(leave_type, adjustments(user, year).get(leave_type.pk, Decimal(0)))
+        if not limited:
+            continue
         taken = _usage(user, year, statuses, exclude_pk).get(leave_type.pk, Decimal(0))
-        left = leave_type.annual_quota - taken
+        left = quota - taken
         if need > left:
             return (f'Insufficient {leave_type.name} balance for {year}: '
                     f'{_fmt(need)} day(s) requested, {_fmt(max(left, 0))} available'

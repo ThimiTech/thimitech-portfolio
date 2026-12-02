@@ -14,9 +14,9 @@ from rest_framework.response import Response
 from apps.notifications.services import push
 from apps.permissions.permissions import IsEmployee, IsHRAdmin
 from . import services
-from .models import LeaveRequest, LeaveType
+from .models import LeaveAdjustment, LeaveRequest, LeaveType
 from .serializers import (
-    BalanceSerializer, DecisionSerializer, LeaveCalendarSerializer, LeaveRequestCreateSerializer,
+    BalanceSerializer, DecisionSerializer, LeaveAdjustmentSerializer, LeaveCalendarSerializer, LeaveRequestCreateSerializer,
     LeaveRequestSerializer, LeaveTypeSerializer, RejectSerializer,
 )
 
@@ -291,3 +291,36 @@ class LeaveCalendarViewSet(viewsets.GenericViewSet):
                 visible |= Q(user__profile__department_id=dept_id)
             qs = qs.filter(visible)
         return Response(self.get_serializer(qs.order_by('start_date', 'user__first_name'), many=True).data)
+
+
+@extend_schema(tags=TAGS, summary='Manual changes to a person\'s leave allowance (hr_admin+)', parameters=[
+    OpenApiParameter('user', int), YEAR_PARAM])
+class LeaveAdjustmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """Add or take off days for one person, one leave type and year (carry-over, compensation, corrections).
+    Nobody adjusts their own allowance except a super admin. Deleting an adjustment undoes it."""
+    permission_classes = [IsHRAdmin]
+    serializer_class = LeaveAdjustmentSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        qs = LeaveAdjustment.objects.select_related('user', 'leave_type', 'created_by')
+        if (uid := _int_param(self.request, 'user')) is not None:
+            qs = qs.filter(user_id=uid)
+        if self.request.query_params.get('year'):
+            qs = qs.filter(year=_year_param(self.request))
+        return qs
+
+    def _guard(self, user):
+        if user.pk == self.request.user.pk and not self.request.user.has_role('super_admin'):
+            raise PermissionDenied('You cannot adjust your own leave; ask another HR admin.')
+
+    def perform_create(self, serializer):
+        self._guard(serializer.validated_data['user'])
+        a = serializer.save(created_by=self.request.user)
+        sign = 'added to' if a.days > 0 else 'taken off'
+        push([a.user], 'leave_decided', f'{abs(a.days)} day(s) of {a.leave_type.name} {sign} your {a.year} allowance',
+             a.reason, '/app/leave', exclude=self.request.user)
+
+    def perform_destroy(self, instance):
+        self._guard(instance.user)
+        instance.delete()
