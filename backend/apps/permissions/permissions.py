@@ -50,6 +50,15 @@ class IsFinance(BasePermission):
         return request.user.is_authenticated and request.user.can_finance()
 
 
+class IsManagerOrFinance(BasePermission):
+    """Managers (their team) or finance people (everyone's attendance, for pay)."""
+    message = 'Requires a manager role or finance access.'
+
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and (u.has_role('manager') or u.can_finance())
+
+
 class ClassifiedMixin:
     """Serializer mixin for models with `classification` (put it first in the bases).
     Nobody files something above their own clearance, and public items stay Internal."""

@@ -47,6 +47,43 @@ export interface Payslip extends PayAmounts {
   payment_reference: string
   issued_at: string | null
   paid_at: string | null
+  paid_amount: string
+  balance: string
+  payments: SalaryPayment[]
+}
+export type PaymentMethod = 'bank' | 'cash' | 'wallet' | 'cheque'
+export const PAYMENT_METHODS: { id: PaymentMethod; label: string }[] = [
+  { id: 'bank', label: 'Bank transfer' },
+  { id: 'cash', label: 'Cash' },
+  { id: 'wallet', label: 'Wallet (eSewa, Khalti, Fonepay)' },
+  { id: 'cheque', label: 'Cheque' },
+]
+/** finance/salary-payments/ — money paid against a payslip (several per slip; paid once they reach its net). */
+export interface SalaryPayment {
+  id: number
+  payslip: number
+  employee: number
+  period: string
+  amount: string
+  paid_on: string
+  method: PaymentMethod
+  method_label: string
+  reference: string
+  note: string
+  transaction: number | null
+  created_by: number
+  created_by_name: string
+  created_at: string
+}
+/** finance/payslips/month/?employee=&period= — one person's pay for one month. */
+export interface MonthPay {
+  employee: number
+  period: string
+  salary: Salary | null
+  salary_effective: boolean
+  preview: (PayAttendance & Record<'basic' | 'allowances' | 'deductions' | 'earned' | 'ssf_employee' | 'ssf_employer' | 'tds' | 'gross' | 'total_deductions' | 'net', string>) | null
+  payslip: Payslip | null
+  can_manage: boolean
 }
 export interface FileRef {
   id: number
@@ -145,6 +182,9 @@ export interface MyPayslip extends PayAmounts {
   payment_reference: string
   issued_at: string | null
   paid_at: string | null
+  paid_amount: string
+  balance: string
+  payments: { amount: string; paid_on: string; method: string }[]
 }
 export function monthLabel(period: string) {
   return new Date(period + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })

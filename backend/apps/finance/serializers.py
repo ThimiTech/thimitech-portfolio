@@ -8,7 +8,7 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 from apps.pm.models import Project
 from .fiscal import bs_str, fy_of
-from .models import (VAT_RATE, Account, Bill, Category, Expense, FiscalYearClose, Invoice, InvoiceLine, Payslip,
+from .models import (VAT_RATE, Account, Bill, Category, Expense, FiscalYearClose, Invoice, InvoiceLine, Payslip, SalaryPayment,
                      SalaryStructure, Statement, Transaction, q2)
 from .services import apply_statutory, assert_open
 
@@ -64,6 +64,23 @@ class SalarySerializer(serializers.ModelSerializer):
 PAYSLIP_AMOUNTS = ['basic', 'allowances', 'bonus', 'working_days', 'days_worked', 'ssf_employee', 'ssf_employer', 'tds', 'deductions']
 
 
+class SalaryPaymentSerializer(serializers.ModelSerializer):
+    """A payment logged against a payslip. Create: payslip (draft or issued), amount up to what is still owed."""
+    payslip = serializers.PrimaryKeyRelatedField(queryset=Payslip.objects.all())
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal('0.01'))
+    method_label = serializers.CharField(source='get_method_display', read_only=True)
+    created_by_name = serializers.CharField(source='created_by.get_full_name', read_only=True)
+    transaction = serializers.PrimaryKeyRelatedField(queryset=Transaction.objects.all(), required=False, allow_null=True)
+    employee = serializers.IntegerField(source='payslip.employee_id', read_only=True)
+    period = serializers.DateField(source='payslip.period', read_only=True)
+
+    class Meta:
+        model = SalaryPayment
+        fields = ['id', 'payslip', 'employee', 'period', 'amount', 'paid_on', 'method', 'method_label', 'reference', 'note',
+                  'transaction', 'created_by', 'created_by_name', 'created_at']
+        read_only_fields = ['created_by', 'created_at']
+
+
 class PayslipSerializer(serializers.ModelSerializer):
     employee_name = serializers.CharField(source='employee.get_full_name', read_only=True)
     earned = serializers.DecimalField(**MONEY)
@@ -73,6 +90,9 @@ class PayslipSerializer(serializers.ModelSerializer):
     cost_to_company = serializers.DecimalField(**MONEY)
     employee_meta = serializers.SerializerMethodField()
     transaction_ids = serializers.SerializerMethodField()
+    paid_amount = serializers.DecimalField(**MONEY)
+    balance = serializers.DecimalField(**MONEY)
+    payments = SalaryPaymentSerializer(many=True, read_only=True)
     days_worked = serializers.DecimalField(max_digits=4, decimal_places=1, coerce_to_string=False, required=False, allow_null=True, min_value=Decimal('0'), max_value=Decimal('31'))
     recalculate = serializers.BooleanField(write_only=True, required=False, default=False,
                                            help_text='Recompute SSF and TDS from the salary structure after applying this edit.')
@@ -81,7 +101,8 @@ class PayslipSerializer(serializers.ModelSerializer):
         model = Payslip
         fields = ['id', 'employee', 'employee_name', 'employee_meta', 'period', *PAYSLIP_AMOUNTS, 'earned', 'gross',
                   'total_deductions', 'net', 'cost_to_company', 'currency', 'status', 'notes', 'payment_reference',
-                  'issued_at', 'paid_at', 'created_at', 'transaction_ids', 'attendance', 'recalculate']
+                  'issued_at', 'paid_at', 'created_at', 'transaction_ids', 'attendance', 'recalculate', 'paid_amount',
+                  'balance', 'payments']
         read_only_fields = ['employee', 'period', 'currency', 'status', 'payment_reference', 'issued_at', 'paid_at', 'created_at', 'attendance']
 
     def get_employee_meta(self, slip) -> dict:
@@ -119,17 +140,23 @@ class MyPayslipSerializer(serializers.ModelSerializer):
     net = serializers.DecimalField(**MONEY)
     fiscal_year = serializers.SerializerMethodField()
     days_worked = serializers.DecimalField(max_digits=4, decimal_places=1, coerce_to_string=False, read_only=True)
+    paid_amount = serializers.DecimalField(**MONEY)
+    balance = serializers.DecimalField(**MONEY)
+    payments = serializers.SerializerMethodField()
 
     class Meta:
         model = Payslip
         fields = ['id', 'employee_name', 'employee_email', 'designation', 'department', 'period', 'fiscal_year', 'basic',
                   'allowances', 'bonus', 'working_days', 'days_worked', 'earned', 'ssf_employee', 'ssf_employer', 'tds',
                   'deductions', 'gross', 'total_deductions', 'net', 'currency', 'status', 'notes', 'payment_reference',
-                  'issued_at', 'paid_at', 'attendance']
+                  'issued_at', 'paid_at', 'attendance', 'paid_amount', 'balance', 'payments']
         read_only_fields = fields
 
     def get_fiscal_year(self, slip) -> str:
         return fy_of(slip.period)
+
+    def get_payments(self, slip) -> list[dict]:
+        return [{'amount': str(p.amount), 'paid_on': p.paid_on, 'method': p.get_method_display()} for p in slip.payments.all()]
 
     def _profile(self, slip):
         return getattr(slip.employee, 'profile', None)

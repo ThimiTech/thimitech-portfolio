@@ -375,6 +375,16 @@ days; no cash-out policy has been defined.
   leave, weekends and holidays are paid; half-day leave counts ½ (its other half still needs a check-in); days after today
   count as worked; **late is shown, never deducted** (confirmed policy). `Payslip.days_worked` is decimal (½ days) and
   `Payslip.attendance` snapshots the figures.
+- **Person month** (`/app/people/:id/attendance?month=YYYY-MM`, `PersonMonthPage.vue`; linked from register names, payroll
+  names and profiles): manager (own team), HR and finance (accountant too). Left: day-by-day sheet from
+  `GET /api/attendance/person/?user=&month=`; HR sets Present/Late/Absent in one click (`attendance/records/` POST/PATCH),
+  the pencil edits times, reset = `DELETE attendance/records/{id}/` (day goes back to the automatic rules). Right (finance):
+  `GET /api/finance/payslips/month/?employee=&period=` = salary, live attendance preview (`services.preview_slip`) and the
+  payslip; it flags a slip whose days no longer match attendance. **Salary payments** (`finance.SalaryPayment`,
+  `/api/finance/salary-payments/`): several per slip (advance, rest), amount ≤ what is owed, method bank/cash/wallet/cheque,
+  optional bank line. Paying a draft issues it; reaching net marks it paid; deleting one takes a paid slip back to issued.
+  One-step mark-paid and match-payments log the remainder (`settle_balance`), so a paid slip's payments always sum to net
+  (migration `finance.0006` logged one payment per slip already paid). Slips with payments can't be reopened or voided.
 - **VAT bills** (`finance.Bill`, tab `/app/finance?tab=bills`): purchase and sales bills with a photo/PDF, 13% VAT default.
   Staff submit purchase bills made out to the company at `/api/finance/my-bills/` (My pay → VAT bills); finance accepts or
   rejects (reason required, never their own) at `/api/finance/bills/`. `bills/register/?fy=` = VAT by Nepali month; accepted

@@ -76,6 +76,8 @@ const router = createRouter({
         { path: 'notices', name: 'app-notices', component: () => import('../pages/app/NoticesPage.vue'), meta: { title: 'Notice board' } },
         { path: 'people', name: 'app-people', component: () => import('../pages/app/DirectoryPage.vue'), meta: { title: 'People' } },
         { path: 'people/:id', name: 'app-person', component: () => import('../pages/app/ProfilePage.vue'), meta: { title: 'Profile' } },
+        // Managers, HR and finance (accountants included); the page and the API check, so no minRole here.
+        { path: 'people/:id(\\d+)/attendance', name: 'app-person-month', component: () => import('../pages/app/PersonMonthPage.vue'), meta: { title: 'Attendance & pay' } },
         { path: 'hiring', name: 'app-hiring', component: () => import('../pages/app/HiringPage.vue'), meta: { title: 'Hiring', minRole: 'hr_admin' } },
         { path: 'mail', name: 'app-mail', component: () => import('../pages/app/MailPage.vue'), meta: { title: 'Mail' } },
         { path: 'mail/callback', name: 'app-mail-callback', component: () => import('../pages/app/MailCallbackPage.vue'), meta: { title: 'Connecting mail' } },

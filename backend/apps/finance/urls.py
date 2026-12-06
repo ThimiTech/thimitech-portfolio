@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from .views import (BillViewSet, MyBillViewSet, AccountViewSet, CategoryViewSet, ExpenseViewSet, ExportView, FiscalYearViewSet, InvoiceViewSet, ProjectOptionsView,
-                    MyExpenseViewSet, MyPayslipViewSet, PayslipViewSet, ReportView, SalaryViewSet, StatementViewSet,
+                    MyExpenseViewSet, MyPayslipViewSet, PayslipViewSet, ReportView, SalaryPaymentViewSet, SalaryViewSet, StatementViewSet,
                     SummaryView, TransactionViewSet)
 router = DefaultRouter()
 router.register('my-payslips', MyPayslipViewSet, basename='finance-my-payslip')
@@ -10,6 +10,7 @@ router.register('my-bills', MyBillViewSet, basename='finance-my-bill')
 router.register('bills', BillViewSet, basename='finance-bill')
 router.register('salaries', SalaryViewSet, basename='finance-salary')
 router.register('payslips', PayslipViewSet, basename='finance-payslip')
+router.register('salary-payments', SalaryPaymentViewSet, basename='finance-salary-payment')
 router.register('expenses', ExpenseViewSet, basename='finance-expense')
 router.register('invoices', InvoiceViewSet, basename='finance-invoice')
 router.register('categories', CategoryViewSet, basename='finance-category')

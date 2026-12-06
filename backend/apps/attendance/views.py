@@ -9,13 +9,13 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, renderers, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.leave import services as leave_svc
 from apps.notifications.services import push
 from apps.org.models import Organization
-from apps.permissions.permissions import IsEmployee, IsHRAdmin, IsManager
+from apps.permissions.permissions import IsEmployee, IsHRAdmin, IsManager, IsManagerOrFinance
 
 from . import services as svc
 from .models import AttendanceCorrection, AttendanceRecord
@@ -167,6 +167,31 @@ class AttendanceViewSet(viewsets.GenericViewSet):
 
     # ---- team / HR ----------------------------------------------------------------------------
 
+    @extend_schema(parameters=[OpenApiParameter('user', OpenApiTypes.INT, required=True), MONTH],
+                   responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=['get'], permission_classes=[IsManagerOrFinance])
+    def person(self, request):
+        """One person's month, day by day (the /me/ payload for someone else): their manager, HR or finance."""
+        uid = request.query_params.get('user', '')
+        if not uid.isdigit():
+            raise ValidationError({'user': 'Must be a user id.'})
+        me = request.user
+        person = svc.scoped_staff(me, everyone=me.can_finance()).filter(pk=uid).first()
+        if person is None:
+            raise NotFound('No one by that id in your team.')
+        start, end = svc.parse_month(request.query_params.get('month'))
+        records = list(AttendanceRecord.objects.filter(user=person, date__range=(start, end)).order_by('date'))
+        leave = svc.leave_days_map(start, end, [person]).get(person.id, set())
+        days = svc.month_days(records, start, end, leave, svc.join_date(person))
+        return Response({
+            'user': StaffSerializer(person, context={'request': request}).data,
+            'month': start.strftime('%Y-%m'), 'start': start, 'end': end, 'join_date': svc.join_date(person),
+            'days': days,
+            'records': AttendanceRecordSerializer(records, many=True).data,
+            'summary': svc.summarize(records, start, end, days=days),
+            'can_edit': me.has_role('hr_admin') and (person != me or me.has_role('super_admin')),
+        })
+
     @extend_schema(parameters=[OpenApiParameter('date', OpenApiTypes.DATE), DEPT],
                    responses={200: OpenApiTypes.OBJECT})
     @action(detail=False, methods=['get'], permission_classes=[IsManager])
@@ -239,11 +264,12 @@ class AttendanceViewSet(viewsets.GenericViewSet):
     list=extend_schema(tags=TAGS, parameters=[
         MONTH, DEPT, OpenApiParameter('user', OpenApiTypes.INT), OpenApiParameter('status', OpenApiTypes.STR)]),
     retrieve=extend_schema(tags=TAGS), create=extend_schema(tags=TAGS),
-    update=extend_schema(tags=TAGS), partial_update=extend_schema(tags=TAGS),
+    update=extend_schema(tags=TAGS), partial_update=extend_schema(tags=TAGS), destroy=extend_schema(tags=TAGS),
 )
 class AttendanceRecordViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
-                              mixins.UpdateModelMixin, viewsets.GenericViewSet):
-    """HR corrections: list/fix/create records (hr_admin+). Employees never edit records."""
+                              mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """HR corrections: list/fix/create/clear records (hr_admin+). Employees never edit records.
+    Clearing a day hands it back to the automatic rules (weekend, holiday, leave, absent if past)."""
     permission_classes = [IsHRAdmin]
     serializer_class = AttendanceRecordSerializer
 
@@ -281,6 +307,10 @@ class AttendanceRecordViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, 
         d, inst = serializer.validated_data, serializer.instance
         self._guard({inst.user, d.get('user', inst.user)}, d.get('date', inst.date))
         serializer.save(source=AttendanceRecord.Source.HR)
+
+    def perform_destroy(self, instance):
+        self._guard({instance.user}, None)
+        instance.delete()
 
 
 CORRECTIONS_LINK = '/app/attendance?tab=corrections'

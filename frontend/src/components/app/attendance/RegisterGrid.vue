@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { RouterLink } from "vue-router";
 import api from "@/api/api";
 import { useAuth } from "@/stores/auth";
 import EmptyState from "../ui/EmptyState.vue";
@@ -113,7 +114,7 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
       <div class="panel-head flex-wrap">
         <div>
           <h2 id="reg-title" class="font-display text-base">Monthly register</h2>
-          <p v-if="canEdit" class="mt-0.5 text-xs text-ink/50">Select a cell to correct or add a record.</p>
+          <p class="mt-0.5 text-xs text-ink/50">{{ canEdit ? "Select a cell to correct or add a record, or a name for that person's month and pay." : "Select a name for that person's month." }}</p>
         </div>
         <StatusLegend />
       </div>
@@ -146,7 +147,11 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
           <tbody>
             <tr v-for="row in data.rows" :key="row.user.id" class="group">
               <th scope="row" class="sticky left-0 z-10 border-b border-dashed border-ink/10 bg-sheet px-3 py-1.5 text-left font-normal group-hover:bg-panel">
-                <span class="block max-w-[11rem] truncate text-[13px] font-medium text-ink">{{ row.user.full_name }}</span>
+                <RouterLink
+                  :to="{ name: 'app-person-month', params: { id: row.user.id }, query: { month: data.month } }"
+                  class="block max-w-[11rem] truncate text-[13px] font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
+                  :title="`${row.user.full_name}: day-by-day sheet and pay`"
+                >{{ row.user.full_name }}</RouterLink>
                 <span class="block max-w-[11rem] truncate text-[11px] text-ink/45">{{ row.user.department?.name ?? row.user.designation }}</span>
               </th>
               <td v-for="(c, i) in row.cells" :key="data.days[i]!.date" class="border-b border-dashed border-ink/10 p-0.5 text-center group-hover:bg-panel/40">

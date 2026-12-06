@@ -17,6 +17,7 @@ export interface AttendanceRecord {
   status: RecordStatus;
   work_mode: WorkMode;
   note: string;
+  source: "self" | "hr" | "system" | "corrected";
   check_in_ip: string | null;
   check_out_ip: string | null;
   worked_minutes: number | null;
@@ -72,6 +73,13 @@ export interface MeResponse {
   days: MeDay[];
   records: AttendanceRecord[];
   summary: MonthSummary;
+}
+
+/** attendance/person/?user=&month= — someone else's month (manager, HR or finance). */
+export interface PersonMonthResponse extends MeResponse {
+  user: StaffRef;
+  join_date: string | null;
+  can_edit: boolean;
 }
 
 export interface StaffRef {

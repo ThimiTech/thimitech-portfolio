@@ -2,16 +2,16 @@ import csv
 import io
 import re
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from .fiscal import fy_of
-from .models import ZERO, Category, Expense, FiscalYearClose, Invoice, Payslip, Transaction, q2
+from .models import ZERO, Category, Expense, FiscalYearClose, Invoice, Payslip, SalaryPayment, Transaction, q2
 
 SSF_EMPLOYEE_RATE = Decimal('0.11')
 SSF_EMPLOYER_RATE = Decimal('0.20')
@@ -104,6 +104,15 @@ def apply_attendance(slip, days):
     return slip
 
 
+def preview_slip(salary, period):
+    """(unsaved payslip, day counts): what generating `salary`'s slip for `period` from attendance would give now."""
+    days = attendance_days(salary.employee, period)
+    slip = apply_attendance(Payslip(employee=salary.employee, period=period, basic=salary.basic,
+                                    allowances=salary.allowances, deductions=salary.deductions), days)
+    apply_statutory(slip, salary.ssf_enrolled)
+    return slip, days
+
+
 def new_payslip(salary, period, user, working_days=None, days_worked=None, bonus=ZERO, from_attendance=False):
     slip = Payslip(employee=salary.employee, period=period, basic=salary.basic, allowances=salary.allowances,
                    deductions=salary.deductions, bonus=bonus, working_days=working_days, days_worked=days_worked,
@@ -117,6 +126,81 @@ def new_payslip(salary, period, user, working_days=None, days_worked=None, bonus
     return slip
 
 
+def _paid_at(day):
+    """Payslip.paid_at for money paid on `day`: now if today, else midday that day (match_payments searches around it)."""
+    if day >= timezone.localdate():
+        return timezone.now()
+    return timezone.make_aware(datetime.combine(day, time(12)))
+
+
+def record_payment(slip, user, amount, paid_on, method=SalaryPayment.Method.BANK, reference='', note='', txn=None):
+    """Log money paid to the employee against `slip` (the caller locks it). A draft is issued first, because its
+    amounts are final once money has gone out. Refuses more than what is still owed. The slip turns paid when the
+    payments reach its net pay. Returns (payment, issued_now)."""
+    if slip.status not in ('draft', 'issued'):
+        raise ValidationError(f'This payslip is {slip.status}; payments are recorded on draft or issued payslips.')
+    if paid_on > timezone.localdate():
+        raise ValidationError({'paid_on': 'A payment cannot be dated in the future.'})
+    assert_open(paid_on)
+    owed = slip.net - sum(SalaryPayment.objects.filter(payslip=slip).values_list('amount', flat=True), ZERO)
+    if amount > owed:
+        raise ValidationError({'amount': f'Only {slip.currency} {owed} is left to pay on this payslip.'})
+    if txn is not None:
+        if txn.debit <= 0:
+            raise ValidationError({'transaction': 'Pick a payment going out (a debit line).'})
+        if txn.payslip_id and txn.payslip_id != slip.pk:
+            raise ValidationError({'transaction': 'That bank line already pays another payslip.'})
+    fields = set()
+    issued_now = slip.status == 'draft'
+    if issued_now:
+        slip.status, slip.issued_at = 'issued', timezone.now()
+        fields |= {'status', 'issued_at'}
+    reference = reference or (txn and (txn.reference or txn.description)[:200]) or ''
+    pay = SalaryPayment.objects.create(payslip=slip, amount=amount, paid_on=paid_on, method=method, reference=reference,
+                                       note=note, transaction=txn, created_by=user)
+    if txn is not None and (txn.payslip_id != slip.pk or txn.employee_id != slip.employee_id):
+        txn.payslip, txn.employee = slip, slip.employee
+        txn.save(update_fields=['payslip', 'employee', 'updated_at'])
+    if amount == owed:
+        refs = [r for r in SalaryPayment.objects.filter(payslip=slip).values_list('reference', flat=True) if r]
+        slip.status, slip.paid_at = 'paid', _paid_at(paid_on)
+        slip.payment_reference = '; '.join(dict.fromkeys(refs))[:200] or slip.payment_reference
+        fields |= {'status', 'paid_at', 'payment_reference'}
+    if fields:
+        slip.save(update_fields=sorted(fields))
+    return pay, issued_now
+
+
+def settle_balance(slip, user, paid_on=None, reference='', txn=None):
+    """After a slip was marked paid in one step (mark-paid, match-payments): log what was still owed as one payment,
+    so the payment log always adds up to the net pay of a paid slip."""
+    owed = slip.net - sum(SalaryPayment.objects.filter(payslip=slip).values_list('amount', flat=True), ZERO)
+    if owed <= 0:
+        return None
+    paid_on = paid_on or (txn.date if txn else timezone.localdate())
+    return SalaryPayment.objects.create(payslip=slip, amount=owed, paid_on=paid_on, reference=reference[:200],
+                                        transaction=txn, created_by=user,
+                                        note='Recorded when the payslip was marked paid.')
+
+
+def remove_payment(pay):
+    """Delete a logged payment (a mistake). A paid slip goes back to issued; its bank line is unlinked unless another
+    payment on the slip still uses it."""
+    slip = Payslip.objects.select_for_update().get(pk=pay.payslip_id)
+    if slip.status == 'void':
+        raise ValidationError('This payslip is void; its payments are kept for history.')
+    assert_open(pay.paid_on)
+    txn = pay.transaction
+    pay.delete()
+    if txn is not None and txn.payslip_id == slip.pk and not slip.payments.filter(transaction=txn).exists():
+        txn.payslip = None
+        txn.save(update_fields=['payslip', 'updated_at'])
+    if slip.status == 'paid':
+        slip.status, slip.paid_at = 'issued', None
+        slip.save(update_fields=['status', 'paid_at'])
+    return slip
+
+
 def match_payments(period, user):
     """Link each issued/paid payslip of `period` to the bank debit that paid its net amount (exact, or + a Rs 10
     fonepay fee): within 3 days of its recorded paid date, else from a week before to 45 days after month end;
@@ -126,7 +210,10 @@ def match_payments(period, user):
     end = (period.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     linked, ambiguous, missing = [], [], []
     taken = set(Transaction.objects.filter(payslip__isnull=False).values_list('pk', flat=True))
-    for slip in Payslip.objects.filter(period=period, status__in=['issued', 'paid'], transactions__isnull=True).select_related('employee'):
+    part_paid = SalaryPayment.objects.filter(payslip=OuterRef('pk'))
+    slips = Payslip.objects.filter(period=period, status__in=['issued', 'paid'], transactions__isnull=True).exclude(
+        Q(status='issued') & Exists(part_paid))  # part-paid by hand: one bank line no longer pays the whole net
+    for slip in slips.select_related('employee'):
         first = (slip.employee.first_name or '').split(' ')[0]
         paid = slip.paid_at and timezone.localtime(slip.paid_at).date()
         window = (paid - timedelta(days=3), paid + timedelta(days=3)) if paid else (end - timedelta(days=7), end + timedelta(days=45))
@@ -148,6 +235,11 @@ def match_payments(period, user):
                 slip.status, slip.paid_at = 'paid', timezone.now()
                 slip.payment_reference = slip.payment_reference or (txn.reference or txn.description)[:200]
                 slip.save(update_fields=['status', 'paid_at', 'payment_reference'])
+                settle_balance(slip, user, reference=slip.payment_reference, txn=txn)
+            else:  # paid earlier without a bank line: point its single logged payment at this one
+                unlinked = slip.payments.filter(transaction__isnull=True)
+                if unlinked.count() == 1:
+                    unlinked.update(transaction=txn)
         taken.add(txn.pk)
         linked.append(label)
     return {'linked': linked, 'ambiguous': ambiguous, 'missing': missing}

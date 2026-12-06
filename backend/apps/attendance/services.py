@@ -126,12 +126,12 @@ def parse_date(value):
         raise ValidationError({'date': 'Use the format YYYY-MM-DD.'})
 
 
-def scoped_staff(user, department=None):
-    """Active staff the user may see: hr_admin+ everyone, manager their departments' members."""
+def scoped_staff(user, department=None, everyone=False):
+    """Active staff the user may see: hr_admin+ (or `everyone`) all of them, a manager their departments' members."""
     qs = get_user_model().objects.filter(is_active=True, role__in=STAFF_ROLES).select_related(
         'profile', 'profile__department',
     ).order_by('first_name', 'email')
-    if not user.has_role('hr_admin'):
+    if not (everyone or user.has_role('hr_admin')):
         qs = qs.filter(profile__department__manager=user)
     if department:
         try:

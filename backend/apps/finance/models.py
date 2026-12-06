@@ -95,6 +95,15 @@ class Payslip(SalaryAmounts):
     def cost_to_company(self):
         return self.gross + self.ssf_employer
 
+    @property
+    def paid_amount(self):
+        """Sum of recorded payments (uses a prefetched `payments` when there is one)."""
+        return sum((p.amount for p in self.payments.all()), ZERO)
+
+    @property
+    def balance(self):
+        return ZERO if self.status == 'void' else self.net - self.paid_amount
+
     class Meta:
         ordering = ['-period', '-id']
         constraints = [
@@ -262,6 +271,34 @@ class Transaction(models.Model):
     @property
     def amount(self):
         return self.credit - self.debit
+
+
+class SalaryPayment(models.Model):
+    """Money actually handed to an employee against a payslip. Several per slip (advance, then the rest); the slip
+    turns paid when they add up to its net pay (services.record_payment)."""
+    class Method(models.TextChoices):
+        BANK = 'bank', 'Bank transfer'
+        CASH = 'cash', 'Cash'
+        WALLET = 'wallet', 'Wallet (eSewa, Khalti, Fonepay)'
+        CHEQUE = 'cheque', 'Cheque'
+
+    payslip = models.ForeignKey(Payslip, on_delete=models.PROTECT, related_name='payments')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(CENT)])
+    paid_on = models.DateField(default=timezone.localdate)
+    method = models.CharField(max_length=10, choices=Method.choices, default=Method.BANK)
+    reference = models.CharField(max_length=200, blank=True)
+    note = models.CharField(max_length=500, blank=True)
+    transaction = models.ForeignKey(Transaction, null=True, blank=True, on_delete=models.SET_NULL, related_name='salary_payments',
+                                    help_text='The bank or cash book line this payment appears on, when known.')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['paid_on', 'id']
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name='salary_payment_positive')]
+
+    def __str__(self):
+        return f'Salary payment {self.amount} on {self.paid_on} (payslip {self.payslip_id})'
 
 
 class Statement(models.Model):

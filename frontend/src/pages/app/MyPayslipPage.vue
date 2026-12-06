@@ -77,6 +77,13 @@ const print = () => window.print();
         <div v-if="Number(slip.ssf_employer)"><dt class="ledger-label">Company SSF contribution (20%, on top of your pay)</dt><dd class="readout mt-1">{{ money(slip.ssf_employer, slip.currency) }}</dd></div>
         <div v-if="slip.issued_at"><dt class="ledger-label">Issued</dt><dd class="mt-1">{{ timestamp(slip.issued_at) }}</dd></div>
         <div v-if="slip.paid_at"><dt class="ledger-label">Paid</dt><dd class="mt-1">{{ timestamp(slip.paid_at) }}<template v-if="slip.payment_reference"> · ref {{ slip.payment_reference }}</template></dd></div>
+        <div v-if="slip.payments?.length">
+          <dt class="ledger-label">Payments received</dt>
+          <dd class="mt-1 space-y-0.5">
+            <p v-for="(p, i) in slip.payments" :key="i"><span class="readout">{{ money(p.amount, slip.currency) }}</span> <span class="text-ink/60">· {{ p.paid_on }} · {{ p.method }}</span></p>
+            <p v-if="slip.status !== 'paid' && Number(slip.balance) > 0" class="text-ink/60">Still to be paid: <span class="readout">{{ money(slip.balance, slip.currency) }}</span></p>
+          </dd>
+        </div>
         <div v-if="slip.notes"><dt class="ledger-label">Notes</dt><dd class="mt-1 whitespace-pre-line text-ink/75">{{ slip.notes }}</dd></div>
       </dl>
       <p class="mt-8 text-xs text-ink/45">Generated from Thimi Tech OS. Amounts are as issued; contact HR about any discrepancy.</p>

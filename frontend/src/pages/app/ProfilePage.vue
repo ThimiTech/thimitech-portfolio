@@ -117,6 +117,11 @@ const emergency = computed<InfoRow[]>(() => [
     >
       <template #actions>
         <RouterLink v-if="!isSelf" :to="{ name: 'app-people' }" class="btn-ghost btn-sm">← All people</RouterLink>
+        <RouterLink
+          v-if="!isSelf && person && (hasRole('manager') || hasRole('finance'))"
+          :to="{ name: 'app-person-month', params: { id: person.id } }"
+          class="btn-ghost btn-sm"
+        >Attendance &amp; pay</RouterLink>
         <button v-if="isSelf && !loading" type="button" class="btn-ghost btn-sm" @click="pwOpen = true">Change password</button>
         <button v-if="canEdit && !loading" type="button" class="btn-primary btn-sm" @click="editOpen = true">
           {{ isSelf ? "Edit my profile" : "Edit profile" }}

@@ -19,14 +19,15 @@ from apps.permissions.permissions import IsEmployee, IsFinance, IsSuperAdmin
 from config.pagination import ServerListMixin
 from . import exports, reports
 from .fiscal import current_fy, fy_of, fy_range, parse_fy, recent_fys
-from .models import (Account, Bill, Category, Expense, FiscalYearClose, Invoice, Payslip, SalaryStructure, Statement,
-                     Transaction)
+from .models import (Account, Bill, Category, Expense, FiscalYearClose, Invoice, Payslip, SalaryPayment, SalaryStructure,
+                     Statement, Transaction)
 from .services import (apply_attendance, apply_statutory, assert_open, attendance_days, attendance_snapshot, import_rows,
-                       match_payments, new_payslip, parse_statement, summary_payload)
+                       match_payments, new_payslip, parse_statement, preview_slip, record_payment, remove_payment,
+                       settle_balance, summary_payload)
 from .serializers import (BillDecisionSerializer, BillSerializer, MyBillSerializer, AccountSerializer, BulkSerializer, CategorySerializer, DecisionSerializer, ExpenseSerializer,
                           FinanceSummarySerializer, FiscalYearCloseSerializer, GenerateSerializer, ImportSerializer,
                           InvoiceSerializer, MyExpenseSerializer, MyPayslipSerializer, PaymentSerializer,
-                          PayslipSerializer, PeriodSerializer, SalarySerializer, StatementSerializer,
+                          PayslipSerializer, PeriodSerializer, SalaryPaymentSerializer, SalarySerializer, StatementSerializer,
                           TransactionSerializer)
 
 
@@ -95,6 +96,8 @@ class DraftViewSet(ServerListMixin, viewsets.ModelViewSet):
         if instance.status not in allowed:
             raise ValidationError(f'Cannot change {instance.status} to {target}.')
         txn = extra.pop('transaction', None)
+        self.check_transition(instance, target)
+        self.paid_with = txn
         instance.status = target
         for key, value in extra.items():
             setattr(instance, key, value)
@@ -102,6 +105,9 @@ class DraftViewSet(ServerListMixin, viewsets.ModelViewSet):
         link_payment(instance, txn)
         self.on_transition(instance, target)
         return Response(self.get_serializer(instance).data)
+
+    def check_transition(self, instance, target):
+        pass
 
     def on_transition(self, instance, target):
         pass
@@ -151,9 +157,15 @@ class PaymentActions:
         return self.transition(['draft', 'issued'], 'void')
 
 
+def notify_issued(slip):
+    push([slip.employee], 'payslip_issued', f'Your payslip for {slip.period:%B %Y} was issued',
+         f'Net pay: {slip.currency} {slip.net}.', f'/app/my-pay/{slip.pk}')
+
+
 @extend_schema(tags=['Finance'])
 class PayslipViewSet(PaymentActions, DraftViewSet):
-    queryset = Payslip.objects.select_related('employee__profile', 'employee__salary_structure').prefetch_related('transactions')
+    queryset = Payslip.objects.select_related('employee__profile', 'employee__salary_structure').prefetch_related(
+        'transactions', 'payments__created_by')
     serializer_class = PayslipSerializer
     search_fields = ['employee__first_name', 'employee__last_name', 'employee__email']
     ordering_fields = ['period', 'status', 'employee__first_name']
@@ -173,10 +185,15 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
     def create(self, request, *args, **kwargs):
         raise ValidationError('Use the generate endpoint to create a salary snapshot.')
 
+    def check_transition(self, slip, target):
+        if target == 'void' and slip.payments.exists():
+            raise ValidationError('Money has already been paid against this payslip. Remove its payments before voiding it.')
+
     def on_transition(self, slip, target):
         if target == 'issued':
-            push([slip.employee], 'payslip_issued', f'Your payslip for {slip.period:%B %Y} was issued',
-                 f'Net pay: {slip.currency} {slip.net}.', f'/app/my-pay/{slip.pk}')
+            notify_issued(slip)
+        elif target == 'paid':  # one-step "mark paid": log whatever was still owed
+            settle_balance(slip, self.request.user, reference=slip.payment_reference, txn=self.paid_with)
 
     @extend_schema(request=GenerateSerializer, responses=PayslipSerializer)
     @action(detail=False, methods=['post'])
@@ -224,6 +241,8 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
         slip = self.get_object()
         if slip.status != 'issued':
             raise ValidationError('Only issued, unpaid payslips can be reopened. Void a paid one and generate it again.')
+        if slip.payments.exists():
+            raise ValidationError('Part of this payslip has been paid. Remove its payments before reopening it.')
         slip.status, slip.issued_at = 'draft', None
         slip.save(update_fields=['status', 'issued_at'])
         push([slip.employee], 'payslip_issued', f'Your payslip for {slip.period:%B %Y} is being corrected',
@@ -242,12 +261,41 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
         for salary in SalaryStructure.objects.filter(active=True, employee__is_active=True,
                                                      effective_from__lte=reports.month_end(period)).exclude(
                 employee__role='guest').select_related('employee__profile'):
-            days = attendance_days(salary.employee, period)
-            slip = apply_attendance(Payslip(basic=salary.basic, allowances=salary.allowances, deductions=salary.deductions), days)
-            apply_statutory(slip, salary.ssf_enrolled)
+            slip, days = preview_slip(salary, period)
             rows.append({'employee': salary.employee_id, 'employee_name': salary.employee.get_full_name() or salary.employee.email,
                          **attendance_snapshot(days), 'earned': str(slip.earned), 'net': str(slip.net)})
         return Response({'period': period, 'rows': rows})
+
+    @extend_schema(parameters=[OpenApiParameter('employee', OpenApiTypes.INT, required=True),
+                               OpenApiParameter('period', OpenApiTypes.DATE, required=True, description='First day of the month')],
+                   responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=['get'])
+    def month(self, request):
+        """One person's pay for one month: their salary structure, what attendance gives right now, and the payslip
+        (with its payments) when there is one."""
+        s = PeriodSerializer(data={'period': request.query_params.get('period')})
+        s.is_valid(raise_exception=True)
+        period = s.validated_data['period']
+        emp = request.query_params.get('employee', '')
+        if not emp.isdigit():
+            raise ValidationError({'employee': 'Must be a user id.'})
+        salary = SalaryStructure.objects.select_related('employee').filter(employee_id=emp).first()
+        slip = self.get_queryset().filter(employee_id=emp, period=period).first()
+        preview = None
+        if salary and salary.effective_from <= reports.month_end(period):
+            p, days = preview_slip(salary, period)
+            preview = {**attendance_snapshot(days), **{k: str(getattr(p, k)) for k in (
+                'basic', 'allowances', 'deductions', 'earned', 'ssf_employee', 'ssf_employer', 'tds', 'gross',
+                'total_deductions', 'net')}, 'days_worked': float(p.days_worked) if p.days_worked is not None else None}
+        mine = emp == str(request.user.pk) and not request.user.has_role('super_admin')
+        return Response({
+            'employee': int(emp), 'period': period,
+            'salary': SalarySerializer(salary).data if salary else None,
+            'salary_effective': bool(salary and salary.active and salary.effective_from <= reports.month_end(period)),
+            'preview': preview,
+            'payslip': self.get_serializer(slip).data if slip else None,
+            'can_manage': not mine,
+        })
 
     @extend_schema(request=None, responses=PayslipSerializer)
     @action(detail=True, methods=['post'], url_path='recalculate-attendance')
@@ -289,6 +337,44 @@ class PayslipViewSet(PaymentActions, DraftViewSet):
         s = PeriodSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         return Response(match_payments(s.validated_data['period'], request.user))
+
+
+@extend_schema(tags=['Finance'])
+class SalaryPaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
+                           mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """Payment log: money paid to employees against their payslips. Logging a payment on a draft issues it; the slip
+    is paid once the payments add up to its net. Deleting one (a mistake) takes a paid slip back to issued."""
+    permission_classes = [IsFinance]
+    serializer_class = SalaryPaymentSerializer
+
+    def get_queryset(self):
+        qs = SalaryPayment.objects.select_related('payslip', 'created_by').order_by('-paid_on', '-id')
+        p = self.request.query_params
+        for key, field in (('employee', 'payslip__employee_id'), ('payslip', 'payslip_id')):
+            if p.get(key, '').isdigit():
+                qs = qs.filter(**{field: p[key]})
+        if p.get('period'):
+            qs = qs.filter(payslip__period=p['period'])
+        return qs
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        ser = self.get_serializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        slip = Payslip.objects.select_for_update().select_related('employee').get(pk=d['payslip'].pk)
+        forbid_self(request, slip.employee_id)
+        pay, issued_now = record_payment(slip, request.user, d['amount'], d.get('paid_on') or timezone.localdate(),
+                                         d.get('method', SalaryPayment.Method.BANK), d.get('reference', ''),
+                                         d.get('note', ''), d.get('transaction'))
+        if issued_now:
+            notify_issued(slip)
+        return Response(self.get_serializer(pay).data, status=201)
+
+    @transaction.atomic
+    def perform_destroy(self, pay):
+        forbid_self(self.request, pay.payslip.employee_id)
+        remove_payment(pay)
 
 
 @extend_schema(tags=['Finance'])
@@ -396,7 +482,7 @@ class MyPayslipViewSet(viewsets.ReadOnlyModelViewSet):
         if getattr(self, 'swagger_fake_view', False):
             return Payslip.objects.none()
         return Payslip.objects.filter(employee=self.request.user, status__in=self.VISIBLE).select_related(
-            'employee__profile__department')
+            'employee__profile__department').prefetch_related('payments')
 
 
 @extend_schema(tags=['Finance'])

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import api from '@/api/api'
 import Modal from '../ui/Modal.vue'
 import StatusPill from '../ui/StatusPill.vue'
@@ -164,7 +165,8 @@ const salaryChanged = () => loadAll().catch(() => {})
           <tbody>
             <tr v-for="s in slips" :key="s.id" :class="s.status === 'void' && 'opacity-50'">
               <td class="min-w-48">
-                <span class="block font-medium text-ink">{{ s.employee_name }}</span>
+                <RouterLink :to="{ name: 'app-person-month', params: { id: s.employee }, query: { month } }" class="block font-medium text-ink underline-offset-2 hover:underline" title="Attendance, pay and payments for this month">{{ s.employee_name }}</RouterLink>
+                <span v-if="s.status === 'issued' && Number(s.paid_amount)" class="block text-[11px] text-contour-ink">{{ amount(s.paid_amount, 0) }} paid · {{ amount(s.balance, 0) }} left</span>
                 <span class="block text-xs text-ink/55">{{ [s.employee_meta.designation, s.employee_meta.bank_name, s.employee_meta.bank_account].filter(Boolean).join(' · ') || '—' }}</span>
                 <span v-if="s.employee_meta.pan" class="block text-xs text-ink/55">PAN {{ s.employee_meta.pan }}</span>
               </td>
