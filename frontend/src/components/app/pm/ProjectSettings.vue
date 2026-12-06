@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import api from '@/api/api'
-import { errorMessage, type Project, type Column } from './pm'
+import { errorMessage, PROJECT_ROLES, type Project, type Column, type ProjectRole } from './pm'
 const props = defineProps<{ project: Project }>()
 const emit = defineEmits<{ saved: [] }>()
 const form = reactive({
@@ -12,6 +12,14 @@ const form = reactive({
   members: [...props.project.members],
   archived: props.project.archived,
 })
+// role per person; someone ticked for the first time starts as a developer
+const roles = reactive<Record<number, ProjectRole>>(
+  Object.fromEntries(props.project.people.map((p) => [p.id, p.role || 'developer'])),
+)
+const roleOf = (id: number) => (id === props.project.lead ? 'head' : roles[id] || 'developer')
+function setRole(id: number, event: Event) {
+  roles[id] = (event.target as HTMLSelectElement).value as ProjectRole
+}
 const people = ref<{ id: number; full_name: string; email: string }[]>([])
 const error = ref('')
 const message = ref('')
@@ -50,6 +58,9 @@ function save() {
         ...form,
         start_date: form.start_date || null,
         due_date: form.due_date || null,
+        roles: Object.fromEntries(
+          form.members.filter((id) => id !== props.project.lead).map((id) => [id, roleOf(id)]),
+        ),
       }),
     'Project saved.',
   )
@@ -103,24 +114,47 @@ onMounted(loadPeople)
         /></label>
       </div>
       <fieldset>
-        <legend class="ledger-label mb-3">Project members</legend>
+        <legend class="ledger-label mb-1">Team & roles</legend>
+        <details class="mb-3 text-xs text-ink/65">
+          <summary class="cursor-pointer select-none">What each role can do</summary>
+          <dl class="mt-2 grid gap-1.5">
+            <div v-for="r in PROJECT_ROLES" :key="r.value">
+              <dt class="inline font-medium text-ink/80">{{ r.label }}:</dt>
+              <dd class="inline">{{ r.hint }}.</dd>
+            </div>
+          </dl>
+        </details>
         <p v-if="peopleError" class="text-sm text-rust">
           Could not load staff.
           <button type="button" class="underline" @click="loadPeople">Retry</button>
         </p>
-        <div class="grid max-h-52 gap-2 overflow-y-auto">
-          <label v-for="p in people" :key="p.id" class="flex items-center gap-2 text-sm"
-            ><input
-              v-model="form.members"
-              type="checkbox"
-              :value="p.id"
+        <div class="grid max-h-72 gap-1.5 overflow-y-auto">
+          <div v-for="p in people" :key="p.id" class="flex min-h-9 items-center gap-2 text-sm">
+            <label class="flex min-w-0 flex-1 items-center gap-2"
+              ><input
+                v-model="form.members"
+                type="checkbox"
+                :value="p.id"
+                :disabled="p.id === project.lead"
+                class="accent-ink"
+              /><span class="truncate">{{ p.full_name || p.email }}</span>
+              <span v-if="p.id === project.lead" class="shrink-0 text-xs text-ink/60"
+                >(project lead)</span
+              ></label
+            >
+            <select
+              v-if="form.members.includes(p.id) || p.id === project.lead"
+              :value="roleOf(p.id)"
               :disabled="p.id === project.lead"
-              class="accent-ink"
-            />{{ p.full_name || p.email }}
-            <span v-if="p.id === project.lead" class="text-xs text-ink/60"
-              >(project lead)</span
-            ></label
-          >
+              class="input !w-40 shrink-0 !py-1 text-xs"
+              :aria-label="`Role of ${p.full_name || p.email}`"
+              @change="setRole(p.id, $event)"
+            >
+              <option v-for="r in PROJECT_ROLES" :key="r.value" :value="r.value" :title="r.hint">
+                {{ r.label }}
+              </option>
+            </select>
+          </div>
         </div>
       </fieldset>
       <label class="flex items-center gap-2 text-sm"

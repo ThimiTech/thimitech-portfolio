@@ -95,7 +95,7 @@ async function submit() {
           <span class="ledger-label">Assignee</span>
           <select v-model="form.assignee" class="input">
             <option :value="null">Unassigned</option>
-            <option v-for="p in ws.people" :key="p.id" :value="p.id">{{ p.name }}{{ p.id === ws.me ? ' (me)' : '' }}</option>
+            <option v-for="p in ws.assignable" :key="p.id" :value="p.id">{{ p.name }}{{ p.id === ws.me ? ' (me)' : '' }}</option>
           </select>
         </label>
         <label class="field">

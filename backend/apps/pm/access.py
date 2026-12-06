@@ -19,13 +19,71 @@ def visible_projects(user):
     return Project.objects.filter(Q(lead=user) | Q(members=user)).distinct()
 
 
+# Project roles, ascending. Each includes everything below it.
+#   viewer     reads the project and comments
+#   developer  + moves their own issues; creates notes, docs, meetings, whiteboards
+#   lead_dev   + runs the board: creates, edits, assigns and deletes any issue; sprints, ranking, import,
+#                milestones and links; starts Claude on issues
+#   head       + project settings, team and roles, boards and columns, publishing, Claude set-up,
+#                deleting other people's notes and documents
+# The project's `lead` and HR/admin are always head.
+ROLE_RANK = {'viewer': 0, 'developer': 1, 'lead_dev': 2, 'head': 3}
+
+
+def project_role(user, project):
+    """`user`'s role on `project` ('head' | 'lead_dev' | 'developer' | 'viewer'), or None when not on it.
+    Reads prefetched `memberships` when the queryset has them."""
+    if not getattr(user, 'is_authenticated', False) or not user.has_role('employee'):
+        return None
+    if user.has_role('hr_admin') or project.lead_id == user.pk:
+        return 'head'
+    if 'memberships' in getattr(project, '_prefetched_objects_cache', {}):
+        return next((m.role for m in project.memberships.all() if m.user_id == user.pk), None)
+    return project.memberships.filter(user=user).values_list('role', flat=True).first()
+
+
+def has_project_role(user, project, minimum):
+    role = project_role(user, project)
+    return role is not None and ROLE_RANK[role] >= ROLE_RANK[minimum]
+
+
 def can_manage(user, project):
-    return user.has_role('hr_admin') or (user.has_role('manager') and project.lead_id == user.pk)
+    """Project head: settings, team and roles, boards and columns, publishing, Claude set-up."""
+    return has_project_role(user, project, 'head')
+
+
+def can_plan(user, project):
+    """Lead developer or head: create, edit, assign and delete any issue; sprints, ranking, import."""
+    return has_project_role(user, project, 'lead_dev')
+
+
+def can_contribute(user, project):
+    """Developer and up: move their own issues and add notes, documents, meetings and whiteboards."""
+    return has_project_role(user, project, 'developer')
 
 
 def require_manager(user, project):
     if not can_manage(user, project):
-        raise PermissionDenied('Only the project lead or HR/admin can manage this project.')
+        raise PermissionDenied('Only the project head can change this.')
+
+
+def require_planner(user, project):
+    if not can_plan(user, project):
+        raise PermissionDenied('Only the project head or a lead developer can change the board.')
+
+
+def require_contributor(user, project):
+    if not can_contribute(user, project):
+        raise PermissionDenied('Viewers can read this project and comment, but not change it.')
+
+
+def planned_projects(user):
+    """Projects where `user` runs the board (lead developer or head)."""
+    if not user.is_authenticated or not user.has_role('employee'):
+        return Project.objects.none()
+    if user.has_role('hr_admin'):
+        return Project.objects.all()
+    return Project.objects.filter(Q(lead=user) | Q(memberships__user=user, memberships__role__in=['head', 'lead_dev'])).distinct()
 
 
 PRIORITY_ORDER = Case(*(When(priority=p, then=Value(i)) for i, p in enumerate(('urgent', 'high', 'medium', 'low'))),

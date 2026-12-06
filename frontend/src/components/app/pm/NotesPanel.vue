@@ -226,7 +226,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
     <aside class="panel flex max-h-[75vh] flex-col overflow-hidden">
       <div class="grid gap-2 border-b border-dashed border-ink/15 p-3">
         <div class="flex gap-2">
-          <button class="btn-primary btn-sm flex-1" @click="create()">New note</button>
+          <button v-if="project.my_role !== 'viewer'" class="btn-primary btn-sm flex-1" @click="create()">New note</button>
           <button class="btn-ghost btn-sm" :aria-pressed="mode === 'graph'" @click="mode = mode === 'graph' ? 'note' : 'graph'">
             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="6" r="2.5" /><circle cx="19" cy="7" r="2.5" /><circle cx="12" cy="18" r="2.5" /><path d="M7 7l10 0M6.5 8l4.5 8M17.5 9l-4 7" /></svg>
             Graph

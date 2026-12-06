@@ -12,7 +12,7 @@ const emit = defineEmits<{ change: [id: number | null] }>()
 const ws = useWorkspace()
 const q = ref('')
 const person = computed(() => ws.people.find((p) => p.id === props.value) || null)
-const shown = computed(() => ws.people.filter((p) => p.name.toLowerCase().includes(q.value.toLowerCase())))
+const shown = computed(() => ws.assignable.filter((p) => p.name.toLowerCase().includes(q.value.toLowerCase())))
 function pick(id: number | null, close: () => void) {
   close()
   q.value = ''
@@ -47,7 +47,7 @@ function pick(id: number | null, close: () => void) {
         <span class="h-6 w-6 rounded-full border border-dashed border-ink/30" aria-hidden="true" /> Unassigned
       </button>
       <button
-        v-if="ws.me && ws.people.some((p) => p.id === ws.me) && value !== ws.me"
+        v-if="ws.me && ws.assignable.some((p) => p.id === ws.me) && value !== ws.me"
         type="button"
         role="menuitem"
         class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-river hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"

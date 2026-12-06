@@ -121,8 +121,8 @@ function drop(lane: Lane) {
   const index = from >= 0 && from < to.index ? to.index - 1 : to.index
   const order = moveInList(ids, t.id, index)
   const changes: Record<string, unknown> = { column: to.column }
-  if (ws.canManage && swim.value === 'assignee' && lane.key !== (t.assignee ? `p${t.assignee}` : 'none')) changes.assignee = lane.defaults.assignee ?? null
-  ws.move(t, changes, ws.canManage ? order : undefined)
+  if (ws.canPlan && swim.value === 'assignee' && lane.key !== (t.assignee ? `p${t.assignee}` : 'none')) changes.assignee = lane.defaults.assignee ?? null
+  ws.move(t, changes, ws.canPlan ? order : undefined)
 }
 const dropLine = (lane: Lane, column: number, index: number) =>
   target.value?.lane === lane.key && target.value.column === column && target.value.index === index
@@ -140,7 +140,7 @@ const dropLine = (lane: Lane, column: number, index: number) =>
         </p>
         <p v-if="sprint.goal" class="mt-1 max-w-3xl text-sm text-ink/75 break-words"><span class="font-medium">Goal:</span> {{ sprint.goal }}</p>
       </div>
-      <button v-if="ws.canManage" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('complete', sprint)">Complete sprint</button>
+      <button v-if="ws.canPlan" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('complete', sprint)">Complete sprint</button>
     </section>
 
     <FilterBar>

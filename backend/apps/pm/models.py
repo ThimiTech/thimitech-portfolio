@@ -25,7 +25,7 @@ class Project(models.Model):
     key = models.SlugField(max_length=12, unique=True)
     description = models.TextField(blank=True)
     lead = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='led_projects')
-    members = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='work_projects', blank=True)
+    members = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='work_projects', blank=True, through='ProjectMember')
     start_date = models.DateField(null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     archived = models.BooleanField(default=False)
@@ -47,6 +47,27 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ProjectMember(models.Model):
+    """A person on a project and their role there (pm/access.py says what each role may do).
+    Reuses the table of the former plain `members` M2M, so `project.members` still works."""
+    class Role(models.TextChoices):
+        HEAD = 'head', 'Project head'
+        LEAD_DEV = 'lead_dev', 'Lead developer'
+        DEVELOPER = 'developer', 'Developer'
+        VIEWER = 'viewer', 'Viewer'
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='memberships')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='project_memberships')
+    role = models.CharField(max_length=12, choices=Role.choices, default=Role.DEVELOPER)
+
+    class Meta:
+        db_table = 'pm_project_members'
+        unique_together = [('project', 'user')]
+
+    def __str__(self):
+        return f'{self.user} · {self.get_role_display()} on {self.project}'
 
 
 class Board(models.Model):

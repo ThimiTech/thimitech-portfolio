@@ -42,7 +42,8 @@ def import_sheet(project, text, actor):
         columns[c.status] = c
     backlog = columns.get(Column.Status.BACKLOG) or board.columns.order_by('position').first()
     people = {}
-    for u in [*project.members.all(), project.lead]:
+    assignable = project.members.exclude(project_memberships__project=project, project_memberships__role='viewer')
+    for u in [*assignable, project.lead]:
         if u.is_active and u.has_role('employee'):
             people[u.email.lower()] = people[(u.get_full_name() or u.email).lower()] = u
     existing = {(t.parent_id, t.type, t.title.lower()): t for t in Task.objects.filter(column__board__project=project)}

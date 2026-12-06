@@ -22,7 +22,7 @@ import AIBox from '../../ai/AIBox.vue'
 
 const ws = useWorkspace()
 const task = computed(() => (ws.issueKey ? ws.byKey.get(ws.issueKey) || null : null))
-const manage = computed(() => ws.canManage)
+const manage = computed(() => ws.canPlan)
 const trail = computed(() => (task.value ? ancestors(task.value, ws.byId).reverse() : []))
 const kids = computed(() => (task.value ? ws.children.get(task.value.id) || [] : []))
 const childTypes = computed<ItemType[]>(() => (task.value ? CHILD_TYPES[task.value.type] : []))

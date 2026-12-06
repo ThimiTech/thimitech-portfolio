@@ -172,7 +172,7 @@ class ProjectAgentViewSet(viewsets.ViewSet):
     def partial_update(self, request, pk=None):
         project = get_object_or_404(visible_projects(request.user), pk=pk)
         if not (can_manage(request.user, project) or is_super(request.user)):
-            raise PermissionDenied('Only the project lead or a super admin can set Claude up here.')
+            raise PermissionDenied('Only the project head or a super admin can set Claude up here.')
         cfg = services.config_for(project)
         ser = ProjectAgentSerializer(cfg or ProjectAgent(project=project), data=request.data, partial=True,
                                      context={'request': request})

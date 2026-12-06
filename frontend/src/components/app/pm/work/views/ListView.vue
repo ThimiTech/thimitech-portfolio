@@ -180,7 +180,7 @@ function exportSheet() {
         <button class="btn-ghost btn-sm" @click="collapsed = new Set()">Expand all</button>
         <button class="btn-ghost btn-sm" @click="collapseAll">Collapse</button>
         <button class="btn-ghost btn-sm" :disabled="!props.tasks.length" @click="exportSheet">Export</button>
-        <template v-if="props.project.can_manage">
+        <template v-if="props.project.can_plan">
           <button class="btn-ghost btn-sm" @click="openImport">Import from sheet</button>
           <button class="btn-primary btn-sm" @click="emit('create', 'module', null)">+ Module</button>
         </template>
@@ -191,12 +191,12 @@ function exportSheet() {
       <EmptyState
         title="No plan yet"
         :hint="
-          props.project.can_manage
+          props.project.can_plan
             ? 'Break the project into modules, epics, stories and tasks, or paste your existing spreadsheet.'
             : 'Your project lead has not set up a plan yet.'
         "
       >
-        <button v-if="props.project.can_manage" class="btn-ghost btn-sm" @click="openImport">Import from sheet</button>
+        <button v-if="props.project.can_plan" class="btn-ghost btn-sm" @click="openImport">Import from sheet</button>
       </EmptyState>
     </div>
     <div v-else class="relative overflow-x-auto rounded-xl border border-ink/10">
@@ -209,7 +209,7 @@ function exportSheet() {
             <th class="w-40 px-3 py-2 font-medium">Assignee</th>
             <th class="w-24 px-3 py-2 font-medium">Deadline</th>
             <th class="w-40 px-3 py-2 font-medium">Blockers</th>
-            <th v-if="props.project.can_manage" class="w-10 px-2 py-2"><span class="sr-only">Add child</span></th>
+            <th v-if="props.project.can_plan" class="w-10 px-2 py-2"><span class="sr-only">Add child</span></th>
           </tr>
         </thead>
         <tbody>
@@ -250,7 +250,7 @@ function exportSheet() {
             <td class="px-3 py-2">
               <span class="flex min-w-0 items-center gap-2">
                 <PriorityIcon :priority="n.task.priority" />
-                <PersonMenu :value="n.task.assignee" :disabled="!props.project.can_manage" show-name :size="22" @change="(id) => ws.patch(n.task, { assignee: id })" />
+                <PersonMenu :value="n.task.assignee" :disabled="!props.project.can_plan" show-name :size="22" @change="(id) => ws.patch(n.task, { assignee: id })" />
               </span>
             </td>
             <td class="px-3 py-2 text-xs" :class="overdue(n) ? 'text-rust' : 'text-ink/60'">
@@ -272,7 +272,7 @@ function exportSheet() {
                 </button>
               </span>
             </td>
-            <td v-if="props.project.can_manage" class="px-2 py-2">
+            <td v-if="props.project.can_plan" class="px-2 py-2">
               <button
                 v-if="CHILD[n.task.type]"
                 class="rounded px-2 py-1 text-ink/60 hover:bg-paper"

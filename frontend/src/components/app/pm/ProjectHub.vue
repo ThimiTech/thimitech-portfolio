@@ -112,7 +112,7 @@ async function remove(kind: string, id: number) {
           </p>
           <div v-for="m in milestones" :key="m.id" class="mb-4 flex items-start gap-3">
             <input
-              v-if="project.can_manage"
+              v-if="project.can_plan"
               type="checkbox"
               :checked="m.completed"
               :aria-label="`Complete ${m.title}`"
@@ -129,7 +129,7 @@ async function remove(kind: string, id: number) {
               </p>
             </div>
             <button
-              v-if="project.can_manage"
+              v-if="project.can_plan"
               class="text-xs text-rust"
               :disabled="busy"
               :aria-label="`Remove milestone ${m.title}`"
@@ -139,7 +139,7 @@ async function remove(kind: string, id: number) {
             </button>
           </div>
           <form
-            v-if="project.can_manage"
+            v-if="project.can_plan"
             class="mt-6 grid gap-3 border-t border-ink/10 pt-5"
             @submit.prevent="add('milestones')"
           >
@@ -184,7 +184,7 @@ async function remove(kind: string, id: number) {
               {{ l.public ? 'Public' : 'Private' }}
             </button>
             <button
-              v-if="project.can_manage"
+              v-if="project.can_plan"
               class="text-xs text-rust"
               :aria-label="`Remove link ${l.title}`"
               :disabled="busy"
@@ -194,7 +194,7 @@ async function remove(kind: string, id: number) {
             </button>
           </div>
           <form
-            v-if="project.can_manage"
+            v-if="project.can_plan"
             class="mt-6 grid gap-3 border-t border-ink/10 pt-5"
             @submit.prevent="add('links')"
           >

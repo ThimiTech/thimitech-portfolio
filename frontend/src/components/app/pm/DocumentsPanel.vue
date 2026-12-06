@@ -118,6 +118,7 @@ async function remove(d: Doc) {
     </aside>
     <div class="min-w-0">
       <label
+        v-if="project.my_role !== 'viewer'"
         class="mb-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors"
         :class="dragOver ? 'border-flag bg-flag/5' : 'border-ink/15 hover:border-ink/30'"
         @dragover.prevent="dragOver = true"

@@ -16,6 +16,7 @@ import {
   isOverdue,
   linkLabel,
   todayNPT,
+  ROLE_LABEL,
   type Doc,
   type Health,
   type Meeting,
@@ -159,7 +160,7 @@ const C = 2 * Math.PI * R
         </div>
       </dl>
       <div class="flex flex-wrap -space-x-2">
-        <Avatar v-for="p in project.people.slice(0, 6)" :key="p.id" :name="p.name" :size="34" class="ring-2 ring-sheet" />
+        <Avatar v-for="p in project.people.slice(0, 6)" :key="p.id" :name="p.name" :title="p.role ? `${p.name} · ${ROLE_LABEL[p.role]}` : p.name" :size="34" class="ring-2 ring-sheet" />
         <span v-if="project.people.length > 6" class="grid grid-cols-1 h-[34px] w-[34px] place-items-center rounded-full bg-panel text-xs ring-2 ring-sheet">+{{ project.people.length - 6 }}</span>
       </div>
     </section>

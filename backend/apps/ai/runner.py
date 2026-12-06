@@ -28,6 +28,11 @@ from .models import AgentEvent, AgentRun, AISettings, ChatConversation, ChatMess
 from .mcp import AGENT_TOOLS, CHAT_TOOLS, make_token
 from . import isolation, prompts, workspace
 
+# The platform's own secrets. The `claude` process (and every command it runs) never gets them: an agent working on
+# this very repo would otherwise reach the production database with them. The MCP server keeps them (it is the
+# platform, acting as the person), through its 0600 config file.
+PLATFORM_SECRETS = ('SECRET_KEY', 'DB_', 'DATABASE_URL', 'CELERY_BROKER_URL', 'REDIS_URL', 'ZOHO_', 'MAIL_TOKEN_KEY',
+                    'EMAIL_HOST_', 'AWS_', 'SENTRY_DSN')
 STRIP_ENV = ('ANTHROPIC_', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION', 'CLAUDE_CODE_CHILD',
              'CLAUDE_CODE_MESSAGING', 'CLAUDE_CODE_SSE', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_CODE_USE_', 'CLAUDE_PID', 'AI_AGENT')
 DEFAULT_AGENT_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Bash(git *)',
@@ -61,8 +66,11 @@ def runtime_dir(*parts):
     return path
 
 
-def claude_env(extra=None):
+def claude_env(extra=None, secrets=True):
+    """The CLI's environment: never an API key; without the platform's secrets unless `secrets` (the MCP server)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(STRIP_ENV) or k == 'CLAUDE_CODE_OAUTH_TOKEN'}
+    if not secrets:
+        env = {k: v for k, v in env.items() if not k.startswith(PLATFORM_SECRETS)}
     env.update(extra or {})
     if settings.AI_EXTRA_PATH:
         env['PATH'] = settings.AI_EXTRA_PATH + os.pathsep + env.get('PATH', '/usr/bin:/bin')
@@ -100,7 +108,7 @@ class Session:
     """One `claude -p` process: stdin stays open for stream-json input until `close_input()`."""
 
     def __init__(self, cmd, cwd, env=None):
-        self.proc = subprocess.Popen(cmd, cwd=cwd, env=claude_env(env), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.proc = subprocess.Popen(cmd, cwd=cwd, env=claude_env(env, secrets=False), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, text=True, bufsize=1, start_new_session=True)
         self.lines = queue.Queue()
         self.stderr = []

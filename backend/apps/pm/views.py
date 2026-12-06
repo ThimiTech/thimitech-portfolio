@@ -21,12 +21,12 @@ from apps.notifications.services import email_people, push
 from apps.permissions.permissions import IsEmployee, IsManager
 from apps.users.models import Clearance
 from apps.users.visibility import visibility_payload
-from .access import project_people, visible_projects, can_manage, require_manager
+from .access import project_people, visible_projects, can_manage, can_plan, can_contribute, require_manager, require_planner
 from apps.ai import hooks as ai_hooks
 from . import activity
 from .activity import next_position
 from .importer import import_sheet
-from .models import (Project, ProjectPin, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting,
+from .models import (Project, ProjectMember, ProjectPin, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting,
                      Whiteboard, TaskActivity)
 from .serializers import (ProjectSerializer, BoardSerializer, ColumnSerializer, TaskSerializer, CommentSerializer, MilestoneSerializer,
                           LinkSerializer, ProjectSummarySerializer, SprintSerializer, DocumentSerializer, NoteSerializer,
@@ -66,7 +66,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         return [IsManager()] if self.action == 'create' else [IsEmployee()]
 
     def get_queryset(self):
-        return visible_projects(self.request.user).select_related('lead').prefetch_related('members', 'boards__columns').annotate(
+        return visible_projects(self.request.user).select_related('lead').prefetch_related('memberships__user', 'boards__columns').annotate(
             is_pinned=Exists(ProjectPin.objects.filter(project=OuterRef('pk'), user=self.request.user)),
             total_tasks=Count('boards__columns__tasks', filter=WORK_ITEM, distinct=True),
             done_tasks=Count('boards__columns__tasks', filter=WORK_ITEM & Q(boards__columns__status='done'), distinct=True),
@@ -75,7 +75,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def perform_create(self, serializer):
         project = serializer.save(lead=self.request.user)
-        project.members.add(self.request.user)
+        ProjectMember.objects.update_or_create(project=project, user=self.request.user, defaults={'role': 'head'})
         create_board(project, 'Main board')
 
     @transaction.atomic
@@ -109,6 +109,7 @@ def create_board(project, name):
 class ScopedViewSet(viewsets.ModelViewSet):
     permission_classes = [IsEmployee]
     project_path = 'project'
+    delete_needs = 'plan'  # lead developer+; boards and columns need the project head
 
     def get_queryset(self):
         queryset = self.queryset.filter(**{f'{self.project_path}__in': visible_projects(self.request.user)})
@@ -127,7 +128,8 @@ class ScopedViewSet(viewsets.ModelViewSet):
         return instance
 
     def perform_destroy(self, instance):
-        require_manager(self.request.user, self.project_of(instance))
+        project = self.project_of(instance)
+        (require_manager if self.delete_needs == 'manage' else require_planner)(self.request.user, project)
         try:
             instance.delete()
         except ProtectedError:
@@ -138,6 +140,7 @@ class ScopedViewSet(viewsets.ModelViewSet):
 class BoardViewSet(ScopedViewSet):
     queryset = Board.objects.select_related('project').prefetch_related('columns')
     serializer_class = BoardSerializer
+    delete_needs = 'manage'
 
     @transaction.atomic
     def perform_create(self, serializer):
@@ -150,6 +153,7 @@ class ColumnViewSet(ScopedViewSet):
     queryset = Column.objects.select_related('board__project')
     serializer_class = ColumnSerializer
     project_path = 'board__project'
+    delete_needs = 'manage'
 
 
 @extend_schema(tags=['Project management'])
@@ -168,7 +172,7 @@ class TaskViewSet(ScopedViewSet):
     @transaction.atomic
     def perform_create(self, serializer):
         project = serializer.validated_data['column'].board.project
-        require_manager(self.request.user, project)
+        require_planner(self.request.user, project)
         extra = {} if 'position' in self.request.data else {'position': next_position(project)}
         task = serializer.save(created_by=self.request.user, **extra)
         activity.created(task, self.request.user)
@@ -193,7 +197,7 @@ class TaskViewSet(ScopedViewSet):
         if not project.isdigit():
             raise ValidationError({'project': 'Use a project id.'})
         project = get_object_or_404(visible_projects(request.user), pk=project)
-        require_manager(request.user, project)
+        require_planner(request.user, project)
         if not isinstance(ids, list) or not ids or len(ids) > 2000 or not all(isinstance(i, int) for i in ids):
             raise ValidationError({'ids': 'Send the item ids in their new order.'})
         try:
@@ -216,7 +220,7 @@ class TaskViewSet(ScopedViewSet):
         if not project.isdigit():
             raise ValidationError({'project': 'Use a project id.'})
         project = get_object_or_404(visible_projects(request.user), pk=project)
-        require_manager(request.user, project)
+        require_planner(request.user, project)
         if not isinstance(text, str) or not text.strip() or len(text) > 500_000:
             raise ValidationError({'text': 'Paste the rows to import (at most 500 KB).'})
         if not project.boards.exists():
@@ -228,9 +232,10 @@ class TaskViewSet(ScopedViewSet):
 
     def update(self, request, *args, **kwargs):
         task = self.get_object()
-        if not can_manage(request.user, self.project_of(task)):
-            if task.assignee_id != request.user.pk or set(request.data) - {'column', 'position'}:
-                raise PermissionDenied('Employees can move only their assigned tasks. Ask the project lead to edit task details.')
+        project = self.project_of(task)
+        if not can_plan(request.user, project):
+            if not can_contribute(request.user, project) or task.assignee_id != request.user.pk or set(request.data) - {'column', 'position'}:
+                raise PermissionDenied('Developers can move only their assigned issues. Ask the project head or a lead developer to edit issue details.')
         return super().update(request, *args, **kwargs)
 
 
@@ -293,7 +298,7 @@ class SprintViewSet(ScopedViewSet):
     @transaction.atomic
     def start(self, request, pk=None):
         sprint = self.get_object()
-        require_manager(request.user, sprint.project)
+        require_planner(request.user, sprint.project)
         if sprint.status != 'planned':
             raise ValidationError('Only a planned sprint can be started.')
         if Sprint.objects.filter(project=sprint.project, status='active').exists():
@@ -307,7 +312,7 @@ class SprintViewSet(ScopedViewSet):
     def complete(self, request, pk=None):
         """Close the sprint; unfinished tasks move to `carry_to` (a planned sprint id) or back to the backlog."""
         sprint = self.get_object()
-        require_manager(request.user, sprint.project)
+        require_planner(request.user, sprint.project)
         if sprint.status != 'active':
             raise ValidationError('Only the active sprint can be completed.')
         target = request.data.get('carry_to')
@@ -525,7 +530,7 @@ class CommentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.Dest
 
     def perform_destroy(self, instance):
         if instance.author_id != self.request.user.pk:
-            require_manager(self.request.user, instance.task.column.board.project)
+            require_planner(self.request.user, instance.task.column.board.project)
         instance.delete()
 
 

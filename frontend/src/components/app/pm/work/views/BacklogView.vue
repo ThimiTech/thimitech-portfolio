@@ -78,7 +78,7 @@ function drop(s: Section) {
   const t = dragging.value !== null ? ws.byId.get(dragging.value) : undefined
   const to = target.value
   onDragEnd()
-  if (!t || !to || !ws.canManage) return
+  if (!t || !to || !ws.canPlan) return
   const ids = s.tasks.map((x) => x.id)
   const from = ids.indexOf(t.id)
   const order = moveInList(ids, t.id, from >= 0 && from < to.index ? to.index - 1 : to.index)
@@ -93,7 +93,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
       <button type="button" class="ml-auto rounded-full px-3 py-1.5 text-xs font-medium" :class="showEpics ? 'bg-panel text-ink' : 'text-ink/65 hover:bg-panel'" :aria-pressed="showEpics" @click="showEpics = !showEpics">
         Epics panel
       </button>
-      <button v-if="ws.canManage" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('create')">Create sprint</button>
+      <button v-if="ws.canPlan" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('create')">Create sprint</button>
     </FilterBar>
 
     <div class="grid grid-cols-1 items-start gap-4" :class="showEpics ? 'lg:grid-cols-[16rem_minmax(0,1fr)]' : ''">
@@ -145,7 +145,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
             <span class="ml-auto flex items-center gap-1" :title="'Story points: to do · in progress · done'">
               <span v-for="(n, cat) in totals(s.all)" :key="cat" class="min-w-6 rounded-full px-1.5 py-0.5 text-center font-mono text-[10.5px]" :class="CATEGORY_META[cat].lozenge" :aria-label="`${CATEGORY_META[cat].label}: ${n} points`">{{ n }}</span>
             </span>
-            <template v-if="ws.canManage">
+            <template v-if="ws.canPlan">
               <button v-if="s.sprint?.status === 'active'" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('complete', s.sprint)">Complete sprint</button>
               <button v-else-if="s.sprint" type="button" class="btn-primary btn-sm" :disabled="!!ws.activeSprint || !s.all.length" :title="ws.activeSprint ? 'Complete the active sprint first' : !s.all.length ? 'Add issues first' : ''" @click="ws.startSprint(s.sprint)">Start sprint</button>
               <button v-else type="button" class="btn-ghost btn-sm" @click="ws.openSprint('create')">Create sprint</button>
@@ -167,8 +167,8 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
                 <li v-if="line(s, i)" class="h-0.5 bg-river" aria-hidden="true" />
                 <li
                   class="cursor-pointer border-b border-ink/5 transition-colors hover:bg-panel/40"
-                  :class="[dragging === t.id ? 'opacity-40' : '', ws.canManage ? 'active:cursor-grabbing' : '']"
-                  :draggable="ws.canManage"
+                  :class="[dragging === t.id ? 'opacity-40' : '', ws.canPlan ? 'active:cursor-grabbing' : '']"
+                  :draggable="ws.canPlan"
                   @dragstart="onDragStart(t, $event)"
                   @dragend="onDragEnd"
                   @dragover.prevent.stop="overRow(s, i, $event)"

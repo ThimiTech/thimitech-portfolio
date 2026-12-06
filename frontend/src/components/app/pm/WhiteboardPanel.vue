@@ -367,7 +367,7 @@ const sel = computed(() => byId(selected.value))
       >
       <label v-if="board" class="field"><span class="sr-only">Rename whiteboard</span><input :value="board.title" maxlength="120" class="input !w-44" @change="rename" /></label>
       <AccessLevel v-if="board" compact :model-value="board.classification" @update:model-value="setLevel" />
-      <button class="btn-ghost btn-sm" @click="newBoard">New board</button>
+      <button v-if="project.my_role !== 'viewer'" class="btn-ghost btn-sm" @click="newBoard">New board</button>
       <button v-if="board" class="btn-ghost btn-sm" @click="exportSvg">Export SVG</button>
       <button v-if="board" class="text-xs text-rust" @click="removeBoard">Delete</button>
       <span class="ml-auto text-xs" :class="state === 'conflict' ? 'text-rust' : 'text-ink/50'" role="status">
@@ -380,7 +380,7 @@ const sel = computed(() => byId(selected.value))
       <div>
         <p class="font-display text-lg text-ink">A blank wall for ideas</p>
         <p class="mt-1">Sketch flows, cluster sticky notes, map architecture — together.</p>
-        <button class="btn-primary mt-5" @click="newBoard">Create a whiteboard</button>
+        <button v-if="project.my_role !== 'viewer'" class="btn-primary mt-5" @click="newBoard">Create a whiteboard</button>
       </div>
     </div>
     <div v-else class="relative overflow-hidden rounded-xl border border-ink/10 bg-paper">

@@ -44,13 +44,18 @@ function build(projectId: () => string) {
   const epics = computed(() => tasks.value.filter((t) => t.type === 'epic').sort(byRank))
   const activeSprint = computed(() => sprints.value.find((s) => s.status === 'active') || null)
   const openSprints = computed(() => sprints.value.filter((s) => s.status !== 'completed'))
+  /** project head: settings, team, workflow */
   const canManage = computed(() => !!project.value?.can_manage)
+  /** lead developer or head: create, edit, assign, rank and plan any issue */
+  const canPlan = computed(() => !!project.value?.can_plan)
   const me = computed(() => user.value?.id ?? null)
   const people = computed(() => project.value?.people || [])
+  /** who issues can be assigned to: everyone on the project except viewers */
+  const assignable = computed(() => people.value.filter((p) => p.role !== 'viewer'))
   const base = computed(() => `/app/projects/${projectId()}/work`)
 
   const blocked = (t: Task) => t.status !== 'done' && isBlocked(t, byId.value)
-  const canMove = (t: Task) => canManage.value || (t.assignee !== null && t.assignee === me.value)
+  const canMove = (t: Task) => canPlan.value || (t.assignee !== null && t.assignee === me.value)
   const columnsFor = (t: Task) => project.value?.boards.find((b) => b.id === t.board)?.columns || columns.value
 
   // ───── loading ─────
@@ -145,7 +150,7 @@ function build(projectId: () => string) {
   }
   /** Rank `ids` in this order (managers only; the rest of the project keeps its order). */
   async function reorder(ids: number[]) {
-    if (!canManage.value || ids.length < 2) return
+    if (!canPlan.value || ids.length < 2) return
     rerankLocal(tasks.value, ids)
     try {
       await api.post('pm/tasks/reorder/', { project: Number(projectId()), ids })
@@ -217,7 +222,7 @@ function build(projectId: () => string) {
   return {
     project, tasks, sprints, milestones, loading, error, boardId,
     byId, byKey, children, board, columns, allColumns, work, modules, epics, activeSprint, openSprints,
-    canManage, me, people, base, issueKey, creating, sprintDialog,
+    canManage, canPlan, me, people, assignable, base, issueKey, creating, sprintDialog,
     blocked, canMove, columnsFor,
     load, refreshTasks, refreshSprints, refreshMilestones, refreshProject, touchProject,
     patch, create, remove, reorder, move,

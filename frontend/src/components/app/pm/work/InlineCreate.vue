@@ -56,7 +56,7 @@ function cancel() {
 defineExpose({ start })
 </script>
 <template>
-  <div v-if="ws.canManage">
+  <div v-if="ws.canPlan">
     <button
       v-if="!open"
       type="button"

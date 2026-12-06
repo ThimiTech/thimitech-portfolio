@@ -43,7 +43,7 @@ watch(
 
 /** Jira's "C" opens Create (managers), unless you're typing or a dialog is open. */
 function onKey(e: KeyboardEvent) {
-  if (e.key !== 'c' || e.ctrlKey || e.metaKey || e.altKey || !ws.canManage) return
+  if (e.key !== 'c' || e.ctrlKey || e.metaKey || e.altKey || !ws.canPlan) return
   const el = e.target as HTMLElement
   if (el.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('[role="dialog"]')) return
   e.preventDefault()
@@ -123,7 +123,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
           <RouterLink v-if="ws.activeSprint && view !== 'board'" :to="`${ws.base}/board`" class="hidden items-center gap-2 rounded-full border border-ink/15 px-3 py-1.5 text-xs hover:bg-panel sm:flex">
             <span class="h-1.5 w-1.5 rounded-full bg-sky" aria-hidden="true" />{{ ws.activeSprint.name }} · {{ sprintLeft }}d left
           </RouterLink>
-          <button v-if="ws.canManage" type="button" class="btn-primary" title="Create issue (C)" @click="ws.openCreate()">
+          <button v-if="ws.canPlan" type="button" class="btn-primary" title="Create issue (C)" @click="ws.openCreate()">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Create
           </button>

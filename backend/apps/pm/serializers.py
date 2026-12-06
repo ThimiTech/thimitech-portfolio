@@ -6,8 +6,9 @@ from django.urls import reverse
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field, extend_schema_serializer
 from apps.permissions.permissions import ClassifiedMixin
-from .access import visible_projects, require_manager, can_manage
-from .models import Project, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting, Whiteboard, TaskActivity
+from .access import (visible_projects, require_manager, require_planner, require_contributor, can_manage, can_plan,
+                     project_role)
+from .models import ProjectMember, Project, Board, Column, Task, Comment, Milestone, ProjectLink, Sprint, Document, Note, Meeting, Whiteboard, TaskActivity
 
 User = get_user_model()
 
@@ -43,6 +44,12 @@ class PersonSerializer(serializers.ModelSerializer):
 
     def get_name(self, user) -> str:
         return user.get_full_name() or user.email
+
+
+class ProjectPersonSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    role = serializers.ChoiceField(choices=ProjectMember.Role.choices)
 
 
 class ColumnSerializer(serializers.ModelSerializer):
@@ -86,16 +93,20 @@ class ProjectSerializer(serializers.ModelSerializer):
     people = serializers.SerializerMethodField()
     boards = BoardSerializer(many=True, read_only=True)
     progress = serializers.SerializerMethodField()
-    can_manage = serializers.SerializerMethodField()
+    roles = serializers.DictField(child=serializers.ChoiceField(choices=ProjectMember.Role.choices), write_only=True, required=False,
+                                  help_text='{user id: role} for members of the project (project head only).')
+    my_role = serializers.SerializerMethodField(help_text='head | lead_dev | developer | viewer')
+    can_manage = serializers.SerializerMethodField(help_text='Project head: settings, team and roles, boards, publishing.')
+    can_plan = serializers.SerializerMethodField(help_text='Lead developer or head: create, edit and assign any issue; sprints.')
     pinned = serializers.SerializerMethodField(help_text='On my dashboard.')
     cover = serializers.ImageField(required=False, allow_null=True)
     remove_cover = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = Project
-        fields = ['id', 'name', 'key', 'description', 'lead', 'members', 'people', 'start_date', 'due_date', 'archived', 'health',
+        fields = ['id', 'name', 'key', 'description', 'lead', 'members', 'roles', 'people', 'start_date', 'due_date', 'archived', 'health',
                   'visibility', 'slug', 'tagline', 'cover', 'remove_cover', 'story', 'tech', 'public_sections', 'published_at',
-                  'created_at', 'updated_at', 'boards', 'progress', 'can_manage', 'pinned']
+                  'created_at', 'updated_at', 'boards', 'progress', 'my_role', 'can_manage', 'can_plan', 'pinned']
         read_only_fields = ['created_at', 'updated_at', 'published_at']
 
     def get_pinned(self, project) -> bool:
@@ -121,19 +132,41 @@ class ProjectSerializer(serializers.ModelSerializer):
         return value.lower() if value else None
 
     def update(self, instance, validated_data):
+        roles = validated_data.pop('roles', None)
+        if 'members' in validated_data:  # the lead always stays on the project
+            validated_data['members'] = [*{u.pk: u for u in [*validated_data['members'], instance.lead]}.values()]
         if validated_data.pop('remove_cover', False) and 'cover' not in validated_data:
             validated_data['cover'] = None
         if 'cover' in validated_data and instance.cover:
             instance.cover.delete(save=False)  # replaced or removed: don't orphan the old file
         if validated_data.get('cover', '') is None:
             validated_data['cover'] = ''
-        return super().update(instance, validated_data)
+        project = super().update(instance, validated_data)
+        self.save_roles(project, roles)
+        return project
 
     def create(self, validated_data):
+        roles = validated_data.pop('roles', None)
         validated_data.pop('remove_cover', None)
         if validated_data.get('cover') is None:
             validated_data.pop('cover', None)
-        return super().create(validated_data)
+        project = super().create(validated_data)
+        self.save_roles(project, roles)
+        return project
+
+    @staticmethod
+    def save_roles(project, roles):
+        """One save per change (not a bulk update) so the audit log records who changed whose role."""
+        for m in project.memberships.filter(user_id__in=[int(k) for k in roles or {}]):
+            role = 'head' if m.user_id == project.lead_id else roles[str(m.user_id)]
+            if m.role != role:
+                m.role = role
+                m.save(update_fields=['role'])
+
+    def validate_roles(self, value):
+        if any(not str(k).isdigit() for k in value):
+            raise serializers.ValidationError('Use user ids as keys.')
+        return {str(k): v for k, v in value.items()}
 
     def validate_key(self, value):
         duplicates = Project.objects.filter(key__iexact=value)
@@ -152,13 +185,40 @@ class ProjectSerializer(serializers.ModelSerializer):
             ids = {user.pk for user in attrs['members']} | {self.instance.lead_id}
             if Task.objects.filter(column__board__project=self.instance, assignee__isnull=False).exclude(assignee_id__in=ids).exists():
                 raise serializers.ValidationError({'members': 'Reassign tasks before removing their assignees.'})
+        self.validate_role_changes(attrs)
         return attrs
 
-    @extend_schema_field(PersonSerializer(many=True))
+    def validate_role_changes(self, attrs):
+        roles = attrs.get('roles')
+        if not roles:
+            return
+        lead = self.instance.lead_id if self.instance else self.context['request'].user.pk
+        if 'members' in attrs:
+            team = {u.pk for u in attrs['members']} | {lead}
+        else:
+            team = {lead, *(self.instance.members.values_list('pk', flat=True) if self.instance else [])}
+        if any(int(k) not in team for k in roles):
+            raise serializers.ValidationError({'roles': 'Give roles to members of this project only.'})
+        if roles.get(str(lead), 'head') != 'head':
+            raise serializers.ValidationError({'roles': 'The project lead is always its head.'})
+        viewers = [int(k) for k, r in roles.items() if r == 'viewer']
+        if self.instance and viewers and Task.objects.filter(column__board__project=self.instance, assignee_id__in=viewers).exclude(
+                column__status='done').exists():
+            raise serializers.ValidationError({'roles': 'Reassign their open issues before making someone a viewer.'})
+
+    @extend_schema_field(ProjectPersonSerializer(many=True))
     def get_people(self, project):
-        people = {p.pk: p for p in project.members.all()}
-        people[project.lead_id] = project.lead
-        return PersonSerializer(people.values(), many=True).data
+        people = {m.user_id: (m.user, m.role) for m in project.memberships.all()}
+        people[project.lead_id] = (project.lead, 'head')
+        order = list(ProjectMember.Role.values)
+        rows = [{'id': u.pk, 'name': name_of(u), 'role': role} for u, role in people.values()]
+        return sorted(rows, key=lambda r: (order.index(r['role']), r['name'].lower()))
+
+    def get_my_role(self, project) -> str | None:
+        return project_role(self.context['request'].user, project)
+
+    def get_can_plan(self, project) -> bool:
+        return can_plan(self.context['request'].user, project)
 
     @extend_schema_field(ProgressSerializer)
     def get_progress(self, project):
@@ -214,8 +274,9 @@ class TaskSerializer(serializers.ModelSerializer):
         if self.instance and column.board_id != self.instance.column.board_id:
             raise serializers.ValidationError({'column': 'Choose a column on the same board.'})
         assignee = attrs.get('assignee', getattr(self.instance, 'assignee', None))
-        if assignee and (not assignee.is_active or not assignee.has_role('employee') or (assignee.pk != project.lead_id and not project.members.filter(pk=assignee.pk).exists())):
-            raise serializers.ValidationError({'assignee': 'Assignee must be an active member of this project.'})
+        if assignee and (not assignee.is_active or not assignee.has_role('employee') or (
+                assignee.pk != project.lead_id and not project.memberships.filter(user=assignee).exclude(role='viewer').exists())):
+            raise serializers.ValidationError({'assignee': 'Assignee must be an active member of this project (not a viewer).'})
         milestone = attrs.get('milestone', getattr(self.instance, 'milestone', None))
         if milestone and milestone.project_id != project.pk:
             raise serializers.ValidationError({'milestone': 'Choose a milestone in this project.'})
@@ -262,9 +323,10 @@ class TaskActivitySerializer(serializers.ModelSerializer):
 
 
 class ProjectChildSerializer(serializers.ModelSerializer):
+    """Planning items (milestones, links, sprints): lead developers and the project head."""
     def validate(self, attrs):
         project = attrs.get('project', getattr(self.instance, 'project', None))
-        require_manager(self.context['request'].user, project)
+        require_planner(self.context['request'].user, project)
         if self.instance and project.pk != self.instance.project_id:
             raise serializers.ValidationError({'project': 'This item cannot move between projects.'})
         return attrs
@@ -285,6 +347,13 @@ class LinkSerializer(ClassifiedMixin, ProjectChildSerializer):
         if not value.startswith(('https://', 'http://')):
             raise serializers.ValidationError('Use an HTTP or HTTPS URL.')
         return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        project = attrs.get('project', getattr(self.instance, 'project', None))
+        if attrs.get('public') and not getattr(self.instance, 'public', False) and not can_manage(self.context['request'].user, project):
+            raise serializers.ValidationError({'public': 'Only the project head can publish links.'})
+        return attrs
 
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -325,6 +394,7 @@ class MemberChildSerializer(serializers.ModelSerializer):
         project = attrs.get('project', getattr(self.instance, 'project', None))
         if not visible_projects(self.context['request'].user).filter(pk=project.pk).exists():
             raise serializers.ValidationError({'project': 'Choose an accessible project.'})
+        require_contributor(self.context['request'].user, project)
         if self.instance and project.pk != self.instance.project_id:
             raise serializers.ValidationError({'project': 'This item cannot move between projects.'})
         return attrs
@@ -373,7 +443,7 @@ class DocumentSerializer(ClassifiedMixin, MemberChildSerializer):
         attrs = super().validate(attrs)
         project = attrs.get('project', getattr(self.instance, 'project', None))
         if attrs.get('public') and not can_manage(self.context['request'].user, project):
-            raise serializers.ValidationError({'public': 'Only the project lead can publish documents.'})
+            raise serializers.ValidationError({'public': 'Only the project head can publish documents.'})
         return attrs
 
 

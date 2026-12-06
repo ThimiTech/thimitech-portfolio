@@ -46,6 +46,6 @@ const done = computed(() => props.task.status === 'done')
     <StatusMenu :task="task" class="shrink-0" />
     <span class="grid grid-cols-1 h-5 min-w-6 shrink-0 place-items-center rounded-full bg-ink/[0.07] px-1.5 font-mono text-[10.5px] text-ink/70" :title="task.estimate === null ? 'Not estimated' : `${task.estimate} story points`">{{ task.estimate ?? '–' }}</span>
     <PriorityIcon :priority="task.priority" class="hidden sm:block" />
-    <PersonMenu :value="task.assignee" :disabled="!ws.canManage" @change="(id) => ws.patch(task, { assignee: id })" />
+    <PersonMenu :value="task.assignee" :disabled="!ws.canPlan" @change="(id) => ws.patch(task, { assignee: id })" />
   </div>
 </template>

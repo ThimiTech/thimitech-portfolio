@@ -7,7 +7,18 @@ import type { Level } from '@/stores/auth'
 export interface Person {
   id: number
   name: string
+  /** role on this project (project people only) */
+  role?: ProjectRole
 }
+/** Per-project roles, highest first. The project lead and HR/admin are always head. */
+export type ProjectRole = 'head' | 'lead_dev' | 'developer' | 'viewer'
+export const PROJECT_ROLES: { value: ProjectRole; label: string; hint: string }[] = [
+  { value: 'head', label: 'Project head', hint: 'Everything: settings, team and roles, boards, publishing, Claude set-up' },
+  { value: 'lead_dev', label: 'Lead developer', hint: 'Runs the board: creates, edits and assigns any issue; sprints, ranking, import' },
+  { value: 'developer', label: 'Developer', hint: 'Moves their own issues; adds notes, docs, meetings and whiteboards' },
+  { value: 'viewer', label: 'Viewer', hint: 'Reads the project and comments; cannot be assigned issues' },
+]
+export const ROLE_LABEL = Object.fromEntries(PROJECT_ROLES.map((r) => [r.value, r.label])) as Record<ProjectRole, string>
 export interface Column {
   id: number
   board: number
@@ -33,7 +44,12 @@ export interface Project {
   start_date: string | null
   due_date: string | null
   archived: boolean
+  /** my role here (the lead and HR/admin are always head) */
+  my_role: ProjectRole | null
+  /** project head: settings, team and roles, boards, publishing */
   can_manage: boolean
+  /** lead developer or head: create, edit and assign any issue; sprints, ranking, import */
+  can_plan: boolean
   progress: { total: number; done: number; percent: number }
   health: Health
   visibility: 'private' | 'public'

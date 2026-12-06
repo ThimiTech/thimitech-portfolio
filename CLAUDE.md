@@ -293,7 +293,16 @@ days; no cash-out policy has been defined.
   others (`pm/activity.py rerank`, bulk update, not audited). New issues go to the bottom.
   **History:** `TaskActivity` rows (display text, not audited) are written on create/update (`pm/activity.py`);
   `GET /api/pm/tasks/{id}/activity/` and `GET /api/pm/activity/?project=` (latest 50). Comments notify the assignee and
-  reporter (`task_comment`). Employees still only move their own issues; managers edit everything.
+  reporter (`task_comment`).
+  **Project roles** (`pm.ProjectMember.role`, the through table of `Project.members`, same table as the old plain M2M):
+  `head` > `lead_dev` > `developer` > `viewer`, set per project by its head in Settings → Team & roles
+  (`PATCH /api/pm/projects/{id}/ {members, roles: {user_id: role}}`; audited). The project's `lead` and HR/admin are always
+  head, whatever their company role, and the lead's role can't be changed. Checks live in `pm/access.py`: `can_manage`
+  (head: settings, team/roles, boards & columns, publishing, Claude set-up, deleting others' notes/docs), `can_plan`
+  (lead developer+: create/edit/assign/delete any issue, sprints, ranking, import, milestones & links, start Claude on
+  issues), `can_contribute` (developer+: move own issues, notes/docs/meetings/whiteboards). Viewers read and comment,
+  and can't be assigned. The project payload carries `my_role`, `can_manage`, `can_plan` and `people[].role`; the workspace
+  uses `ws.canPlan` for board actions and `ws.canManage` only for settings. New members start as developers.
   `POST /api/pm/tasks/import/ {project, text}` (manager) reads a pasted TSV outline (Module | Epic | Story | Task |
   Description | Status | Blocker | Assignee | Deadline; blank level = inherit from above), matched by (parent, type,
   title) so re-imports update rather than duplicate (`pm/importer.py`). List → Export writes the same layout.

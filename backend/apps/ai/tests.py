@@ -440,3 +440,18 @@ class DeployTests(GitRepoTestBase):
             r = self.as_(self.boss).post(self.url('deploy'))
             self.assertEqual(r.status_code, 400)
             self.assertFalse(self.as_(self.boss).get(self.url('server')).data['registered'])
+
+
+class EnvironmentTests(AITestBase):
+    def test_sessions_never_get_platform_secrets(self):
+        from unittest import mock
+        from . import runner
+        env = {'PATH': '/usr/bin', 'HOME': '/root', 'SECRET_KEY': 's', 'DB_PASSWORD': 'p', 'DB_NAME': 'prod',
+               'ZOHO_CLIENT_SECRET': 'z', 'CELERY_BROKER_URL': 'redis://x', 'ANTHROPIC_API_KEY': 'k', 'AI_EXTRA_PATH': '/x'}
+        with mock.patch.dict('os.environ', env, clear=True):
+            cli = runner.claude_env(secrets=False)
+            platform = runner.claude_env()
+        self.assertFalse({'SECRET_KEY', 'DB_PASSWORD', 'DB_NAME', 'ZOHO_CLIENT_SECRET', 'CELERY_BROKER_URL', 'ANTHROPIC_API_KEY'} & set(cli))
+        self.assertEqual(cli['HOME'], '/root')
+        self.assertEqual(platform['DB_PASSWORD'], 'p')  # the MCP server is the platform and keeps them
+        self.assertNotIn('ANTHROPIC_API_KEY', platform)

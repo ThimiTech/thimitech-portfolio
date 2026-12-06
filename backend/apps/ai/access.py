@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from rest_framework.permissions import BasePermission
 
-from apps.pm.access import can_manage, visible_projects
+from apps.pm.access import can_plan, planned_projects, visible_projects
 
 
 def _grant(user):
@@ -34,14 +34,15 @@ def can_agent(user):
 
 
 def leads_any(user):
-    return is_staff_member(user) and (user.has_role('hr_admin') or (user.has_role('manager') and user.led_projects.exists()))
+    """Runs a board somewhere (project head or lead developer), or HR/admin."""
+    return is_staff_member(user) and (user.has_role('hr_admin') or planned_projects(user).filter(archived=False).exists())
 
 
 def can_use_project(user, project):
-    """Start, watch and talk to Claude on this project: super admin, the project's managers, or the AI permission."""
+    """Start, watch and talk to Claude on this project: super admin, its head and lead developers, or the AI permission."""
     if not is_staff_member(user) or not visible_projects(user).filter(pk=project.pk).exists():
         return False
-    return is_super(user) or can_manage(user, project) or can_agent(user)
+    return is_super(user) or can_plan(user, project) or can_agent(user)
 
 
 def runs_visible_to(user, qs):
@@ -52,8 +53,7 @@ def runs_visible_to(user, qs):
     projects = visible_projects(user)
     if can_agent(user):
         return qs.filter(project__in=projects)
-    managed = projects.filter(lead=user) if not user.has_role('hr_admin') else projects
-    return qs.filter(project__in=managed) if user.has_role('manager') else qs.none()
+    return qs.filter(project__in=planned_projects(user))
 
 
 def flags(user):
@@ -71,8 +71,8 @@ class CanChat(BasePermission):
 
 
 class CanSeeAgent(BasePermission):
-    """The Claude page: the AI permission, a project lead (manager+), or super admin."""
-    message = 'You need the AI permission or to lead a project.'
+    """The Claude page: the AI permission, a project head or lead developer, or super admin."""
+    message = 'You need the AI permission, or to be a project head or lead developer.'
 
     def has_permission(self, request, view):
         u = request.user

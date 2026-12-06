@@ -166,7 +166,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
 <template>
   <div class="grid gap-5 lg:grid-cols-[300px_1fr]">
     <aside class="grid content-start gap-4">
-      <button class="btn-primary" @click="openForm()">Schedule meeting</button>
+      <button v-if="project.my_role !== 'viewer'" class="btn-primary" @click="openForm()">Schedule meeting</button>
       <section v-for="[label, list] in [['Upcoming', upcoming], ['Past & held', past]] as const" :key="label">
         <p class="ledger-label mb-2 px-1">{{ label }} · {{ list.length }}</p>
         <p v-if="!list.length" class="px-1 text-xs text-ink/50">{{ label === 'Upcoming' ? 'Nothing scheduled.' : 'No meetings yet.' }}</p>
@@ -247,7 +247,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
               <p class="mt-1.5 flex flex-wrap items-center gap-2 pl-6 text-[11px] text-ink/55">
                 <span>{{ personName(it.assignee) }}</span><span v-if="it.due">· due {{ it.due }}</span>
                 <span v-if="it.task" class="font-mono text-moss">→ {{ project.key }}-{{ it.task }}</span>
-                <button v-else-if="project.can_manage" class="ml-auto text-river hover:underline" :disabled="busy" @click="toTask(i)">Make task</button>
+                <button v-else-if="project.can_plan" class="ml-auto text-river hover:underline" :disabled="busy" @click="toTask(i)">Make task</button>
               </p>
             </li>
           </ul>

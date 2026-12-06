@@ -26,7 +26,7 @@ const looseWork = computed(() => ws.work.filter((t) => !t.parent).length)
     </p>
 
     <div v-if="!ws.modules.length" class="panel">
-      <EmptyState title="No modules yet" :hint="ws.canManage ? 'Create the first module below, or import your plan from a spreadsheet in the List view.' : 'Your project lead has not set up modules yet.'" />
+      <EmptyState title="No modules yet" :hint="ws.canPlan ? 'Create the first module below, or import your plan from a spreadsheet in the List view.' : 'Your project lead has not set up modules yet.'" />
     </div>
     <section v-else aria-label="Modules" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <article

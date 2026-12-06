@@ -67,7 +67,7 @@ const editing = ref(false)
 const draft = ref('')
 const titleInput = ref<HTMLInputElement | null>(null)
 async function editTitle() {
-  if (!ws.canManage || !item.value) return
+  if (!ws.canPlan || !item.value) return
   draft.value = item.value.title
   editing.value = true
   await nextTick()
@@ -104,7 +104,7 @@ function drop(list: number, tops: Task[]) {
   const t = dragging.value !== null ? ws.byId.get(dragging.value) : undefined
   const to = target.value
   onDragEnd()
-  if (!t || !to || !ws.canManage) return
+  if (!t || !to || !ws.canPlan) return
   const parent = ws.byId.get(list)
   if (parent && RANK[parent.type] >= RANK[t.type]) {
     toast.error(`A ${TYPE_META[t.type].label.toLowerCase()} can’t go inside a ${TYPE_META[parent.type].label.toLowerCase()}.`)
@@ -147,7 +147,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
         <div class="min-w-0 flex-1">
           <input v-if="editing" ref="titleInput" v-model="draft" class="input font-display !text-2xl font-medium" maxlength="200" aria-label="Name" @keydown.enter.prevent="commitTitle" @keydown.esc.prevent="editing = false" @blur="commitTitle" />
           <h2 v-else>
-            <button type="button" class="rounded-md px-1 text-left font-display text-[26px] leading-tight font-medium tracking-tight break-words" :class="ws.canManage ? 'hover:bg-panel/70' : 'cursor-default'" :aria-label="ws.canManage ? `${item.title}. Rename` : undefined" @click="editTitle">
+            <button type="button" class="rounded-md px-1 text-left font-display text-[26px] leading-tight font-medium tracking-tight break-words" :class="ws.canPlan ? 'hover:bg-panel/70' : 'cursor-default'" :aria-label="ws.canPlan ? `${item.title}. Rename` : undefined" @click="editTitle">
               {{ item.title }}
             </button>
           </h2>
@@ -157,7 +157,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
           <StatusMenu :task="item" size="md" />
           <button type="button" class="btn-ghost btn-sm" @click="ws.openIssue(item)">Details</button>
           <RouterLink :to="{ path: `${ws.base}/board`, query: { in: String(item.id) } }" class="btn-ghost btn-sm">View on board</RouterLink>
-          <button v-if="ws.canManage" type="button" class="btn-primary btn-sm" @click="groupCreate?.start()">+ {{ TYPE_META[cfg.group].label }}</button>
+          <button v-if="ws.canPlan" type="button" class="btn-primary btn-sm" @click="groupCreate?.start()">+ {{ TYPE_META[cfg.group].label }}</button>
         </div>
       </div>
     </header>
@@ -217,7 +217,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
                 <span class="font-mono text-[10.5px] text-ink/55">{{ groupStats(g).done }}/{{ groupStats(g).total }}</span>
               </span>
               <StatusMenu :task="g" />
-              <PersonMenu :value="g.assignee" :disabled="!ws.canManage" label="Owner" @change="(id) => ws.patch(g, { assignee: id })" />
+              <PersonMenu :value="g.assignee" :disabled="!ws.canPlan" label="Owner" @change="(id) => ws.patch(g, { assignee: id })" />
             </header>
             <template v-if="!collapsed.has(g.id)">
               <ul class="border-t border-ink/10">
@@ -226,7 +226,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
                   <li
                     class="cursor-pointer border-b border-ink/5 hover:bg-panel/40"
                     :class="dragging === r.task.id ? 'opacity-40' : ''"
-                    :draggable="ws.canManage && r.depth === 0"
+                    :draggable="ws.canPlan && r.depth === 0"
                     @dragstart="onDragStart(r.task, $event)"
                     @dragend="onDragEnd"
                     @dragover.prevent.stop="overRow(g.id, r.top, r.depth, $event)"
@@ -243,7 +243,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
             </template>
           </article>
           <p v-if="!groups.length" class="rounded-xl border-2 border-dashed border-ink/15 px-4 py-6 text-center text-sm text-ink/55">
-            No {{ cfg.groups.toLowerCase() }} yet.{{ ws.canManage ? ` Create the first ${TYPE_META[cfg.group].label.toLowerCase()} below.` : '' }}
+            No {{ cfg.groups.toLowerCase() }} yet.{{ ws.canPlan ? ` Create the first ${TYPE_META[cfg.group].label.toLowerCase()} below.` : '' }}
           </p>
           <InlineCreate ref="groupCreate" :types="[cfg.group]" :defaults="{ parent: item.id }" :label="`Create ${TYPE_META[cfg.group].label.toLowerCase()}`" :placeholder="`${TYPE_META[cfg.group].label} name`" />
         </section>
@@ -265,7 +265,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
               <li
                 class="cursor-pointer border-b border-ink/5 hover:bg-panel/40"
                 :class="dragging === r.task.id ? 'opacity-40' : ''"
-                :draggable="ws.canManage && r.depth === 0"
+                :draggable="ws.canPlan && r.depth === 0"
                 @dragstart="onDragStart(r.task, $event)"
                 @dragend="onDragEnd"
                 @dragover.prevent.stop="overRow(item.id, r.top, r.depth, $event)"
@@ -285,19 +285,19 @@ const line = (list: number, i: number) => target.value?.list === list && target.
         <dl class="panel grid grid-cols-1 gap-3 p-4 text-sm">
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
             <dt class="text-xs text-ink/55">Owner</dt>
-            <dd><PersonMenu :value="item.assignee" :disabled="!ws.canManage" show-name label="Owner" @change="(id) => ws.patch(item!, { assignee: id })" /></dd>
+            <dd><PersonMenu :value="item.assignee" :disabled="!ws.canPlan" show-name label="Owner" @change="(id) => ws.patch(item!, { assignee: id })" /></dd>
           </div>
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
             <dt class="text-xs text-ink/55">Start</dt>
             <dd>
-              <input v-if="ws.canManage" :value="item.start_date || ''" type="date" class="input !py-1 text-sm" aria-label="Start date" @change="ws.patch(item!, { start_date: ($event.target as HTMLInputElement).value || null })" />
+              <input v-if="ws.canPlan" :value="item.start_date || ''" type="date" class="input !py-1 text-sm" aria-label="Start date" @change="ws.patch(item!, { start_date: ($event.target as HTMLInputElement).value || null })" />
               <span v-else>{{ item.start_date ? dateLabel(item.start_date) : '—' }}</span>
             </dd>
           </div>
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
             <dt class="text-xs text-ink/55">Due</dt>
             <dd>
-              <input v-if="ws.canManage" :value="item.due_date || ''" type="date" :min="item.start_date || undefined" class="input !py-1 text-sm" aria-label="Due date" @change="ws.patch(item!, { due_date: ($event.target as HTMLInputElement).value || null })" />
+              <input v-if="ws.canPlan" :value="item.due_date || ''" type="date" :min="item.start_date || undefined" class="input !py-1 text-sm" aria-label="Due date" @change="ws.patch(item!, { due_date: ($event.target as HTMLInputElement).value || null })" />
               <span v-else>{{ item.due_date ? dateLabel(item.due_date) : '—' }}</span>
             </dd>
           </div>
