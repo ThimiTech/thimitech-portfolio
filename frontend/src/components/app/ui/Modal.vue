@@ -2,18 +2,49 @@
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 defineOptions({ name: "AppModal" });
 
-const props = withDefaults(defineProps<{ open: boolean; title: string; width?: string }>(), {
-  width: "max-w-lg",
-});
+type CloseReason = "backdrop" | "escape" | "button";
+
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    title: string;
+    width?: string;
+    /** Asked before closing; resolve false to keep the dialog open (e.g. to confirm discarding an edit). */
+    beforeClose?: (reason: CloseReason) => boolean | Promise<boolean>;
+  }>(),
+  { width: "max-w-lg", beforeClose: undefined },
+);
 const emit = defineEmits<{ close: [] }>();
 
 const dialog = ref<HTMLElement | null>(null);
 let previousFocus: HTMLElement | null = null;
 
+let asking = false;
+async function requestClose(reason: CloseReason) {
+  if (!props.beforeClose) return emit("close");
+  if (asking) return;
+  asking = true;
+  try {
+    if (await props.beforeClose(reason)) emit("close");
+  } finally {
+    asking = false;
+  }
+}
+
+// A click only counts as "outside" when it also started on the backdrop: selecting text inside the dialog and
+// releasing the mouse outside it must not close it.
+let downOnBackdrop = false;
+const onBackdropDown = (e: MouseEvent) => (downOnBackdrop = e.target === e.currentTarget);
+function onBackdropClick(e: MouseEvent) {
+  const outside = downOnBackdrop && e.target === e.currentTarget;
+  downOnBackdrop = false;
+  if (outside) requestClose("backdrop");
+}
+
 function onKey(e: KeyboardEvent) {
   const dialogs = document.querySelectorAll('[role="dialog"]');
   if (dialogs[dialogs.length - 1] !== dialog.value) return;
-  if (e.key === "Escape") emit("close");
+  if (e.key === "Escape") requestClose("escape");
   if (e.key === 'Tab' && dialog.value) {
     const focusable = [...dialog.value.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')];
     const first = focusable[0];
@@ -46,7 +77,8 @@ onBeforeUnmount(() => { document.removeEventListener("keydown", onKey); if (prop
     <div
       v-if="open"
       class="fixed inset-0 z-[10000] flex items-end justify-center bg-scrim/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-      @click.self="emit('close')"
+      @mousedown="onBackdropDown"
+      @click="onBackdropClick"
     >
       <div
         ref="dialog"
@@ -62,7 +94,7 @@ onBeforeUnmount(() => { document.removeEventListener("keydown", onKey); if (prop
             data-close
             class="rounded-md p-1 text-ink/50 hover:bg-panel hover:text-ink"
             aria-label="Close"
-            @click="emit('close')"
+            @click="requestClose('button')"
           >
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>

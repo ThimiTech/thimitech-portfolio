@@ -168,13 +168,39 @@ async function copyLink() {
     toast.info(url)
   }
 }
+// ───── closing ─────
+/** Edits that haven't been saved yet (fields save on change; these wait for an explicit Save). */
+const unsaved = computed(() => {
+  const t = task.value
+  if (!t) return []
+  const out: string[] = []
+  if (editingTitle.value && titleDraft.value.trim() && titleDraft.value.trim() !== t.title) out.push('the summary')
+  if (editingDesc.value && descDraft.value !== (t.description || '')) out.push('the description')
+  if (draft.value.trim()) out.push('a comment')
+  if (labelDraft.value.trim()) out.push('a label')
+  if (impediment.value.trim() !== (t.blocker || '')) out.push('the impediment')
+  return out
+})
+/** A click outside the panel always asks before closing; the ✕ button and Esc ask only when an edit would be lost. */
+async function beforeClose(reason: 'backdrop' | 'escape' | 'button') {
+  if (!task.value) return true // loading or not found: nothing to lose
+  const pending = unsaved.value
+  if (!pending.length && reason !== 'backdrop') return true
+  const list = pending.length > 1 ? `${pending.slice(0, -1).join(', ')} and ${pending[pending.length - 1]}` : pending[0]
+  return confirmDialog(
+    pending.length
+      ? { title: 'Discard your changes?', body: `You haven’t saved ${list}. Close this issue and lose it?`, confirmLabel: 'Discard and close', danger: true }
+      : { title: 'Close this issue?', body: 'Everything you changed is already saved.', confirmLabel: 'Close', danger: false },
+  )
+}
+
 const fmt = (iso?: string) =>
   iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kathmandu' }).format(new Date(iso)) : ''
 const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
 </script>
 
 <template>
-  <Modal :open="!!ws.issueKey" :title="task ? `${task.key} · ${task.title}` : ws.issueKey" width="max-w-6xl" @close="ws.closeIssue()">
+  <Modal :open="!!ws.issueKey" :title="task ? `${task.key} · ${task.title}` : ws.issueKey" width="max-w-6xl" :before-close="beforeClose" @close="ws.closeIssue()">
     <div v-if="!task" class="py-10 text-center text-sm text-ink/60">
       {{ ws.loading ? 'Loading issue…' : `${ws.issueKey} isn’t in this project, or you can’t see it.` }}
     </div>

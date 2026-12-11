@@ -3,6 +3,7 @@ import NewLandingPage from '../pages/NewLandingPage.vue'
 import ApplyPage from '../pages/ApplyPage.vue'
 import DetailPage from '../pages/DetailPage.vue'
 import { useAuth, type Access } from '../stores/auth'
+import { onlyOverlayChanged } from './scroll'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -101,8 +102,10 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../pages/NotFoundPage.vue'), meta: { title: 'Page not found' } },
   ],
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
+    // opening/closing the issue panel (?issue=) keeps the page behind it where it was
+    if (onlyOverlayChanged(to, from)) return false
     if (to.hash) return { el: to.hash, top: 112, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }
     return { top: 0 }
   },
