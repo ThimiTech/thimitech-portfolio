@@ -8,6 +8,12 @@ def sample():
 
 
 @shared_task
+def ingest_traffic():
+    from . import traffic
+    traffic.ingest(alert=True)
+
+
+@shared_task
 def scan_disk(user_id=None):
     from django.contrib.auth import get_user_model
     from . import services

@@ -470,13 +470,24 @@ days; no cash-out policy has been defined.
   included; migration `server.0002` seeded the super admins of the day). Tabs: Overview (CPU, memory, disk, PSI "waiting on
   memory", trends, heaviest processes) · Services (systemd units from `/etc/systemd/system` + `SERVER_EXTRA_UNITS`, minus
   `SERVER_HIDDEN_UNITS`; start/stop/restart/reload via `systemctl --no-block`, journal log) · Sites (every `server_name` in
-  nginx sites-enabled, HEAD every 5 min, cert days, uptime) · Claude · Storage (`du` per project dir at nice 19 / idle IO,
+  nginx sites-enabled, HEAD every 5 min, cert days, uptime) · Traffic · Errors · Claude · Storage (`du` per project dir at nice 19 / idle IO,
   4x a day or on request) · Access. Stopping this site's own unit, nginx, postgres or redis is refused (restart allowed).
   Operations are `ServerAction` rows (audited); a systemd refusal still answers 200 with `succeeded=false`, because the
   audit middleware rolls back every write on a 4xx/5xx. Readers live in `server/probe.py` (plain `/proc` + cgroup v2, no
   psutil); `GET live/` takes one 0.4 s CPU window per call and the page polls only while visible. Beat `server-sample`
   (5 min) stores a `HealthSample` (kept `SERVER_HISTORY_DAYS`, default 7) and notifies the list on transitions (site down
   after 2 failed checks, back up, unit failed, disk ≥ 90%, memory stalls ≥ 20%, cert < 10 days). Badge: `server_alerts`.
+  **Traffic** (`server/traffic.py`, `GET /api/server/traffic/?hours=&host=`): beat `server-traffic` (every minute, and on
+  demand when the page asks and the last read is > 20 s old) reads new nginx log lines (files from each server block's
+  `access_log`/`error_log`, else the http-level ones; `LogCursor` = inode + offset under a row lock, finishes `*.1` after
+  rotation) into `TrafficBucket` (host × hour, per-minute counts in `minutes`, capped counters in `top`; kept
+  `SERVER_TRAFFIC_DAYS`, default 30). Domain = `host=` on the line, else the only site writing that file, else '' (shared
+  log). Query strings are never stored; ids/tokens in paths collapse to `{id}`/`{token}`. The `thimi` log format (combined
+  + `host= rt= urt= cip=`, in the module docstring and on the page) adds domain, timing and the visitor's IP behind
+  Cloudflare; nginx itself is not changed by the app. 20+ 5xx in 5 min (≥ 10%) on a domain notifies the access list (once
+  an hour). **Errors** (`server/errors.py`, `GET /api/server/errors/?hours=&unit=`): read live from the listed units'
+  journals (newest 30k lines), grouped by unit + normalised message with the preceding lines as context; secrets masked;
+  plus nginx error-log groups from the buckets.
 - **Claude isolation** (`ai/isolation.py`): sessions, chats and deploys are launched with `systemd-run --scope`, so they no
   longer live inside `thimitech-portfolio.service` (before, a site restart killed every session and a deploy that
   restarted the site killed itself). Sessions/chats go to `AI_SLICE` (`thimiai.slice`: total `MemoryMax`, CPU/IO weight

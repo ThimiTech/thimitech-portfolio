@@ -3,7 +3,7 @@ TRACKED_APPS = {'users', 'org', 'attendance', 'leave', 'calendar_app', 'notices'
 # session transcripts and usage readings are not.
 EXCLUDED_MODELS = {'notices.noticeread', 'pm.whiteboard', 'pm.taskactivity', 'pm.projectpin', 'org.onboardingtask',
                    'ai.chatconversation', 'ai.chatmessage', 'ai.agentrun', 'ai.agentevent', 'ai.aisettings',
-                   'server.healthsample', 'server.disksnapshot'}
+                   'server.healthsample', 'server.disksnapshot', 'server.trafficbucket', 'server.logcursor'}
 EXCLUDED_FIELDS = {'id', 'created_at', 'updated_at', 'date_joined', 'last_login', 'emailed_at', 'preferences'}
 # Everything else, including new fields, defaults to redacted. FK identities are metadata.
 PUBLIC_FIELDS = {

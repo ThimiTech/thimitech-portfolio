@@ -72,3 +72,42 @@ class ServerAction(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-id']
+
+
+class TrafficBucket(models.Model):
+    """One hour of web traffic for one domain, read from nginx's logs (`traffic.py`). `host` '' = a shared log that
+    doesn't record the domain. `minutes` maps "MM" -> [requests, 4xx, 5xx]; `top` holds capped counters (paths, API
+    endpoints, IPs, referrers, agents, status codes, error paths, slow endpoints, nginx errors, probes)."""
+    host = models.CharField(max_length=255, blank=True)
+    hour = models.DateTimeField(db_index=True)
+    requests = models.PositiveIntegerField(default=0)
+    api = models.PositiveIntegerField(default=0)
+    s2xx = models.PositiveIntegerField(default=0)
+    s3xx = models.PositiveIntegerField(default=0)
+    s4xx = models.PositiveIntegerField(default=0)
+    s5xx = models.PositiveIntegerField(default=0)
+    bots = models.PositiveIntegerField(default=0)
+    probes = models.PositiveIntegerField(default=0)
+    nginx_errors = models.PositiveIntegerField(default=0)
+    visitors = models.PositiveIntegerField(default=0, help_text='Distinct client IPs this hour (a floor once capped)')
+    bytes_out = models.BigIntegerField(default=0)
+    timed = models.PositiveIntegerField(default=0, help_text='Requests whose log line carried a response time')
+    time_ms = models.BigIntegerField(default=0)
+    slow = models.PositiveIntegerField(default=0, help_text='Timed requests over 1 second')
+    minutes = models.JSONField(default=dict, blank=True)
+    top = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ['-hour']
+        constraints = [models.UniqueConstraint(fields=['host', 'hour'], name='server_traffic_host_hour')]
+
+
+class LogCursor(models.Model):
+    """How far each nginx log has been read (inode + byte offset), so every line is counted once across rotations."""
+    path = models.CharField(max_length=500, unique=True)
+    inode = models.BigIntegerField(default=0)
+    offset = models.BigIntegerField(default=0)
+    lines = models.BigIntegerField(default=0)
+    has_host = models.BooleanField(default=False, help_text='Lines carry host= (the thimi log format)')
+    has_timing = models.BooleanField(default=False, help_text='Lines carry rt= (request time)')
+    updated_at = models.DateTimeField(auto_now=True)

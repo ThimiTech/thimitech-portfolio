@@ -11,7 +11,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
-from . import probe, services
+from . import errors, probe, services, traffic
 from .models import DiskSnapshot, ServerAccess, ServerAction
 from .tasks import scan_disk
 
@@ -63,6 +63,28 @@ class HealthViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def domains(self, request):
         return Response(services.domain_report(fresh=request.query_params.get('fresh') == '1'))
+
+    @extend_schema(responses=dict, summary='Web traffic from the nginx logs: ?hours=24 (max SERVER_TRAFFIC_DAYS) &host= '
+                   '(one domain; empty = the shared log). Reads new log lines first when the last read is over 20 s old.')
+    @action(detail=False, methods=['get'])
+    def traffic(self, request):
+        hours = request.query_params.get('hours', '24')
+        if not hours.isdigit() or int(hours) < 1:
+            raise ValidationError({'hours': 'Use a number of hours.'})
+        traffic.ingest_if_stale()
+        host = request.query_params.get('host')
+        return Response(traffic.report(int(hours), host if host is not None and len(host) <= 255 else None))
+
+    @extend_schema(responses=dict, summary="Errors and exceptions in the hosted services' journals (?hours=24, max 7 days; "
+                   '&unit=), grouped, plus the errors nginx logged')
+    @action(detail=False, methods=['get'])
+    def errors(self, request):
+        hours = request.query_params.get('hours', '24')
+        if not hours.isdigit() or int(hours) < 1:
+            raise ValidationError({'hours': 'Use a number of hours.'})
+        data = dict(errors.report(int(hours), request.query_params.get('unit') or None))
+        data['nginx'] = traffic.nginx_error_groups(min(int(hours), 24 * 7))
+        return Response(data)
 
     @extend_schema(responses=dict, summary='Disk: filesystems now, the latest per-project scan and whether one is running')
     @action(detail=False, methods=['get'])

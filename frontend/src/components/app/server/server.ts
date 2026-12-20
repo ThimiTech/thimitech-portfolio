@@ -139,7 +139,90 @@ export interface AccessList {
   candidates?: { id: number; name: string; email: string; role: string }[];
 }
 
+export interface TrafficTotals {
+  requests: number;
+  api: number;
+  s2xx: number;
+  s3xx: number;
+  s4xx: number;
+  s5xx: number;
+  bots: number;
+  probes: number;
+  nginx_errors: number;
+  bytes_out: number;
+  timed: number;
+  time_ms: number;
+  slow: number;
+  error_rate: number | null;
+  client_error_rate: number | null;
+  avg_ms: number | null;
+  visitors?: number | null;
+}
+export interface TrafficDomain extends TrafficTotals {
+  host: string;
+  configured: boolean;
+  ssl: boolean;
+  previous: number;
+  visitors: number | null;
+  up: boolean | null;
+  status: number | null;
+  ms: number | null;
+  spark: number[];
+  spark_errors: number[];
+}
+export interface TopRow { key: string; count: number }
+export interface SlowRow extends TopRow { avg_ms: number; max_ms: number }
+export interface TrafficPoint { at: string; requests: number; api: number; s4xx: number; s5xx: number }
+export interface LogSource { path: string; kind: "access" | "error"; hosts: string[]; lines: number; has_host: boolean; has_timing: boolean; read_at: string | null }
+export interface TrafficReport {
+  hours: number;
+  host: string | null;
+  start: string;
+  now: string;
+  step: number;
+  totals: TrafficTotals;
+  previous: TrafficTotals;
+  series: TrafficPoint[];
+  domains: TrafficDomain[];
+  top: Partial<Record<"paths" | "api" | "errors" | "ips" | "refs" | "agents" | "codes" | "probes" | "exposed" | "nginx" | "via", TopRow[]>> & { slow: SlowRow[] };
+  sources: LogSource[];
+  needs_host_format: boolean;
+  has_timing: boolean;
+  cloudflare_edge: number;
+  ingested_at: string | null;
+  first_data: string | null;
+}
+export interface ErrorGroup {
+  unit: string;
+  key: string;
+  count: number;
+  first: string | null;
+  last: string | null;
+  priority: number | null;
+  sample: string;
+  context: string[];
+  project: string;
+  spark: number[];
+}
+export interface ErrorReport {
+  available: boolean;
+  hours: number;
+  unit?: string | null;
+  scanned: number;
+  truncated?: boolean;
+  total: number;
+  units: { unit: string; count: number; project: string }[];
+  all_units?: string[];
+  series: { at: string; count: number }[];
+  groups: ErrorGroup[];
+  nginx: { total: number; groups: { host: string; message: string; count: number }[] };
+}
+
 export const serverApi = {
+  traffic: (hours: number, host?: string | null) =>
+    api.get<TrafficReport>("server/traffic/", { params: { hours, ...(host != null ? { host } : {}) } }).then((r) => r.data),
+  errors: (hours: number, unit?: string) =>
+    api.get<ErrorReport>("server/errors/", { params: { hours, ...(unit ? { unit } : {}) } }).then((r) => r.data),
   live: () => api.get<Live>("server/live/").then((r) => r.data),
   history: (hours: number, unit?: string) =>
     api.get<{ hours: number; points: Point[] }>("server/history/", { params: { hours, ...(unit ? { unit } : {}) } }).then((r) => r.data),
@@ -220,6 +303,34 @@ export function domainTone(d: DomainRow): Tone {
   if ((d.cert_days != null && d.cert_days < 14) || (d.ms ?? 0) > 3000) return "warn";
   return "good";
 }
+
+/** 1234 -> "1,234", 12345 -> "12.3k", 1.2e6 -> "1.2M" */
+export function count(n: number | null | undefined): string {
+  if (n == null) return "—";
+  if (Math.abs(n) < 10000) return Math.round(n).toLocaleString();
+  if (Math.abs(n) < 1e6) return `${(n / 1000).toFixed(1)}k`;
+  return `${(n / 1e6).toFixed(1)}M`;
+}
+
+/** Change against the previous window of the same length, as a signed percent; null when there's no base. */
+export function change(now: number, before: number): number | null {
+  if (!before) return null;
+  return Math.round(((now - before) / before) * 100);
+}
+
+/** A domain's traffic health: 5xx share decides, a site that isn't answering is bad whatever its logs say. */
+export function trafficTone(d: { up: boolean | null; error_rate: number | null; requests: number }): Tone {
+  if (d.up === false) return "bad";
+  if (d.error_rate != null && d.requests >= 20 && d.error_rate >= 5) return "bad";
+  if (d.error_rate != null && d.requests >= 20 && d.error_rate >= 1) return "warn";
+  return d.requests || d.up ? "good" : "idle";
+}
+
+/** The nginx log format that records the domain, response time and (behind Cloudflare) the visitor's address. */
+export const LOG_FORMAT = `log_format thimi '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent '
+                 '"$http_referer" "$http_user_agent" host=$host rt=$request_time urt=$upstream_response_time '
+                 'cip=$http_cf_connecting_ip';
+access_log /var/log/nginx/access.log thimi;`;
 
 /** A share of a whole, judged: under 75% fine, under 90% watch, else act. */
 export function loadTone(fraction: number): Tone {

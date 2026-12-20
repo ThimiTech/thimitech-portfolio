@@ -323,6 +323,10 @@ SERVER_EXTRA_UNITS = [u for u in os.getenv(
 ).split(',') if u]
 SERVER_HIDDEN_UNITS = [u for u in os.getenv('SERVER_HIDDEN_UNITS', 'snap.*').split(',') if u]
 SERVER_HISTORY_DAYS = int(os.getenv('SERVER_HISTORY_DAYS', '7'))
+# Traffic (Server health -> Traffic): nginx's main config (for http-level access_log/error_log; the sites' own
+# directives come from SERVER_NGINX_SITES) and how many days of hourly per-domain buckets to keep.
+SERVER_NGINX_CONF = os.getenv('SERVER_NGINX_CONF', '/etc/nginx/nginx.conf')
+SERVER_TRAFFIC_DAYS = int(os.getenv('SERVER_TRAFFIC_DAYS', '30'))
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TIMEZONE = TIME_ZONE
 # Static schedule below; Celery's default file scheduler persists last-run times here.
@@ -330,6 +334,8 @@ CELERY_BEAT_SCHEDULE_FILENAME = str(BASE_DIR / 'celerybeat-schedule')
 CELERY_BEAT_SCHEDULE = {
     # Server health: one small sample every 5 minutes (pruned after SERVER_HISTORY_DAYS), disk usage 4x a day.
     'server-sample': {'task': 'apps.server.tasks.sample', 'schedule': crontab(minute='*/5')},
+    # Traffic: read the new nginx log lines into hourly per-domain buckets (also done on demand while the page is open).
+    'server-traffic': {'task': 'apps.server.tasks.ingest_traffic', 'schedule': crontab(minute='*')},
     'server-disk': {'task': 'apps.server.tasks.scan_disk', 'schedule': crontab(minute=17, hour='*/6')},
     # Claude: mark vanished sessions failed and start queued ones once memory allows.
     'ai-tick': {'task': 'apps.ai.tasks.tick', 'schedule': crontab(minute='*')},

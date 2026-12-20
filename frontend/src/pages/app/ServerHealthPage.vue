@@ -11,6 +11,8 @@ import SitesTab from "@/components/app/server/SitesTab.vue";
 import ClaudeTab from "@/components/app/server/ClaudeTab.vue";
 import StorageTab from "@/components/app/server/StorageTab.vue";
 import AccessTab from "@/components/app/server/AccessTab.vue";
+import TrafficTab from "@/components/app/server/TrafficTab.vue";
+import ErrorsTab from "@/components/app/server/ErrorsTab.vue";
 import { ago, serverApi, TONE_CLASS, TONE_DOT, type DomainRow, type Live, type Point, type Tone } from "@/components/app/server/server";
 
 /** Server health: what runs on this box, how hard it works, which sites answer, and what Claude costs it.
@@ -36,6 +38,8 @@ const tabs = computed(() => [
   { id: "overview", label: "Overview" },
   { id: "services", label: "Services", count: failed.value.length },
   { id: "sites", label: "Sites", count: down.value.length },
+  { id: "traffic", label: "Traffic" },
+  { id: "errors", label: "Errors" },
   { id: "claude", label: "Claude", count: sessions.value },
   { id: "storage", label: "Storage" },
   { id: "access", label: "Access" },
@@ -125,7 +129,7 @@ const updated = computed(() => {
 
 <template>
   <div>
-    <PageHeader eyebrow="Server access" title="Server health." description="Services, sites, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
+    <PageHeader eyebrow="Server access" title="Server health." description="Services, sites, traffic and errors, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
       <template #actions>
         <span v-if="updated" class="text-xs text-ink/50" aria-live="off">Updated {{ updated }}</span>
         <button type="button" class="btn-ghost btn-sm" :aria-pressed="paused" @click="paused = !paused; !paused && loadLive()">
@@ -160,10 +164,12 @@ const updated = computed(() => {
     <TabBar v-model="tab" :tabs="tabs" label="Server health" id-prefix="srv" class="mb-6" />
 
     <div :id="`srv-panel-${tab}`" role="tabpanel" :aria-labelledby="`srv-tab-${tab}`">
-      <template v-if="live?.available || ['sites', 'access', 'storage'].includes(tab)">
+      <template v-if="live?.available || ['sites', 'traffic', 'errors', 'access', 'storage'].includes(tab)">
         <OverviewTab v-if="tab === 'overview' && live" :live="live" :points="points" v-model:hours="hours" @changed="loadLive" />
         <ServicesTab v-else-if="tab === 'services' && live" :live="live" @changed="loadLive" />
         <SitesTab v-else-if="tab === 'sites'" :domains="domains" :checked-at="domainsAt" @update="(d, at) => { domains = d; domainsAt = at; }" />
+        <TrafficTab v-else-if="tab === 'traffic'" />
+        <ErrorsTab v-else-if="tab === 'errors'" />
         <ClaudeTab v-else-if="tab === 'claude' && live" :live="live" :points="points" @changed="loadLive" />
         <StorageTab v-else-if="tab === 'storage'" />
         <AccessTab v-else-if="tab === 'access'" :me="user?.id ?? 0" />
