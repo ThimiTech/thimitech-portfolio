@@ -48,7 +48,7 @@ const router = createRouter({
           component: () => import('../pages/app/WorkspacePage.vue'),
           meta: { title: 'Delivery workspace', wide: true },
           children: [
-            { path: '', name: 'work', redirect: (to) => ({ path: `${to.path.replace(/\/$/, '')}/board`, query: to.query }) },
+            { path: '', name: 'workspace', redirect: (to) => ({ path: `${to.path.replace(/\/$/, '')}/board`, query: to.query }) },
             { path: 'summary', name: 'work-summary', component: () => import('../components/app/pm/work/views/SummaryView.vue'), meta: { view: 'summary' } },
             { path: 'backlog', name: 'work-backlog', component: () => import('../components/app/pm/work/views/BacklogView.vue'), meta: { view: 'backlog' } },
             { path: 'board', name: 'work-board', component: () => import('../components/app/pm/work/views/BoardView.vue'), meta: { view: 'board' } },
