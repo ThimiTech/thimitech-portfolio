@@ -447,11 +447,24 @@ class EnvironmentTests(AITestBase):
         from unittest import mock
         from . import runner
         env = {'PATH': '/usr/bin', 'HOME': '/root', 'SECRET_KEY': 's', 'DB_PASSWORD': 'p', 'DB_NAME': 'prod',
-               'ZOHO_CLIENT_SECRET': 'z', 'CELERY_BROKER_URL': 'redis://x', 'ANTHROPIC_API_KEY': 'k', 'AI_EXTRA_PATH': '/x'}
+               'ZOHO_CLIENT_SECRET': 'z', 'CELERY_BROKER_URL': 'redis://x', 'ANTHROPIC_API_KEY': 'k', 'AI_EXTRA_PATH': '/x',
+               'DJANGO_SETTINGS_MODULE': 'config.settings'}
         with mock.patch.dict('os.environ', env, clear=True):
             cli = runner.claude_env(secrets=False)
             platform = runner.claude_env()
-        self.assertFalse({'SECRET_KEY', 'DB_PASSWORD', 'DB_NAME', 'ZOHO_CLIENT_SECRET', 'CELERY_BROKER_URL', 'ANTHROPIC_API_KEY'} & set(cli))
+        self.assertFalse({'SECRET_KEY', 'DB_PASSWORD', 'DB_NAME', 'ZOHO_CLIENT_SECRET', 'CELERY_BROKER_URL', 'ANTHROPIC_API_KEY',
+                          'DJANGO_SETTINGS_MODULE'} & set(cli))
+        self.assertEqual(platform['DJANGO_SETTINGS_MODULE'], 'config.settings')  # the MCP server is manage.py ai_mcp
         self.assertEqual(cli['HOME'], '/root')
         self.assertEqual(platform['DB_PASSWORD'], 'p')  # the MCP server is the platform and keeps them
         self.assertNotIn('ANTHROPIC_API_KEY', platform)
+
+    def test_deploys_run_without_platform_settings(self):
+        from unittest import mock
+        from . import deploys
+        env = {'PATH': '/usr/bin', 'HOME': '/root', 'SECRET_KEY': 's', 'DB_PASSWORD': 'p', 'ANTHROPIC_API_KEY': 'k',
+               'DJANGO_SETTINGS_MODULE': 'config.settings'}
+        with mock.patch.dict('os.environ', env, clear=True):
+            out = deploys.env()
+        self.assertFalse({'SECRET_KEY', 'DB_PASSWORD', 'ANTHROPIC_API_KEY', 'DJANGO_SETTINGS_MODULE'} & set(out))
+        self.assertEqual(out['HOME'], '/root')

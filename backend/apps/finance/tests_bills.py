@@ -108,3 +108,90 @@ class BillTests(APITestCase):
                                                      'taxable_amount': '100', 'vat_amount': '200'}, format='multipart')
         self.assertIn('vat_amount', r.data)
         self.assertEqual(Decimal(Bill.objects.get(bill_number='H-1').vat_amount), Decimal('13.00'))
+
+
+READING = {'is_bill': True, 'bill_number': ' 1042 ', 'date_year': 2082, 'date_month': 9, 'date_day': 5, 'date_calendar': 'BS',
+           'seller_name': 'Test Stationers', 'seller_pan': '601-234-567', 'buyer_name': 'Thimi Tech', 'buyer_pan': '609876543',
+           'taxable_amount': 7500, 'vat_amount': 975, 'exempt_amount': 0, 'total': 8475, 'description': 'Printer toner',
+           'issued_by_company': False, 'made_out_to_company': True}
+
+
+def real_photo():
+    import io
+    from PIL import Image
+    out = io.BytesIO()
+    Image.new('RGB', (40, 60), 'white').save(out, 'PNG')
+    return SimpleUploadedFile('bill.png', out.getvalue(), content_type='image/png')
+
+
+@override_settings(MEDIA_ROOT='/tmp/thimi-test-media-bills', AI_ISOLATION='off')
+class BillReaderTests(APITestCase):
+    """Claude reads a bill picture into the form. The CLI is mocked: `ask_claude` returns its structured output."""
+    @classmethod
+    def setUpTestData(cls):
+        cls.hr = mk('hr@reader.test', 'hr_admin')
+        cls.emp = mk('emp@reader.test', 'employee')
+
+    def read(self, user, url, reading=READING, file=None):
+        from unittest import mock
+        self.client.force_authenticate(user)
+        with mock.patch('apps.ai.bills.ask_claude', return_value=reading) as ask:
+            r = self.client.post(url, {'file': file or real_photo()}, format='multipart')
+        return r, ask
+
+    def test_staff_reading_fills_the_form_with_an_ad_date(self):
+        r, ask = self.read(self.emp, '/api/finance/my-bills/read/')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertTrue(r.data['found'])
+        self.assertEqual(r.data['fields'], {
+            'bill_number': '1042', 'bill_date': '2025-12-20', 'party_name': 'Test Stationers', 'party_pan': '601234567',
+            'taxable_amount': '7500.00', 'vat_amount': '975.00', 'exempt_amount': '', 'description': 'Printer toner',
+            'in_company_name': True})
+        block = ask.call_args.args[0]
+        self.assertEqual((block['type'], block['source']['media_type']), ('image', 'image/jpeg'))  # re-encoded
+        self.assertFalse(Bill.objects.exists())  # reading saves nothing
+
+    def test_finance_sees_sales_bills_with_the_customer_as_party(self):
+        sale = {**READING, 'issued_by_company': True, 'made_out_to_company': False, 'seller_name': 'Thimi Tech',
+                'buyer_name': 'Client Co', 'buyer_pan': '300000009'}
+        r, _ = self.read(self.hr, '/api/finance/bills/read/', sale)
+        self.assertEqual((r.data['fields']['kind'], r.data['fields']['party_name'], r.data['fields']['party_pan']),
+                         ('sales', 'Client Co', '300000009'))
+        r, _ = self.read(self.emp, '/api/finance/my-bills/read/', sale)
+        self.assertNotIn('kind', r.data['fields'])  # staff only submit purchase bills
+        self.assertEqual(r.data['fields']['party_name'], 'Thimi Tech')
+
+    def test_amounts_are_completed_and_bad_dates_dropped(self):
+        from apps.ai.bills import to_fields
+        f = to_fields({**READING, 'taxable_amount': 0, 'date_month': 13}, 'mine')
+        self.assertEqual((f['taxable_amount'], f['bill_date']), ('7500.00', ''))
+        f = to_fields({**READING, 'taxable_amount': 0, 'vat_amount': 0, 'total': 500, 'date_calendar': 'AD',
+                       'date_year': 2026, 'date_month': 11, 'date_day': 2}, 'mine')
+        self.assertEqual((f['taxable_amount'], f['exempt_amount'], f['bill_date']), ('', '500.00', '2026-11-02'))
+
+    def test_not_a_bill_or_a_failure_stays_manual(self):
+        r, _ = self.read(self.emp, '/api/finance/my-bills/read/', {**READING, 'is_bill': False})
+        self.assertEqual((r.status_code, r.data['found']), (200, False))
+        self.assertTrue(r.data['error'])
+        from unittest import mock
+        self.client.force_authenticate(self.emp)
+        with mock.patch('apps.ai.bills.ask_claude', side_effect=RuntimeError('Claude could not read the bill right now.')):
+            r = self.client.post('/api/finance/my-bills/read/', {'file': real_photo()}, format='multipart')
+        self.assertEqual((r.data['found'], r.data['error']), (False, 'Claude could not read the bill right now.'))
+
+    def test_needs_a_bill_file_and_finance_url_needs_finance(self):
+        self.client.force_authenticate(self.emp)
+        self.assertEqual(self.client.post('/api/finance/my-bills/read/', {}, format='multipart').status_code, 400)
+        r, _ = self.read(self.emp, '/api/finance/my-bills/read/', file=SimpleUploadedFile('bill.exe', b'MZ'))
+        self.assertEqual(r.status_code, 400)
+        r, _ = self.read(self.emp, '/api/finance/bills/read/')
+        self.assertEqual(r.status_code, 403)
+
+    def test_cli_output_is_parsed_from_the_result_line(self):
+        import json
+        from apps.ai.bills import parse_result
+        out = '\n'.join([json.dumps({'type': 'system'}), 'noise',
+                         json.dumps({'type': 'result', 'is_error': False, 'structured_output': {'is_bill': True}})])
+        self.assertEqual(parse_result(out), {'is_bill': True})
+        self.assertIsNone(parse_result(json.dumps({'type': 'result', 'is_error': True})))
+        self.assertIsNone(parse_result(''))

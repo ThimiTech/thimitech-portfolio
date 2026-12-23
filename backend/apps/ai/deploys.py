@@ -30,7 +30,9 @@ def proj_bin():
 
 
 def env(user=None):
-    out = {k: v for k, v in os.environ.items() if not k.startswith(STRIP_ENV)}
+    """`proj` runs in another project's checkout: none of the platform's secrets or Django settings go with it."""
+    from .runner import PLATFORM_PROCESS, PLATFORM_SECRETS
+    out = {k: v for k, v in os.environ.items() if not k.startswith(STRIP_ENV + PLATFORM_SECRETS + PLATFORM_PROCESS)}
     out['PATH'] = os.pathsep.join(p for p in (settings.AI_EXTRA_PATH, '/usr/local/bin', out.get('PATH', '/usr/bin:/bin')) if p)
     out['PROJ_ACTOR'] = f'{user.full_name or user.email} (workspace)' if user else 'workspace'
     return out
