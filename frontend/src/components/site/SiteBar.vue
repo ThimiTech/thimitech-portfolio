@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SeasonMenu from "../winter/SeasonMenu.vue"
 /** The one public header: section links that work from any page, the way into the workspace, and a menu on phones. */
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -46,6 +47,7 @@ onMounted(() => {
         <RouterLink v-for="[label, to] in LINKS" :key="to" :to="to" @click="open = false">{{ label }}</RouterLink>
         <button v-if="isLoggedIn" type="button" @click="logout()">Sign out</button>
       </nav>
+      <SeasonMenu />
       <RouterLink v-if="hasRole('employee')" to="/app" class="btn btn-small">Workspace</RouterLink>
       <RouterLink v-else-if="!isLoggedIn" to="/login" class="btn btn-small">Sign in</RouterLink>
       <button ref="toggle" type="button" class="toggle" :aria-expanded="open" aria-controls="site-menu" :aria-label="open ? 'Close menu' : 'Open menu'" @click="open = !open">
@@ -137,7 +139,7 @@ nav button:hover {
   margin: 0;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1050px) {
   .row {
     flex-wrap: wrap;
     min-height: 60px;

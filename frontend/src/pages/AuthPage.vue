@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { christmas } from "../components/winter/season"
+import SeasonMenu from "../components/winter/SeasonMenu.vue"
 import { computed, onBeforeUnmount, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import BrandMark from "../components/BrandMark.vue";
@@ -34,7 +36,8 @@ function switchMode(m: "login" | "signup") {
   <div class="grid min-h-dvh bg-paper font-body text-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
     <!-- Always night outside the window, whatever the theme -->
     <aside class="relative hidden flex-col justify-between overflow-hidden bg-[#0a1440] p-10 text-white lg:flex xl:p-14">
-      <SpinningGlobe :x="0.62" :y="0.74" :r="0.52" />
+      <div v-if="christmas" class="winter-auth" />
+      <SpinningGlobe v-else :x="0.62" :y="0.74" :r="0.52" />
       <RouterLink to="/" class="relative flex items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
         <BrandMark class="h-7 w-auto" />
         <span class="text-xl font-bold tracking-tight">Thimi Tech</span>
@@ -50,6 +53,7 @@ function switchMode(m: "login" | "signup") {
           <span class="text-lg font-bold">Thimi Tech</span>
         </RouterLink>
         <RouterLink to="/" class="ml-auto text-sm text-ink/65 hover:text-ink">Back to website</RouterLink>
+        <SeasonMenu class="ml-3" />
       </div>
 
       <div class="mx-auto my-auto w-full max-w-[400px] py-10">

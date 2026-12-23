@@ -273,7 +273,7 @@ function onDrop() {
 
 <template>
   <div>
-    <header class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header class="winter-dashboard mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div>
         <h1 class="text-2xl leading-tight font-bold tracking-tight sm:text-[28px]">{{ salutation }}, {{ firstName }}</h1>
         <p class="mt-1 text-sm text-ink/70">{{ dateLine }}<template v-if="dayNote">, {{ dayNote }}</template></p>

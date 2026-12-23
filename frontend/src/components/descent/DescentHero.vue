@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { christmas } from "../winter/season"
 /**
  * Orbit to Thimi in one shot. At the top of the page the globe turns freely with satellites going round it
  * (`orbit.ts`, a canvas). The first scroll swings it round to face Nepal; from there the globe and the country
@@ -193,7 +194,7 @@ onBeforeUnmount(() => {
 <template>
   <section ref="root" class="scene" :class="{ 'is-static': !canAnimate }" aria-labelledby="home-title">
     <!-- What the altimeter measures: one mark per band of the descent. -->
-    <span id="home" class="mark" style="top: 0; height: 174svh" />
+    <span :id="christmas ? 'orbit' : 'home'" class="mark" style="top: 0; height: 174svh" />
     <span id="about" class="mark" style="top: 174svh; height: 129svh" />
     <span id="valley" class="mark" style="top: 303svh; height: 120svh" />
     <span id="thimi" class="mark" style="top: 423svh; bottom: 0" />
@@ -213,12 +214,15 @@ onBeforeUnmount(() => {
       </svg>
 
       <div class="copy wrap">
+        <template v-if="christmas"><h2 id="home-title">Based in Thimi, Nepal.</h2><p class="lede">Scroll from orbit to our home in the Kathmandu Valley.</p></template>
+        <template v-else>
         <h1 id="home-title">From place to possibility.</h1>
         <p class="lede">We build web GIS platforms, software and AI that turn location data into tools people actually use.</p>
         <div class="cta">
           <RouterLink to="/#projects" class="btn btn-solid">Explore our work</RouterLink>
           <RouterLink to="/#contact" class="btn">Start a project</RouterLink>
         </div>
+        </template>
       </div>
 
       <div class="caps wrap">

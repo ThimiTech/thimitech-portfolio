@@ -11,6 +11,7 @@ import PasswordModal from "../components/app/org/PasswordModal.vue";
 import { confirmState } from "../components/app/ui/confirm";
 import { toast } from "../components/app/ui/toast";
 import { useTheme } from "../components/app/ui/theme";
+import SeasonMenu from "../components/winter/SeasonMenu.vue"
 import WorldClocks from "../components/app/ui/WorldClocks.vue";
 import ChatWidget from "../components/app/ai/ChatWidget.vue";
 import { ICONS, ME, activeItem, navFor } from "../components/app/nav";
@@ -370,6 +371,7 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
+          <SeasonMenu />
           <WorldClocks v-if="user?.preferences?.clocks !== false" class="mr-2 hidden xl:flex" />
           <button
             type="button"

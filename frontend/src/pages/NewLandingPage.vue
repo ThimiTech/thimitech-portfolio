@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { christmas } from "../components/winter/season"
+import WinterHero from "../components/winter/WinterHero.vue"
 /**
  * / — "The descent". The page is one continuous zoom: it opens in orbit and ends at
  * street level in Thimi. Scroll position is altitude; the instrument on the right reads it out,
@@ -105,12 +107,13 @@ onBeforeUnmount(() => {
     <SiteBar />
 
     <!-- The altimeter. Decorative: the same information is in each section's heading. -->
-    <div v-if="canAnimate" class="hud" aria-hidden="true">
+    <div v-if="canAnimate" v-show="!christmas" class="hud" aria-hidden="true">
       <span class="reading" :style="{ top: `${progress * 100}%` }"><b>{{ altitude }}</b>{{ band }}</span>
     </div>
 
     <main id="main-content">
-      <DescentHero />
+      <WinterHero v-if="christmas" />
+      <DescentHero :key="String(christmas)" />
       <DescentLayers />
       <DescentWork />
       <DescentGround />
