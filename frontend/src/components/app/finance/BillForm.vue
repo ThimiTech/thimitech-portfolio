@@ -153,18 +153,18 @@ async function save() {
   <Modal :open="open" :title="bill ? `Edit bill ${bill.bill_number}` : mode === 'mine' ? 'Submit a VAT bill' : 'Add a bill'" width="max-w-2xl" @close="emit('close')">
     <!-- 1. Just the picture -->
     <div v-if="step === 'pick'" class="grid gap-3">
-      <label class="grid min-h-64 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-ink/20 bg-panel/40 p-6 text-center hover:border-river/50">
+      <label class="grid min-h-64 cursor-pointer place-items-center rounded-xl border border-ink/25 bg-panel/40 p-6 text-center hover:border-river/50">
         <span class="grid justify-items-center gap-2">
           <svg aria-hidden="true" viewBox="0 0 24 24" class="h-9 w-9 text-ink/40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.2-1.8A1.5 1.5 0 0 1 9.5 3.5h5a1.5 1.5 0 0 1 1.2.7L16.9 6h1.6A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" /><circle cx="12" cy="12.5" r="3.5" /></svg>
           <span class="font-medium">Take a photo of the bill</span>
-          <span class="text-sm text-ink/55">or choose a file. Claude reads it and fills in the details for you.</span>
+          <span class="text-sm text-ink/70">or choose a file. Claude reads it and fills in the details for you.</span>
           <span class="text-xs text-ink/40">JPG, PNG, WebP or PDF · up to 10 MB</span>
         </span>
         <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" @change="onFile" />
       </label>
       <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
       <div class="flex items-center justify-between gap-2">
-        <button v-if="mode === 'finance'" type="button" class="text-sm text-ink/55 underline-offset-2 hover:underline" @click="step = 'edit'">Enter it by hand</button>
+        <button v-if="mode === 'finance'" type="button" class="text-sm text-ink/70 underline-offset-2 hover:underline" @click="step = 'edit'">Enter it by hand</button>
         <span v-else />
         <button type="button" class="btn-ghost" @click="emit('close')">Cancel</button>
       </div>
@@ -184,7 +184,7 @@ async function save() {
           <span class="grid justify-items-center gap-3">
             <span class="h-6 w-6 animate-spin rounded-full border-2 border-ink/15 border-t-river" aria-hidden="true" />
             <span class="font-medium">Reading the bill…</span>
-            <span class="text-sm text-ink/55">This takes a few seconds.</span>
+            <span class="text-sm text-ink/70">This takes a few seconds.</span>
           </span>
         </div>
 
@@ -194,17 +194,17 @@ async function save() {
             <div class="min-w-0">
               <p class="ledger-label">{{ partyLabel }}</p>
               <p class="truncate text-lg font-medium">{{ form.party_name }}</p>
-              <p class="text-sm text-ink/55"><span v-if="form.party_pan" class="font-mono">PAN {{ form.party_pan }} · </span>Bill <span class="font-mono">{{ form.bill_number }}</span> · {{ dateLabel(form.bill_date) }}</p>
+              <p class="text-sm text-ink/70"><span v-if="form.party_pan">PAN {{ form.party_pan }} · </span>Bill <span>{{ form.bill_number }}</span> · {{ dateLabel(form.bill_date) }}</p>
             </div>
-            <span v-if="mode === 'finance'" class="shrink-0 rounded-full border border-ink/15 px-2.5 py-0.5 text-xs text-ink/60">{{ form.kind === 'sales' ? 'Sales' : 'Purchase' }}</span>
+            <span v-if="mode === 'finance'" class="shrink-0 rounded-full border border-ink/15 px-2.5 py-0.5 text-xs text-ink/70">{{ form.kind === 'sales' ? 'Sales' : 'Purchase' }}</span>
           </div>
           <dl class="grid gap-1 text-sm">
-            <div v-if="Number(form.taxable_amount)" class="flex justify-between"><dt class="text-ink/55">Taxable</dt><dd class="readout">{{ amount(form.taxable_amount) }}</dd></div>
-            <div v-if="Number(form.taxable_amount)" class="flex justify-between"><dt class="text-ink/55">VAT</dt><dd class="readout">{{ amount(form.vat_amount) }}</dd></div>
-            <div v-if="Number(form.exempt_amount)" class="flex justify-between"><dt class="text-ink/55">Non-taxable</dt><dd class="readout">{{ amount(form.exempt_amount) }}</dd></div>
+            <div v-if="Number(form.taxable_amount)" class="flex justify-between"><dt class="text-ink/70">Taxable</dt><dd class="readout">{{ amount(form.taxable_amount) }}</dd></div>
+            <div v-if="Number(form.taxable_amount)" class="flex justify-between"><dt class="text-ink/70">VAT</dt><dd class="readout">{{ amount(form.vat_amount) }}</dd></div>
+            <div v-if="Number(form.exempt_amount)" class="flex justify-between"><dt class="text-ink/70">Non-taxable</dt><dd class="readout">{{ amount(form.exempt_amount) }}</dd></div>
             <div class="mt-1 flex justify-between border-t border-ink/10 pt-1.5 font-medium"><dt>Total</dt><dd class="readout">{{ amount(total) }}</dd></div>
           </dl>
-          <p v-if="form.description" class="text-sm"><span class="text-ink/55">For </span>{{ form.description }}</p>
+          <p v-if="form.description" class="text-sm"><span class="text-ink/70">For </span>{{ form.description }}</p>
           <p v-if="form.in_company_name" class="text-sm text-moss">✓ Made out to the company</p>
           <label v-else class="flex items-start gap-2 rounded-lg border border-rust/30 bg-rust/5 px-3 py-2 text-sm">
             <input v-model="form.in_company_name" type="checkbox" class="mt-1 accent-ink" />
@@ -213,24 +213,24 @@ async function save() {
           <label v-if="projects?.length" class="field"><span class="ledger-label">Project (optional)</span>
             <select v-model="form.project" class="input"><option :value="null">—</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select>
           </label>
-          <button type="button" class="justify-self-start text-sm text-ink/55 underline underline-offset-2 hover:text-ink" @click="step = 'edit'">Something wrong? Edit details</button>
+          <button type="button" class="justify-self-start text-sm text-ink/70 underline underline-offset-2 hover:text-ink" @click="step = 'edit'">Something wrong? Edit details</button>
         </div>
 
         <!-- 4. Every field -->
         <div v-else class="grid content-start gap-3">
           <div v-if="mode === 'finance'" class="flex rounded-full border border-ink/15 p-0.5 self-start" role="radiogroup" aria-label="Bill type">
             <button v-for="k in (['purchase', 'sales'] as const)" :key="k" type="button" role="radio" :aria-checked="form.kind === k"
-              class="rounded-full px-3 py-1 text-xs" :class="form.kind === k ? 'bg-ink text-paper' : 'text-ink/60'" @click="form.kind = k">
+              class="rounded-md px-3 py-1 text-xs" :class="form.kind === k ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" @click="form.kind = k">
               {{ k === 'purchase' ? 'Purchase (we paid)' : 'Sales (we billed)' }}
             </button>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <label class="field"><span class="ledger-label">Bill number</span><input v-model="form.bill_number" class="input font-mono" required maxlength="60" /></label>
+            <label class="field"><span class="ledger-label">Bill number</span><input v-model="form.bill_number" class="input" required maxlength="60" /></label>
             <label class="field"><span class="ledger-label">Bill date</span><input v-model="form.bill_date" type="date" class="input" required /></label>
           </div>
           <div class="grid grid-cols-[1fr_140px] gap-3">
             <label class="field"><span class="ledger-label">{{ partyLabel }}</span><input v-model="form.party_name" class="input" required maxlength="200" /></label>
-            <label class="field"><span class="ledger-label">Their PAN / VAT no.</span><input v-model="form.party_pan" class="input font-mono" maxlength="20" inputmode="numeric" /></label>
+            <label class="field"><span class="ledger-label">Their PAN / VAT no.</span><input v-model="form.party_pan" class="input" maxlength="20" inputmode="numeric" /></label>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <label class="field"><span class="ledger-label">Taxable amount</span><input v-model="form.taxable_amount" type="number" step="0.01" min="0" class="input readout" /></label>
@@ -250,14 +250,14 @@ async function save() {
 
         <div class="grid content-start gap-2">
           <span class="ledger-label">Picture of the bill</span>
-          <label class="grid aspect-[3/4] cursor-pointer place-items-center overflow-hidden rounded-lg border-2 border-dashed border-ink/20 bg-panel/40 text-center text-xs text-ink/55 hover:border-river/50"
+          <label class="grid aspect-[3/4] cursor-pointer place-items-center overflow-hidden rounded-lg border border-ink/25 bg-panel/40 text-center text-xs text-ink/70 hover:border-river/50"
             :class="{ 'pointer-events-none opacity-70': step === 'reading' }">
             <img v-if="preview" :src="preview" alt="Selected bill" class="h-full w-full object-cover" />
             <span v-else-if="file" class="px-3">{{ file.name }}</span>
             <span v-else class="px-3">{{ bill?.has_file ? 'A picture is on file. Choose another to replace it.' : 'Take a photo or choose a file' }}<br />JPG, PNG, WebP or PDF · up to 10 MB</span>
             <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" :disabled="step === 'reading'" @change="onFile" />
           </label>
-          <button v-if="file && step !== 'reading'" type="button" class="text-xs text-ink/55 hover:text-rust" @click="removeFile">{{ bill ? 'Remove' : 'Use another picture' }}</button>
+          <button v-if="file && step !== 'reading'" type="button" class="text-xs text-ink/70 hover:text-rust" @click="removeFile">{{ bill ? 'Remove' : 'Use another picture' }}</button>
         </div>
       </div>
       <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
