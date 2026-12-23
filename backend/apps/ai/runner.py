@@ -33,6 +33,9 @@ from . import isolation, prompts, workspace
 # platform, acting as the person), through its 0600 config file.
 PLATFORM_SECRETS = ('SECRET_KEY', 'DB_', 'DATABASE_URL', 'CELERY_BROKER_URL', 'REDIS_URL', 'ZOHO_', 'MAIL_TOKEN_KEY',
                     'EMAIL_HOST_', 'AWS_', 'SENTRY_DSN')
+# The platform's own process settings. Inherited, they point every other Django project's commands at ours
+# (manage.py only `setdefault`s DJANGO_SETTINGS_MODULE, so `config.settings` wins and imports fail).
+PLATFORM_PROCESS = ('DJANGO_SETTINGS_MODULE', 'DJANGO_CONFIGURATION', 'PYTHONPATH', 'VIRTUAL_ENV')
 STRIP_ENV = ('ANTHROPIC_', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION', 'CLAUDE_CODE_CHILD',
              'CLAUDE_CODE_MESSAGING', 'CLAUDE_CODE_SSE', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_CODE_USE_', 'CLAUDE_PID', 'AI_AGENT')
 DEFAULT_AGENT_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Bash(git *)',
@@ -70,7 +73,7 @@ def claude_env(extra=None, secrets=True):
     """The CLI's environment: never an API key; without the platform's secrets unless `secrets` (the MCP server)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(STRIP_ENV) or k == 'CLAUDE_CODE_OAUTH_TOKEN'}
     if not secrets:
-        env = {k: v for k, v in env.items() if not k.startswith(PLATFORM_SECRETS)}
+        env = {k: v for k, v in env.items() if not k.startswith(PLATFORM_SECRETS + PLATFORM_PROCESS)}
     env.update(extra or {})
     if settings.AI_EXTRA_PATH:
         env['PATH'] = settings.AI_EXTRA_PATH + os.pathsep + env.get('PATH', '/usr/bin:/bin')

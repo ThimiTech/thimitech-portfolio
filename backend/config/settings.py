@@ -237,6 +237,7 @@ REST_FRAMEWORK = {
         'inquiry': os.getenv('THROTTLE_INQUIRY', '10/hour'),  # public contact form, per IP
         'drive_share': os.getenv('THROTTLE_DRIVE_SHARE', '300/hour'),  # public share links, per IP
         'mail_send': os.getenv('THROTTLE_MAIL_SEND', '120/hour'),  # Zoho Mail sends + attachment uploads, per user
+        'bill_read': os.getenv('THROTTLE_BILL_READ', '60/hour'),  # Claude reading bill photos, per user
     },
 }
 
@@ -312,6 +313,8 @@ AI_PROJ_BIN = os.getenv('AI_PROJ_BIN', '')
 AI_ISOLATION = os.getenv('AI_ISOLATION', 'auto')
 AI_SLICE = os.getenv('AI_SLICE', 'thimiai.slice')  # no dash: a top-level slice, so its CPU weight competes with system.slice
 AI_OPS_SLICE = os.getenv('AI_OPS_SLICE', 'thimiops.slice')
+AI_BILL_MODEL = os.getenv('AI_BILL_MODEL', 'claude-opus-5-5')  # reads VAT bill photos (finance → bills)
+AI_BILL_EFFORT = os.getenv('AI_BILL_EFFORT', 'low')
 
 # Server health (apps.server, /app/server). Where hosted projects live (disk usage per directory), the nginx sites
 # whose server_names are checked, extra units to list besides those in /etc/systemd/system, and history length.

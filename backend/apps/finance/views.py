@@ -13,6 +13,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 from apps.notifications.services import push
 from apps.permissions.permissions import IsEmployee, IsFinance, IsSuperAdmin
@@ -24,7 +25,7 @@ from .models import (Account, Bill, Category, Expense, FiscalYearClose, Invoice,
 from .services import (apply_attendance, apply_statutory, assert_open, attendance_days, attendance_snapshot, import_rows,
                        match_payments, new_payslip, parse_statement, preview_slip, record_payment, remove_payment,
                        settle_balance, summary_payload)
-from .serializers import (BillDecisionSerializer, BillSerializer, MyBillSerializer, AccountSerializer, BulkSerializer, CategorySerializer, DecisionSerializer, ExpenseSerializer,
+from .serializers import (BillDecisionSerializer, check_bill_file, BillSerializer, MyBillSerializer, AccountSerializer, BulkSerializer, CategorySerializer, DecisionSerializer, ExpenseSerializer,
                           FinanceSummarySerializer, FiscalYearCloseSerializer, GenerateSerializer, ImportSerializer,
                           InvoiceSerializer, MyExpenseSerializer, MyPayslipSerializer, PaymentSerializer,
                           PayslipSerializer, PeriodSerializer, SalaryPaymentSerializer, SalarySerializer, StatementSerializer,
@@ -746,7 +747,26 @@ def replace_file(serializer, **extra):
     return bill
 
 
+class BillReadThrottle(UserRateThrottle):
+    scope = 'bill_read'
+
+
 class BillFileMixin:
+    reader_mode = 'mine'
+
+    @extend_schema(request={'multipart/form-data': {'type': 'object', 'properties': {'file': {'type': 'string', 'format': 'binary'}}}},
+                   responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=['post'], throttle_classes=[BillReadThrottle])
+    def read(self, request):
+        """Claude reads a photo or PDF of a bill and returns the form's fields (`found`, `fields`, `error`).
+        Nothing is saved: the person checks the details, then creates the bill with the same file."""
+        from apps.ai.bills import read_bill
+        f = request.FILES.get('file')
+        if not f:
+            raise ValidationError({'file': 'Attach a photo or PDF of the bill.'})
+        check_bill_file(f)
+        return Response(read_bill(f, mode=self.reader_mode))
+
     @extend_schema(responses={(200, 'application/octet-stream'): OpenApiTypes.BINARY})
     @action(detail=True, methods=['get'])
     def file(self, request, pk=None):
@@ -764,6 +784,7 @@ class BillViewSet(BillFileMixin, ServerListMixin, viewsets.ModelViewSet):
     wait in `?status=submitted` for accept / reject. The picture is served only through `{id}/file/`."""
     permission_classes = [IsFinance]
     serializer_class = BillSerializer
+    reader_mode = 'finance'
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     search_fields = ['bill_number', 'party_name', 'party_pan', 'description']
     ordering_fields = ['bill_date', 'taxable_amount', 'status', 'party_name', 'created_at']

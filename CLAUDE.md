@@ -401,6 +401,11 @@ days; no cash-out policy has been defined.
   rejects (reason required, never their own) at `/api/finance/bills/`. `bills/register/?fy=` = VAT by Nepali month; accepted
   bills feed the `purchase_register`/`sales_register` exports and the audit pack (`bills/…`). Pictures only via
   `…/{id}/file/`: in production block `location /media/finance/bills/ { internal; }`.
+  **Claude reads the picture**: a new bill starts with the photo/PDF only; `POST …/bills/read/` and `…/my-bills/read/`
+  (`apps/ai/bills.py`, throttle `THROTTLE_BILL_READ`) run one tool-less `claude -p` call (subscription login,
+  `--json-schema`, `AI_BILL_MODEL` default claude-opus-5-5, `AI_BILL_EFFORT` default low, ~5 s, 25 s cap) and return the form
+  fields (BS dates converted to AD; finance mode spots sales bills). Nothing is saved; `BillForm.vue` shows a short summary
+  to check, and opens the full fields on "Edit details", when something is missing, or when reading fails.
 - **Inventory extras**: `Asset.photo` (served from `/media/inventory/assets/` like profile photos; `remove_photo` clears it).
   `ResourceRequest` (monitor, desk, water…): staff `inventory/my-requests/` (create, cancel); HR `inventory/requests/`
   (`?open=1`, approve / reject with reason / fulfil, optionally handing over an available asset = a normal assignment).
