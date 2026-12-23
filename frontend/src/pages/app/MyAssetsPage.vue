@@ -65,7 +65,7 @@ const columns: Column<MyAssignment>[] = [
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="Self-service" title="My assets" description="Equipment checked out to you, what you have asked for, and everything you have handed back." />
+    <PageHeader title="My assets" description="Equipment checked out to you, what you have asked for, and everything you have handed back." />
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
     <SkeletonBlock v-else-if="loading" :rows="3" height="h-24" label="Loading your assets" />
     <template v-else>
@@ -78,16 +78,16 @@ const columns: Column<MyAssignment>[] = [
               <img v-if="a.asset_photo" :src="a.asset_photo" :alt="`Photo of ${a.asset_name}`" class="mr-3 h-12 w-12 shrink-0 rounded-md border border-ink/10 object-cover" loading="lazy" />
               <div class="min-w-0 flex-1">
                 <p class="truncate font-medium text-ink">{{ a.asset_name }}</p>
-                <p class="readout text-[11px] text-ink/50">{{ a.asset_tag }} · {{ a.category }}<template v-if="a.serial_number"> · S/N {{ a.serial_number }}</template></p>
+                <p class="readout text-xs text-ink/65">{{ a.asset_tag }} · {{ a.category }}<template v-if="a.serial_number"> · S/N {{ a.serial_number }}</template></p>
               </div>
               <StatusPill status="assigned" />
             </div>
             <div class="panel-body grid flex-1 gap-1 text-sm text-ink/70">
               <p>Since {{ timestamp(a.assigned_at) }}</p>
               <p v-if="a.due_back">Return by <span class="readout">{{ a.due_back }}</span></p>
-              <p v-if="a.notes" class="text-ink/60">{{ a.notes }}</p>
+              <p v-if="a.notes" class="text-ink/70">{{ a.notes }}</p>
             </div>
-            <div class="flex justify-end border-t border-dashed border-ink/15 px-5 py-3">
+            <div class="flex justify-end border-t border-ink/15 px-5 py-3">
               <button type="button" class="btn-ghost btn-sm" :aria-label="`Report an issue with ${a.asset_name}`" @click="openReport(a)">Report an issue</button>
             </div>
           </li>
@@ -108,7 +108,7 @@ const columns: Column<MyAssignment>[] = [
         >
           <template #cell-asset_name="{ row }">
             <span class="font-medium text-ink">{{ row.asset_name }}</span>
-            <span class="readout block text-[11px] text-ink/50">{{ row.asset_tag }}</span>
+            <span class="readout block text-xs text-ink/65">{{ row.asset_tag }}</span>
           </template>
           <template #cell-assigned_at="{ row }">{{ timestamp(row.assigned_at) }}</template>
           <template #cell-returned_at="{ row }">{{ row.returned_at ? timestamp(row.returned_at) : "—" }}</template>
@@ -119,7 +119,7 @@ const columns: Column<MyAssignment>[] = [
 
     <Modal :open="!!reporting" :title="reporting ? `Report an issue · ${reporting.asset_name}` : 'Report an issue'" @close="reporting = null">
       <form class="grid gap-4" @submit.prevent="submitReport">
-        <p class="text-sm text-ink/65">HR admins get a notification with your note. Describe what is wrong and how urgent it is.</p>
+        <p class="text-sm text-ink/70">HR admins get a notification with your note. Describe what is wrong and how urgent it is.</p>
         <label class="field">
           <span class="ledger-label">What's wrong?</span>
           <textarea v-model="note" class="input" rows="4" maxlength="2000" required />

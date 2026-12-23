@@ -85,7 +85,7 @@ const today = todayNPT()
       <div class="mb-3 flex items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-medium">Accounts</h2>
-          <p class="text-sm text-ink/60">Bank accounts, petty cash, cards and wallets. The opening balance is the balance at the start of the opening date.</p>
+          <p class="text-sm text-ink/70">Bank accounts, petty cash, cards and wallets. The opening balance is the balance at the start of the opening date.</p>
         </div>
         <button class="btn-ink" @click="editAccount()">+ Account</button>
       </div>
@@ -94,9 +94,9 @@ const today = todayNPT()
           <thead><tr><th>Account</th><th>Number</th><th class="text-right">Opening</th><th class="text-right">Balance now</th><th>Lines</th><th /></tr></thead>
           <tbody>
             <tr v-for="a in lookups.accounts" :key="a.id" :class="!a.active && 'opacity-55'">
-              <td><span class="block text-ink">{{ a.name }}</span><span class="text-xs text-ink/55">{{ a.institution || a.kind }} · {{ a.currency }}</span></td>
+              <td><span class="block text-ink">{{ a.name }}</span><span class="text-xs text-ink/65">{{ a.institution || a.kind }} · {{ a.currency }}</span></td>
               <td class="readout text-xs">{{ a.number || '—' }}</td>
-              <td class="readout text-right">{{ amount(a.opening_balance) }}<span class="block text-[11px] text-ink/50">{{ dateLabel(a.opening_date) }}</span></td>
+              <td class="readout text-right">{{ amount(a.opening_balance) }}<span class="block text-xs text-ink/65">{{ dateLabel(a.opening_date) }}</span></td>
               <td class="readout text-right">{{ amount(a.balance) }}</td>
               <td>{{ a.entries }}</td>
               <td><button class="btn-ghost btn-sm" @click="editAccount(a)">Edit</button></td>
@@ -110,7 +110,7 @@ const today = todayNPT()
       <div class="mb-3 flex items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-medium">Categories</h2>
-          <p class="text-sm text-ink/60">"Transfer" categories (loans, capital, director transfers) move money without counting as income or spending.</p>
+          <p class="text-sm text-ink/70">"Transfer" categories (loans, capital, director transfers) move money without counting as income or spending.</p>
         </div>
         <button class="btn-ink" @click="editCategory()">+ Category</button>
       </div>
@@ -119,8 +119,8 @@ const today = todayNPT()
           <p class="ledger-label mb-2">{{ KIND_LABEL[k] }}</p>
           <ul class="grid gap-1">
             <li v-for="c in lookups.categories.filter((x) => x.kind === k)" :key="c.id" class="flex items-center justify-between gap-2 text-sm">
-              <button type="button" class="min-w-0 truncate text-left hover:underline" :class="!c.active && 'text-ink/40 line-through'" @click="editCategory(c)">{{ c.name }}</button>
-              <span class="text-xs text-ink/45">{{ c.entries || 0 }}</span>
+              <button type="button" class="min-w-0 truncate text-left hover:underline" :class="!c.active && 'text-ink/65 line-through'" @click="editCategory(c)">{{ c.name }}</button>
+              <span class="text-xs text-ink/65">{{ c.entries || 0 }}</span>
             </li>
           </ul>
         </div>
@@ -129,7 +129,7 @@ const today = todayNPT()
 
     <section>
       <h2 class="text-lg font-medium">Fiscal years</h2>
-      <p class="mb-3 text-sm text-ink/60">Shrawan 1 to Ashadh end. Close a year after the audit so its books cannot change.</p>
+      <p class="mb-3 text-sm text-ink/70">Shrawan 1 to Ashadh end. Close a year after the audit so its books cannot change.</p>
       <div class="panel relative overflow-x-auto">
         <table class="ledger-table">
           <thead><tr><th>Year</th><th>Dates</th><th>Status</th><th /></tr></thead>
@@ -161,7 +161,7 @@ const today = todayNPT()
           <label class="field"><span class="ledger-label">Opening date</span><input v-model="acct.opening_date" type="date" class="input" required /></label>
         </div>
         <label class="field"><span class="ledger-label">Notes</span><input v-model="acct.notes" class="input" /></label>
-        <label class="flex items-center gap-2 text-sm"><input v-model="acct.active" type="checkbox" class="accent-ink" /> Active</label>
+        <label class="flex items-center gap-2 text-sm"><input v-model="acct.active" type="checkbox" class="accent-flag" /> Active</label>
         <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
         <button class="btn-ink justify-self-end">Save account</button>
       </form>
@@ -172,7 +172,7 @@ const today = todayNPT()
         <label class="field"><span class="ledger-label">Kind</span>
           <select v-model="cat.kind" class="input"><option v-for="k in KINDS" :key="k" :value="k">{{ KIND_LABEL[k] }}</option></select></label>
         <label class="field"><span class="ledger-label">Description</span><input v-model="cat.description" class="input" maxlength="255" /></label>
-        <label class="flex items-center gap-2 text-sm"><input v-model="cat.active" type="checkbox" class="accent-ink" /> Active (inactive categories stay on old lines)</label>
+        <label class="flex items-center gap-2 text-sm"><input v-model="cat.active" type="checkbox" class="accent-flag" /> Active (inactive categories stay on old lines)</label>
         <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
         <button class="btn-ink justify-self-end">Save category</button>
       </form>

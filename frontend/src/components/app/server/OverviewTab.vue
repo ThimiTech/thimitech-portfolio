@@ -35,7 +35,7 @@ const OP: Record<string, string> = { start: "started", stop: "stopped", restart:
         <h2 id="ov-trends" class="font-medium">Trends</h2>
         <div class="flex gap-1" role="group" aria-label="Time range">
           <button v-for="r in RANGES" :key="r" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r"
-            :class="hours === r ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'" @click="hours = r">
+            :class="hours === r ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r">
             {{ r < 48 ? `${r} h` : `${r / 24} d` }}
           </button>
         </div>
@@ -56,7 +56,7 @@ const OP: Record<string, string> = { start: "started", stop: "stopped", restart:
     <section class="panel" aria-labelledby="ov-procs">
       <div class="panel-head">
         <h2 id="ov-procs" class="font-medium">Heaviest processes</h2>
-        <span class="text-xs text-ink/50">Up {{ span(h.uptime) }}</span>
+        <span class="text-xs text-ink/65">Up {{ span(h.uptime) }}</span>
       </div>
       <div class="relative overflow-x-auto">
         <table class="ledger-table min-w-[640px]">
@@ -64,13 +64,13 @@ const OP: Record<string, string> = { start: "started", stop: "stopped", restart:
           <tbody>
             <tr v-for="p in live.processes" :key="p.pid">
               <td class="max-w-[22rem]">
-                <p class="font-medium text-ink">{{ p.name }} <span class="readout text-[11px] font-normal text-ink/45">#{{ p.pid }}</span></p>
-                <p class="truncate font-mono text-[11px] text-ink/50" :title="p.command">{{ p.command }}</p>
+                <p class="font-medium text-ink">{{ p.name }} <span class="readout text-xs font-normal text-ink/65">#{{ p.pid }}</span></p>
+                <p class="truncate text-xs text-ink/65" :title="p.command">{{ p.command }}</p>
               </td>
-              <td class="font-mono text-xs text-ink/70">{{ p.unit || "—" }}</td>
+              <td class="text-xs text-ink/70">{{ p.unit || "—" }}</td>
               <td class="readout text-right">{{ bytes(p.memory) }}</td>
               <td class="readout text-right">{{ pct(p.cpu_pct, 1) }}</td>
-              <td class="readout text-right text-ink/60">{{ span(p.age) }}</td>
+              <td class="readout text-right text-ink/70">{{ span(p.age) }}</td>
             </tr>
           </tbody>
         </table>
@@ -79,13 +79,13 @@ const OP: Record<string, string> = { start: "started", stop: "stopped", restart:
 
     <section v-if="live.actions.length" class="panel" aria-labelledby="ov-actions">
       <h2 id="ov-actions" class="panel-head font-medium">Recent operations</h2>
-      <ul class="divide-y divide-dashed divide-ink/10">
+      <ul class="divide-y divide-ink/10">
         <li v-for="a in live.actions" :key="a.id" class="flex flex-wrap items-baseline gap-x-2 px-5 py-2 text-sm">
           <span class="font-medium">{{ a.user_name ?? "Someone" }}</span>
-          <span class="text-ink/60">{{ OP[a.operation] ?? a.operation }}</span>
-          <span class="font-mono text-xs">{{ a.unit }}</span>
+          <span class="text-ink/70">{{ OP[a.operation] ?? a.operation }}</span>
+          <span class="text-xs">{{ a.unit }}</span>
           <span v-if="!a.succeeded" class="text-xs text-rust">· refused: {{ a.output || "no detail" }}</span>
-          <span class="ml-auto text-xs text-ink/45">{{ ago(a.created_at) }}</span>
+          <span class="ml-auto text-xs text-ink/65">{{ ago(a.created_at) }}</span>
         </li>
       </ul>
     </section>

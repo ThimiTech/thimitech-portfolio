@@ -76,25 +76,25 @@ const MB = 1024 ** 2;
       <input v-model="query" type="search" class="input max-w-xs" placeholder="Filter by name or project" aria-label="Filter services" />
       <div class="flex gap-1" role="group" aria-label="Show">
         <button v-for="f in (['all', 'problems', 'stopped'] as const)" :key="f" type="button" class="rounded-full px-3 py-1.5 text-xs"
-          :aria-pressed="filter === f" :class="filter === f ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'" @click="filter = f">
+          :aria-pressed="filter === f" :class="filter === f ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="filter = f">
           {{ { all: "All", problems: "Needs attention", stopped: "Not running" }[f] }} <span class="readout opacity-70">{{ counts[f] }}</span>
         </button>
       </div>
-      <label class="ml-auto flex items-center gap-2 text-xs text-ink/60">Sort
+      <label class="ml-auto flex items-center gap-2 text-xs text-ink/70">Sort
         <select v-model="sort" class="input w-auto py-1 text-xs"><option value="memory">Memory</option><option value="cpu">CPU</option><option value="name">Name</option></select>
       </label>
     </div>
 
-    <ul class="panel divide-y divide-dashed divide-ink/10" aria-label="Services">
+    <ul class="panel divide-y divide-ink/10" aria-label="Services">
       <li v-for="u in rows" :key="u.unit" class="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full border px-2 text-[11px] leading-5 font-medium" :class="TONE_CLASS[unitTone(u)]">{{ unitLabel(u) }}</span>
+            <span class="rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[unitTone(u)]">{{ unitLabel(u) }}</span>
             <button type="button" class="truncate font-mono text-sm font-medium text-ink hover:underline" @click="show(u)">{{ u.unit }}</button>
-            <span v-if="u.project" class="rounded bg-ink/[0.05] px-1.5 text-[11px] text-ink/60">{{ u.project }}</span>
-            <span v-if="u.own" class="text-[11px] text-ink/50">this workspace</span>
+            <span v-if="u.project" class="rounded bg-ink/[0.05] px-1.5 text-xs text-ink/70">{{ u.project }}</span>
+            <span v-if="u.own" class="text-xs text-ink/65">this workspace</span>
           </div>
-          <p class="mt-0.5 truncate text-xs text-ink/55">
+          <p class="mt-0.5 truncate text-xs text-ink/65">
             {{ u.description }}<template v-if="u.state === 'active' && u.since"> · up {{ ago(u.since).replace(" ago", "") }}</template>
             <template v-else-if="u.since"> · since {{ ago(u.since) }}</template>
             <span v-if="u.restarts" :class="u.restarts > 3 ? 'text-contour-ink' : ''"> · {{ u.restarts }} restart{{ u.restarts === 1 ? "" : "s" }}</span>
@@ -104,8 +104,8 @@ const MB = 1024 ** 2;
               <div class="h-full rounded-full bg-ink/60" :style="{ width: `${Math.max(2, (u.memory / heaviest) * 100)}%` }" />
             </div>
             <span class="readout text-ink/80">{{ bytes(u.memory) }}</span>
-            <span class="readout text-ink/55">CPU {{ pct(u.cpu_pct, 1) }}</span>
-            <span class="readout text-ink/45">{{ u.tasks }} tasks</span>
+            <span class="readout text-ink/65">CPU {{ pct(u.cpu_pct, 1) }}</span>
+            <span class="readout text-ink/65">{{ u.tasks }} tasks</span>
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5 sm:justify-end">
@@ -119,12 +119,12 @@ const MB = 1024 ** 2;
           <button type="button" class="btn-ghost btn-sm" @click="show(u)">Log</button>
         </div>
       </li>
-      <li v-if="!rows.length" class="px-5 py-10 text-center text-sm text-ink/50">No services match.</li>
+      <li v-if="!rows.length" class="px-5 py-10 text-center text-sm text-ink/65">No services match.</li>
     </ul>
 
     <Modal :open="!!open" :title="open?.unit ?? ''" width="max-w-3xl" @close="open = null">
       <div v-if="open" class="grid gap-5">
-        <p class="text-sm text-ink/70">{{ open.description }}<span v-if="open.pid" class="readout text-ink/45"> · main PID {{ open.pid }}</span></p>
+        <p class="text-sm text-ink/70">{{ open.description }}<span v-if="open.pid" class="readout text-ink/65"> · main PID {{ open.pid }}</span></p>
         <TrendChart title="Memory, last 24 hours" :times="history.map((p) => p.at)" :height="110"
           :series="[{ label: 'Memory', color: 'var(--color-chart-in)', values: history.map((p) => p.unit?.[0] ?? null) }]"
           :format="(v) => `${Math.round(v / MB)} MB`" />
@@ -133,7 +133,7 @@ const MB = 1024 ** 2;
           :format="(v) => `${v.toFixed(1)}%`" />
         <div>
           <p class="ledger-label mb-1.5">Recent log</p>
-          <pre class="max-h-80 overflow-auto rounded-lg bg-ink px-3 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all text-paper/85">{{ log }}</pre>
+          <pre class="max-h-80 overflow-auto rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-paper/85">{{ log }}</pre>
         </div>
       </div>
     </Modal>

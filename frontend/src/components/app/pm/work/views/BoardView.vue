@@ -133,7 +133,7 @@ const dropLine = (lane: Lane, column: number, index: number) =>
     <!-- sprint header -->
     <section v-if="sprintMode && sprint" class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/60">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/70">
           <span>{{ dateLabel(sprint.start_date) }} – {{ dateLabel(sprint.end_date) }}</span>
           <span :class="daysLeft <= 2 ? 'font-medium text-rust' : ''">{{ daysLeft }} day{{ daysLeft === 1 ? '' : 's' }} remaining</span>
           <span v-if="sprintStats">{{ sprintStats.done }}/{{ sprintStats.total }} done · {{ sprintStats.percent }}%</span>
@@ -160,9 +160,9 @@ const dropLine = (lane: Lane, column: number, index: number) =>
             <option value="assignee">Swimlanes: Assignees</option>
           </select>
         </label>
-        <div v-if="ws.activeSprint" class="flex rounded-full border border-ink/15 p-0.5 text-xs" role="group" aria-label="Board scope">
-          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'sprint' ? 'bg-ink text-paper' : 'text-ink/65'" :aria-pressed="mode === 'sprint'" @click="mode = 'sprint'">Sprint</button>
-          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'all' ? 'bg-ink text-paper' : 'text-ink/65'" :aria-pressed="mode === 'all'" @click="mode = 'all'">All issues</button>
+        <div v-if="ws.activeSprint" class="flex rounded-lg border border-ink/15 p-0.5 text-xs" role="group" aria-label="Board scope">
+          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'sprint' ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="mode === 'sprint'" @click="mode = 'sprint'">Sprint</button>
+          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'all' ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="mode === 'all'" @click="mode = 'all'">All issues</button>
         </div>
       </div>
     </FilterBar>
@@ -171,29 +171,29 @@ const dropLine = (lane: Lane, column: number, index: number) =>
       <EmptyState title="No board yet" hint="Add a board in the project’s Settings to start tracking issues." />
     </div>
     <template v-else>
-      <p v-if="mode === 'sprint' && !ws.activeSprint" class="rounded-lg border border-dashed border-ink/20 bg-panel/40 px-4 py-3 text-sm text-ink/70">
+      <p v-if="mode === 'sprint' && !ws.activeSprint" class="rounded-lg border border-ink/20 bg-panel/40 px-4 py-3 text-sm text-ink/70">
         No sprint is running, so the board shows every issue.
-        <RouterLink :to="`${ws.base}/backlog`" class="text-river underline">Plan and start a sprint in the backlog →</RouterLink>
+        <RouterLink :to="`${ws.base}/backlog`" class="text-river underline">Plan and start a sprint in the backlog</RouterLink>
       </p>
       <div class="relative overflow-x-auto pb-2">
         <div class="grid grid-cols-1 gap-x-3" :style="{ gridTemplateColumns: `repeat(${ws.columns.length}, minmax(0, 1fr))`, minWidth: `${ws.columns.length * 15.5}rem` }">
           <!-- column headers -->
           <div v-for="c in ws.columns" :key="c.id" class="flex items-center gap-2 rounded-t-lg bg-panel/60 px-3 pt-3 pb-2">
-            <h3 class="font-mono text-[11px] font-medium tracking-[0.08em] text-ink/65 uppercase">{{ c.name }}</h3>
-            <span class="font-mono text-[11px] text-ink/50">{{ scope.filter((t) => t.column === c.id).length }}</span>
+            <h3 class="text-xs font-medium text-ink/70">{{ c.name }}</h3>
+            <span class="text-xs text-ink/65">{{ scope.filter((t) => t.column === c.id).length }}</span>
             <svg v-if="c.status === 'done'" viewBox="0 0 16 16" class="h-3.5 w-3.5 text-moss" fill="none" stroke="currentColor" stroke-width="2" aria-label="Done column"><path d="m3.5 8.5 3 3 6-7" /></svg>
-            <span class="ml-auto font-mono text-[10.5px] text-ink/45" :title="`${points(scope.filter((t) => t.column === c.id))} story points`">{{ points(scope.filter((t) => t.column === c.id)) }} pt</span>
+            <span class="ml-auto text-xs text-ink/65" :title="`${points(scope.filter((t) => t.column === c.id))} story points`">{{ points(scope.filter((t) => t.column === c.id)) }} pt</span>
           </div>
 
           <template v-for="lane in lanes" :key="lane.key">
             <!-- lane header -->
             <div v-if="swim !== 'none'" class="col-span-full mt-3 flex min-w-0 items-center gap-2 border-b border-ink/10 bg-paper px-1 py-1.5">
               <button type="button" class="flex min-w-0 items-center gap-2 text-left text-sm" :aria-expanded="!collapsed.has(lane.key)" @click="toggleLane(lane.key)">
-                <svg viewBox="0 0 12 12" class="h-3 w-3 shrink-0 text-ink/50 transition" :class="collapsed.has(lane.key) ? '-rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+                <svg viewBox="0 0 12 12" class="h-3 w-3 shrink-0 text-ink/65 transition" :class="collapsed.has(lane.key) ? '-rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
                 <TypeIcon v-if="lane.item" :type="lane.item.type" />
                 <Avatar v-else-if="lane.person" :name="lane.person" :size="20" />
                 <span class="truncate font-medium" :style="lane.item ? { color: swatch(lane.item.id) } : {}">{{ lane.label }}</span>
-                <span class="shrink-0 text-xs text-ink/50">{{ lane.tasks.length }} issue{{ lane.tasks.length === 1 ? '' : 's' }}</span>
+                <span class="shrink-0 text-xs text-ink/65">{{ lane.tasks.length }} issue{{ lane.tasks.length === 1 ? '' : 's' }}</span>
               </button>
               <button v-if="lane.item" type="button" class="ml-1 shrink-0 text-xs text-river hover:underline" @click="ws.go(lane.item)">Open</button>
             </div>
@@ -229,10 +229,10 @@ const dropLine = (lane: Lane, column: number, index: number) =>
           </template>
         </div>
       </div>
-      <p v-if="!scope.length" class="text-center text-sm text-ink/55">
+      <p v-if="!scope.length" class="text-center text-sm text-ink/65">
         {{ f.active.value ? 'No issues match these filters.' : sprintMode ? 'This sprint has no issues yet. Add some from the backlog.' : 'No issues yet. Create one to get started.' }}
       </p>
-      <p v-if="!sprintMode" class="text-xs text-ink/50">Issues finished more than {{ RECENT_DONE_DAYS }} days ago are hidden from the board. Find them in the list view.</p>
+      <p v-if="!sprintMode" class="text-xs text-ink/65">Issues finished more than {{ RECENT_DONE_DAYS }} days ago are hidden from the board. Find them in the list view.</p>
     </template>
   </div>
 </template>

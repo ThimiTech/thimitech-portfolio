@@ -25,8 +25,8 @@ async function stack() {
     const marks = gsap.utils.toArray<HTMLElement>('.at')
     gsap.utils.toArray<HTMLElement>('.plate').slice(0, -1).forEach((plate, i) => {
       gsap.to(plate, {
-        scale: 0.93,
-        filter: 'brightness(0.4)',
+        scale: 0.95,
+        opacity: 0.45,
         ease: 'none',
         scrollTrigger: { trigger: marks[i + 1], start: 'top 90%', end: 'top 15%', scrub: true },
       })
@@ -43,19 +43,13 @@ onBeforeUnmount(() => ctx?.revert())
   <section id="projects" ref="root" class="work" aria-labelledby="projects-title">
     <div class="wrap">
       <header class="lead">
-        <div>
-          <p class="kicker">Altitude 120 m · field notes</p>
-          <h2 id="projects-title">Work you can walk through.</h2>
-        </div>
-        <p>
-          Straight from our delivery workspace: a project appears here the day its team publishes
-          it, with the story, the stack and where it stands.
-        </p>
+        <h2 id="projects-title">Work you can walk through.</h2>
+        <p class="intro">Real projects, published by the teams that built them.</p>
       </header>
 
       <p v-if="casesState === 'failed'" class="state" role="alert">
         We couldn’t load our projects.
-        <button type="button" @click="loadCases">Try again</button>
+        <button type="button" class="link" @click="loadCases">Try again</button>
       </p>
       <p v-else-if="casesState === 'ready' && !cases.length" class="state">Case studies are on their way.</p>
 
@@ -65,17 +59,12 @@ onBeforeUnmount(() => ctx?.revert())
           <article class="slot" :style="{ '--i': i }">
           <RouterLink :to="`/work/${c.slug}`" class="plate" :aria-label="`${c.name}: read the case study`">
             <div class="words">
-              <p class="idx">
-                <span>N° {{ String(i + 1).padStart(2, '0') }}</span>
-                <span>{{ c.key }}</span>
-                <span v-if="year(c)">{{ year(c) }}</span>
-              </p>
               <h3>{{ c.name }}</h3>
               <p v-if="c.tagline" class="text">{{ c.tagline }}</p>
               <ul v-if="c.tech.length" class="tech" aria-label="Built with">
                 <li v-for="t in c.tech.slice(0, 6)" :key="t">{{ t }}</li>
               </ul>
-              <p class="go">Read the case study <span aria-hidden="true">→</span></p>
+              <p class="go"><b>Read the case study</b><span v-if="year(c)">{{ year(c) }}</span></p>
             </div>
             <div class="shot">
               <img v-if="c.cover && !broken.has(c.slug)" :src="c.cover" :alt="''" loading="lazy" @error="broken.add(c.slug)" />
@@ -86,33 +75,22 @@ onBeforeUnmount(() => ctx?.revert())
         </template>
       </div>
 
-      <RouterLink to="/work" class="more">
-        <span>All case studies</span>
-        <span aria-hidden="true">→</span>
-      </RouterLink>
+      <RouterLink v-if="cases.length" to="/work" class="btn">All case studies</RouterLink>
     </div>
   </section>
 </template>
 
 <style scoped>
 .work {
-  padding-block: clamp(72px, 12svh, 128px);
+  padding-block: clamp(72px, 10vw, 140px);
 }
 .lead {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 24px 56px;
-  margin-bottom: clamp(36px, 5vw, 72px);
+  gap: 18px;
+  margin-bottom: clamp(32px, 4vw, 60px);
 }
 .lead h2 {
-  margin: 16px 0 0;
-}
-.lead > p {
   margin: 0;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.6;
-  color: var(--dim);
 }
 
 .at {
@@ -126,49 +104,29 @@ onBeforeUnmount(() => ctx?.revert())
 }
 .plate {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  min-height: min(68svh, 600px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  min-height: min(66svh, 560px);
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: color-mix(in oklab, var(--fg) 5%, var(--bg));
+  border-radius: 16px;
+  background: var(--sheet);
   color: var(--fg);
   text-decoration: none;
   transform-origin: 50% 0;
-  transition: border-color 0.3s ease;
-}
-.plate:hover {
-  border-color: var(--signal);
 }
 .words {
   display: flex;
   flex-direction: column;
-  padding: clamp(22px, 3vw, 48px);
-}
-.idx {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 0;
-  font: 400 11px/1.5 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.idx span:first-child {
-  color: var(--signal);
+  justify-content: center;
+  padding: clamp(24px, 3.4vw, 52px);
 }
 h3 {
-  margin: auto 0 0;
-  padding-top: 28px;
-  font-size: clamp(30px, 4vw, 68px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
 }
 .text {
-  max-width: 44ch;
+  max-width: 40ch;
   margin: 16px 0 0;
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.55;
@@ -177,38 +135,34 @@ h3 {
 .tech {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 22px 0 0;
+  gap: 4px 16px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
-}
-.tech li {
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 400 11px/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
+  font-size: 15px;
+  color: var(--dim);
 }
 .go {
-  margin: 26px 0 0;
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 28px 0 0;
+  color: var(--dim);
 }
-.go span {
-  display: inline-block;
-  margin-left: 6px;
-  color: var(--signal);
-  transition: transform 0.3s ease;
+.go b {
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
-.plate:hover .go span {
-  transform: translateX(6px);
+.plate:hover .go b {
+  text-decoration-thickness: 2px;
 }
 
 .shot {
   position: relative;
   overflow: hidden;
-  border-left: 1px solid var(--line);
 }
 .shot img,
 .shot :deep(canvas),
@@ -219,64 +173,25 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.plate:hover .shot img,
-.plate:hover .shot :deep(canvas),
-.plate:hover .shot :deep(svg) {
-  transform: scale(1.04);
-}
-
-.more {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: clamp(8px, 2vw, 24px);
-  padding-block: clamp(18px, 2.2vw, 30px);
-  border-block: 1px solid var(--line);
-  font-size: clamp(24px, 3vw, 46px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  color: var(--fg);
-  text-decoration: none;
-  transition: padding 0.3s ease, color 0.3s ease;
-}
-.more:hover {
-  padding-inline: 16px;
-  color: var(--signal);
 }
 
 .state {
   margin: 0 0 32px;
+  font-size: 18px;
   color: var(--dim);
 }
 .state button {
   margin-left: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--signal);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 @media (max-width: 860px) {
-  .lead {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .plate {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
   .shot {
     order: -1;
-    aspect-ratio: 16 / 9;
-    border-left: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  h3 {
-    padding-top: 18px;
+    aspect-ratio: 16 / 10;
   }
 }
 /* Short screens can't hold a whole plate: let the deck scroll as a plain list. */

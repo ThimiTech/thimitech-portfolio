@@ -59,11 +59,11 @@ function go(t: string, query: Record<string, string> = {}) {
 
 <template>
   <div>
-    <PageHeader eyebrow="Administration · Books" title="Finance"
+    <PageHeader title="Finance"
       description="Bank and cash books, payroll with SSF and TDS, staff claims, VAT bills, invoices, and everything your CA needs.">
       <template #actions>
         <label class="sr-only" for="fin-fy">Fiscal year</label>
-        <select id="fin-fy" v-model="fiscalYear" class="input w-auto font-mono text-sm" :disabled="loading">
+        <select id="fin-fy" v-model="fiscalYear" class="input w-auto text-sm" :disabled="loading">
           <option v-for="y in years" :key="y.name" :value="y.name">FY {{ y.name }}{{ y.closed ? ' · closed' : '' }}</option>
         </select>
       </template>

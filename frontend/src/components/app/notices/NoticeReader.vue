@@ -61,21 +61,21 @@ async function remove() {
       <div class="flex flex-wrap items-center gap-2">
         <StatusPill :status="notice.category" :label="CATEGORY_LABEL[notice.category]" />
         <StatusPill v-if="notice.status !== 'published'" :status="notice.status" />
-        <span v-if="notice.pinned" class="font-mono text-[10.5px] tracking-wide text-flag uppercase">⚑ Pinned</span>
-        <span class="font-mono text-[10.5px] tracking-wide text-ink/50 uppercase">
+        <span v-if="notice.pinned" class="text-xs text-flag">⚑ Pinned</span>
+        <span class="text-xs text-ink/65">
           {{ notice.department ? `⌖ ${notice.department.name}` : "All staff" }}
         </span>
       </div>
 
-      <div class="flex items-center gap-3 border-y border-dashed border-ink/15 py-3">
+      <div class="flex items-center gap-3 border-y border-ink/15 py-3">
         <Avatar v-if="notice.author" :name="notice.author.full_name" :photo="notice.author.photo" :size="36" />
         <div class="min-w-0">
           <p class="text-sm text-ink">{{ notice.author?.full_name ?? "Unknown author" }}</p>
-          <p class="readout text-[11px] text-ink/50">
+          <p class="readout text-xs text-ink/65">
             <time :datetime="notice.publish_at">{{ fmtAbs(notice.publish_at) }} NPT</time>
             · {{ fmtRel(notice.publish_at, now) }}
           </p>
-          <p v-if="notice.expires_at" class="readout text-[11px] text-ink/45">
+          <p v-if="notice.expires_at" class="readout text-xs text-ink/65">
             Expires <time :datetime="notice.expires_at">{{ fmtAbs(notice.expires_at) }}</time>
           </p>
         </div>
@@ -88,13 +88,13 @@ async function remove() {
         type="button"
         :disabled="downloading"
         :aria-busy="downloading"
-        class="flex w-full items-center gap-3 rounded-lg border border-dashed border-ink/20 px-3 py-2.5 text-left text-sm text-river hover:border-river hover:bg-panel/50 focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none disabled:opacity-60"
+        class="flex w-full items-center gap-3 rounded-lg border border-ink/20 px-3 py-2.5 text-left text-sm text-river hover:border-river hover:bg-panel/50 focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none disabled:opacity-60"
         @click="download"
       >
         <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7" />
         </svg>
-        <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ notice.attachment_name ?? "Attachment" }}</span>
+        <span class="min-w-0 flex-1 truncate text-xs">{{ notice.attachment_name ?? "Attachment" }}</span>
         <span class="ledger-label shrink-0">{{ downloading ? "Fetching…" : "Download" }}</span>
       </button>
 
@@ -104,7 +104,7 @@ async function remove() {
     <template v-if="notice?.can_edit" #footer>
       <div class="flex w-full flex-wrap items-center justify-between gap-2">
         <button type="button" class="btn-ghost btn-sm" @click="emit('readers', notice)">
-          Readers<span v-if="notice.read_count !== null" class="readout text-ink/50">· {{ notice.read_count }}</span>
+          Readers<span v-if="notice.read_count !== null" class="readout text-ink/65">· {{ notice.read_count }}</span>
         </button>
         <div class="flex flex-wrap gap-2">
           <template v-if="confirming">

@@ -201,20 +201,20 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
 
 <template>
   <Modal :open="!!ws.issueKey" :title="task ? `${task.key} · ${task.title}` : ws.issueKey" width="max-w-6xl" :before-close="beforeClose" @close="ws.closeIssue()">
-    <div v-if="!task" class="py-10 text-center text-sm text-ink/60">
+    <div v-if="!task" class="py-10 text-center text-sm text-ink/70">
       {{ ws.loading ? 'Loading issue…' : `${ws.issueKey} isn’t in this project, or you can’t see it.` }}
     </div>
     <div v-else class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <!-- main column -->
       <div class="min-w-0">
-        <nav aria-label="Issue hierarchy" class="flex min-w-0 flex-wrap items-center gap-1 text-xs text-ink/60">
+        <nav aria-label="Issue hierarchy" class="flex min-w-0 flex-wrap items-center gap-1 text-xs text-ink/70">
           <template v-for="a in trail" :key="a.id">
             <button type="button" class="inline-flex max-w-[14rem] min-w-0 items-center gap-1 rounded px-1 py-0.5 hover:bg-panel hover:text-ink" @click="ws.go(a)">
               <TypeIcon :type="a.type" :size="14" /><span class="truncate">{{ a.title }}</span>
             </button>
             <span aria-hidden="true">/</span>
           </template>
-          <span class="inline-flex items-center gap-1 px-1"><TypeIcon :type="task.type" :size="14" /><span class="font-mono">{{ task.key }}</span></span>
+          <span class="inline-flex items-center gap-1 px-1"><TypeIcon :type="task.type" :size="14" /><span class="">{{ task.key }}</span></span>
         </nav>
 
         <input
@@ -244,7 +244,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
           <button v-if="manage && childTypes.length" type="button" class="btn-ghost btn-sm" @click="ws.openCreate({ type: childTypes[0], parent: task.id, sprint: task.type === 'story' ? task.sprint : null })">
             + Add {{ TYPE_META[childTypes[0]!].label.toLowerCase() }}
           </button>
-          <RouterLink v-if="isContainer" :to="ws.pathOf(task)" class="btn-ghost btn-sm">Open {{ TYPE_META[task.type].label.toLowerCase() }} page →</RouterLink>
+          <RouterLink v-if="isContainer" :to="ws.pathOf(task)" class="btn-ghost btn-sm">Open {{ TYPE_META[task.type].label.toLowerCase() }} page</RouterLink>
           <button type="button" class="btn-ghost btn-sm" @click="copyLink">Copy link</button>
         </div>
 
@@ -259,10 +259,10 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
             <div class="flex items-center gap-2">
               <button type="button" class="btn-ink btn-sm" @click="commitDesc">Save</button>
               <button type="button" class="btn-ghost btn-sm" @click="editingDesc = false">Cancel</button>
-              <span class="ml-auto text-[11px] text-ink/50">Markdown · Ctrl+Enter saves</span>
+              <span class="ml-auto text-xs text-ink/65">Markdown · Ctrl+Enter saves</span>
             </div>
           </div>
-          <button v-else-if="!task.description && manage" type="button" class="w-full rounded-md border border-dashed border-ink/20 px-3 py-4 text-left text-sm text-ink/50 hover:bg-panel/50" @click="editDesc">
+          <button v-else-if="!task.description && manage" type="button" class="w-full rounded-md border border-ink/20 px-3 py-4 text-left text-sm text-ink/65 hover:bg-panel/50" @click="editDesc">
             Add a description…
           </button>
           <MarkdownView v-else :source="task.description" empty="No description." />
@@ -274,12 +274,12 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
             <h3 id="iss-children" class="text-sm font-semibold">{{ isContainer ? 'Contents' : 'Child issues' }}</h3>
             <template v-if="progress && progress.total">
               <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"><span class="block h-full rounded-full bg-moss" :style="{ width: `${progress.percent}%` }" /></span>
-              <span class="readout text-xs text-ink/60">{{ progress.percent }}% done</span>
+              <span class="readout text-xs text-ink/70">{{ progress.percent }}% done</span>
             </template>
           </div>
           <ul class="divide-y divide-ink/5 overflow-hidden rounded-lg border border-ink/10">
             <li v-for="k in kids" :key="k.id" class="cursor-pointer hover:bg-panel/40"><IssueRow :task="k" :show-parent="false" /></li>
-            <li v-if="!kids.length && !manage" class="px-3 py-3 text-sm text-ink/55">Nothing here yet.</li>
+            <li v-if="!kids.length && !manage" class="px-3 py-3 text-sm text-ink/65">Nothing here yet.</li>
           </ul>
           <InlineCreate class="mt-1" :types="childTypes" :defaults="{ parent: task.id, sprint: task.type === 'story' ? task.sprint : null }" :label="`Create ${childTypes.map((t) => TYPE_META[t].label.toLowerCase()).join(' / ')}`" />
         </section>
@@ -302,9 +302,9 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
                   class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
                   @click="addBlocker(o), close()"
                 >
-                  <TypeIcon :type="o.type" /><span class="font-mono text-[11px] text-ink/55">{{ o.key }}</span><span class="truncate">{{ o.title }}</span>
+                  <TypeIcon :type="o.type" /><span class="text-xs text-ink/65">{{ o.key }}</span><span class="truncate">{{ o.title }}</span>
                 </button>
-                <p v-if="!blockerOptions.length" class="px-3 py-2 text-sm text-ink/55">No matching issues.</p>
+                <p v-if="!blockerOptions.length" class="px-3 py-2 text-sm text-ink/65">No matching issues.</p>
               </template>
             </Dropdown>
           </div>
@@ -314,10 +314,10 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
               <ul class="divide-y divide-ink/5 rounded-lg border border-ink/10">
                 <li v-for="b in blockers" :key="b.id" class="flex items-center gap-2 px-3 py-1.5">
                   <TypeIcon :type="b.type" />
-                  <button type="button" class="font-mono text-[11px] text-ink/60 hover:underline" @click="ws.go(b)">{{ b.key }}</button>
+                  <button type="button" class="text-xs text-ink/70 hover:underline" @click="ws.go(b)">{{ b.key }}</button>
                   <button type="button" class="min-w-0 flex-1 truncate text-left hover:text-river" @click="ws.go(b)">{{ b.title }}</button>
-                  <span class="rounded px-1.5 py-0.5 font-mono text-[10px] uppercase" :class="CATEGORY_META[categoryOf(b.status)].lozenge">{{ CATEGORY_META[categoryOf(b.status)].label }}</span>
-                  <button v-if="manage" type="button" class="px-1 text-ink/45 hover:text-rust" :aria-label="`Remove link to ${b.key}`" @click="dropBlocker(b)">✕</button>
+                  <span class="rounded px-1.5 py-0.5 text-xs" :class="CATEGORY_META[categoryOf(b.status)].lozenge">{{ CATEGORY_META[categoryOf(b.status)].label }}</span>
+                  <button v-if="manage" type="button" class="px-1 text-ink/65 hover:text-rust" :aria-label="`Remove link to ${b.key}`" @click="dropBlocker(b)">✕</button>
                 </li>
               </ul>
             </div>
@@ -326,7 +326,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
               <ul class="divide-y divide-ink/5 rounded-lg border border-ink/10">
                 <li v-for="b in blocking" :key="b.id" class="flex items-center gap-2 px-3 py-1.5">
                   <TypeIcon :type="b.type" />
-                  <button type="button" class="font-mono text-[11px] text-ink/60 hover:underline" @click="ws.go(b)">{{ b.key }}</button>
+                  <button type="button" class="text-xs text-ink/70 hover:underline" @click="ws.go(b)">{{ b.key }}</button>
                   <button type="button" class="min-w-0 flex-1 truncate text-left hover:text-river" @click="ws.go(b)">{{ b.title }}</button>
                 </li>
               </ul>
@@ -358,7 +358,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
                 role="tab"
                 :aria-selected="tab === t"
                 class="rounded-full px-2.5 py-1 capitalize"
-                :class="tab === t ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'"
+                :class="tab === t ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'"
                 @click="(tab = t), task && t === 'history' && loadActivity(task.id)"
               >
                 {{ t }}<span v-if="t === 'comments' && comments.length"> · {{ comments.length }}</span>
@@ -379,27 +379,27 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
                 </div>
               </div>
             </form>
-            <p v-if="!comments.length" class="text-sm text-ink/55">No comments yet.</p>
+            <p v-if="!comments.length" class="text-sm text-ink/65">No comments yet.</p>
             <article v-for="c in comments" :key="c.id" class="mb-4 flex gap-3">
               <Avatar :name="c.author_name" :size="30" />
               <div class="min-w-0 flex-1">
                 <p class="text-xs">
                   <span class="font-medium">{{ c.author_name }}</span>
-                  <time class="ml-2 text-ink/50" :datetime="c.created_at" :title="fmt(c.created_at)">{{ ago(c.created_at) }}</time>
-                  <button v-if="c.author === ws.me || manage" type="button" class="ml-2 text-ink/45 hover:text-rust" @click="deleteComment(c)">Delete</button>
+                  <time class="ml-2 text-ink/65" :datetime="c.created_at" :title="fmt(c.created_at)">{{ ago(c.created_at) }}</time>
+                  <button v-if="c.author === ws.me || manage" type="button" class="ml-2 text-ink/65 hover:text-rust" @click="deleteComment(c)">Delete</button>
                 </p>
                 <MarkdownView class="mt-1" :source="c.body" />
               </div>
             </article>
           </template>
           <ol v-else class="grid grid-cols-1 gap-3">
-            <li v-if="!history.length" class="text-sm text-ink/55">No history recorded yet. Changes made from now on appear here.</li>
+            <li v-if="!history.length" class="text-sm text-ink/65">No history recorded yet. Changes made from now on appear here.</li>
             <li v-for="a in history" :key="a.id" class="flex gap-3 text-sm">
               <Avatar :name="a.actor_name || 'Someone'" :size="26" />
               <div class="min-w-0 flex-1">
-                <p><span class="font-medium">{{ a.actor_name || 'Someone' }}</span> {{ describe(a).verb }} <time class="ml-1 text-xs text-ink/50" :title="fmt(a.at)">{{ ago(a.at) }}</time></p>
+                <p><span class="font-medium">{{ a.actor_name || 'Someone' }}</span> {{ describe(a).verb }} <time class="ml-1 text-xs text-ink/65" :title="fmt(a.at)">{{ ago(a.at) }}</time></p>
                 <p v-if="describe(a).old || describe(a).new" class="mt-0.5 flex min-w-0 flex-wrap items-center gap-2 text-xs">
-                  <span class="max-w-[45%] truncate rounded bg-ink/[0.06] px-1.5 py-0.5 text-ink/65 line-through decoration-ink/30">{{ describe(a).old }}</span>
+                  <span class="max-w-[45%] truncate rounded bg-ink/[0.06] px-1.5 py-0.5 text-ink/70 line-through decoration-ink/30">{{ describe(a).old }}</span>
                   <span aria-hidden="true">→</span><span class="sr-only">to</span>
                   <span class="max-w-[45%] truncate rounded bg-river/10 px-1.5 py-0.5">{{ describe(a).new }}</span>
                 </p>
@@ -415,7 +415,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
           <StatusMenu :task="task" size="md" />
           <Dropdown v-if="manage" label="More actions" :width="190" align="right">
             <template #trigger="{ toggle, open }">
-              <button type="button" class="ml-1 rounded-md px-2 py-1.5 text-ink/60 hover:bg-panel" aria-label="More actions" aria-haspopup="menu" :aria-expanded="open" @click="toggle">•••</button>
+              <button type="button" class="ml-1 rounded-md px-2 py-1.5 text-ink/70 hover:bg-panel" aria-label="More actions" aria-haspopup="menu" :aria-expanded="open" @click="toggle">•••</button>
             </template>
             <template #default="{ close }">
               <button type="button" role="menuitem" class="block w-full px-3 py-1.5 text-left hover:bg-panel focus-visible:bg-panel focus-visible:outline-none" @click="close(), copyLink()">Copy link</button>
@@ -428,7 +428,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
 
         <dl class="mt-4 rounded-xl border border-ink/10 text-sm">
           <p class="border-b border-ink/10 px-4 py-2.5 text-xs font-semibold">Details</p>
-          <div class="grid grid-cols-1 gap-0.5 px-4 py-2 [&>div]:grid [&>div]:min-h-9 [&>div]:grid-cols-[6.5rem_minmax(0,1fr)] [&>div]:items-center [&>div]:gap-2 [&_dt]:text-xs [&_dt]:text-ink/55">
+          <div class="grid grid-cols-1 gap-0.5 px-4 py-2 [&>div]:grid [&>div]:min-h-9 [&>div]:grid-cols-[6.5rem_minmax(0,1fr)] [&>div]:items-center [&>div]:gap-2 [&_dt]:text-xs [&_dt]:text-ink/65">
             <div>
               <dt>Assignee</dt>
               <dd><PersonMenu :value="task.assignee" :disabled="!manage" show-name :size="24" @change="(id) => save({ assignee: id })" /></dd>
@@ -501,10 +501,10 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
               <dd class="flex min-w-0 flex-wrap items-center gap-1 py-1">
                 <span v-for="l in task.labels" :key="l" class="inline-flex max-w-full items-center gap-1 rounded border border-ink/15 px-1.5 py-0.5 text-xs">
                   <span class="truncate">{{ l }}</span>
-                  <button v-if="manage" type="button" class="text-ink/45 hover:text-rust" :aria-label="`Remove label ${l}`" @click="dropLabel(l)">✕</button>
+                  <button v-if="manage" type="button" class="text-ink/65 hover:text-rust" :aria-label="`Remove label ${l}`" @click="dropLabel(l)">✕</button>
                 </span>
                 <input v-if="manage && task.labels.length < 12" v-model="labelDraft" class="min-w-16 flex-1 bg-transparent py-0.5 text-xs outline-none placeholder:text-ink/40" placeholder="+ label" maxlength="40" aria-label="Add label" @keydown.enter.prevent="addLabel" @keydown="(e: KeyboardEvent) => e.key === ',' && (e.preventDefault(), addLabel())" @blur="labelDraft.trim() && addLabel()" />
-                <span v-if="!manage && !task.labels.length" class="text-ink/50">None</span>
+                <span v-if="!manage && !task.labels.length" class="text-ink/65">None</span>
               </dd>
             </div>
             <div>
@@ -533,10 +533,10 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
             </div>
           </div>
         </dl>
-        <p class="mt-3 px-1 text-[11px] leading-relaxed text-ink/50">
+        <p class="mt-3 px-1 text-xs leading-relaxed text-ink/65">
           Created {{ fmt(task.created_at) }}<br />Updated {{ task.updated_at ? ago(task.updated_at) : '' }}
         </p>
-        <p v-if="!manage" class="mt-3 rounded-lg bg-panel/60 px-3 py-2 text-xs text-ink/65">
+        <p v-if="!manage" class="mt-3 rounded-lg bg-panel/60 px-3 py-2 text-xs text-ink/70">
           {{ ws.canMove(task) ? 'You can change the status of your own issues. ' : '' }}Ask the project lead to edit other details.
         </p>
       </aside>

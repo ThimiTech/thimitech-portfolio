@@ -20,8 +20,8 @@ function pick(c: Column, close: () => void) {
     <template #trigger="{ toggle, open }">
       <button
         type="button"
-        class="inline-flex max-w-full items-center gap-1 rounded font-mono font-medium uppercase tracking-[0.04em] whitespace-nowrap"
-        :class="[CATEGORY_META[cat].lozenge, size === 'md' ? 'px-2.5 py-1.5 text-[11.5px]' : 'px-1.5 py-0.5 text-[10px]', editable ? 'hover:brightness-95' : 'cursor-default']"
+        class="inline-flex max-w-full items-center gap-1 rounded font-medium whitespace-nowrap"
+        :class="[CATEGORY_META[cat].lozenge, size === 'md' ? 'px-2.5 py-1.5 text-xs' : 'px-1.5 py-0.5 text-xs', editable ? 'hover:brightness-95' : 'cursor-default']"
         :aria-haspopup="editable ? 'menu' : undefined"
         :aria-expanded="editable ? open : undefined"
         :aria-label="`Status: ${current?.name || task.status}${editable ? '. Change status' : ''}`"
@@ -32,7 +32,7 @@ function pick(c: Column, close: () => void) {
       </button>
     </template>
     <template #default="{ close }">
-      <p class="px-3 pt-1.5 pb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink/50">Move to</p>
+      <p class="px-3 pt-1.5 pb-1 text-xs text-ink/65">Move to</p>
       <button
         v-for="c in columns"
         :key="c.id"
@@ -41,8 +41,8 @@ function pick(c: Column, close: () => void) {
         class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-panel focus-visible:bg-panel focus-visible:outline-none"
         @click="pick(c, close)"
       >
-        <span class="rounded px-1.5 py-0.5 font-mono text-[10px] uppercase" :class="CATEGORY_META[categoryOf(c.status)].lozenge">{{ c.name }}</span>
-        <span v-if="c.id === task.column" class="ml-auto text-xs text-ink/50">current</span>
+        <span class="rounded px-1.5 py-0.5 text-xs" :class="CATEGORY_META[categoryOf(c.status)].lozenge">{{ c.name }}</span>
+        <span v-if="c.id === task.column" class="ml-auto text-xs text-ink/65">current</span>
       </button>
     </template>
   </Dropdown>

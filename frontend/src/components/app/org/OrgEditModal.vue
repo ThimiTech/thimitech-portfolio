@@ -156,8 +156,8 @@ const title = computed(() => (props.mode === "profile" ? "Edit organization prof
               v-for="(d, i) in WEEKDAYS"
               :key="d"
               type="button"
-              class="min-w-12 rounded-lg border px-3 py-2 font-mono text-xs uppercase transition-colors focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
-              :class="policy.weekend_days.includes(i) ? 'border-flag bg-flag/10 text-flag' : 'border-ink/15 text-ink/60 hover:bg-panel'"
+              class="min-w-12 rounded-lg border px-3 py-2 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+              :class="policy.weekend_days.includes(i) ? 'border-flag bg-flag/10 text-flag' : 'border-ink/15 text-ink/70 hover:bg-panel'"
               :aria-pressed="policy.weekend_days.includes(i)"
               :aria-label="WEEKDAYS_LONG[i]"
               @click="toggleDay(i)"
@@ -165,7 +165,7 @@ const title = computed(() => (props.mode === "profile" ? "Edit organization prof
               {{ d }}<span v-if="policy.weekend_days.includes(i)" aria-hidden="true"> ✕</span>
             </button>
           </div>
-          <p class="mt-2 text-xs" :class="fe.weekend_days ? 'text-rust' : 'text-ink/50'">
+          <p class="mt-2 text-xs" :class="fe.weekend_days ? 'text-rust' : 'text-ink/65'">
             {{ fe.weekend_days ?? "Weekend days are skipped when counting leave and marking absentees." }}
           </p>
         </fieldset>

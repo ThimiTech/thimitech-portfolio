@@ -16,7 +16,7 @@ function onClick(e: MouseEvent) {
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -- sanitized by DOMPurify in renderMarkdown -->
   <div v-if="source.trim()" class="md" @click="onClick" v-html="html" />
-  <p v-else class="text-sm text-ink/50">{{ empty || 'Nothing written yet.' }}</p>
+  <p v-else class="text-sm text-ink/65">{{ empty || 'Nothing written yet.' }}</p>
 </template>
 <style>
 .md { line-height: 1.7; font-size: 0.9rem; overflow-wrap: anywhere; }

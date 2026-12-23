@@ -74,9 +74,9 @@ function bars(values: number[]) {
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex gap-1" role="group" aria-label="Time range">
         <button v-for="r in RANGES" :key="r.h" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r.h"
-          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
+          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
       </div>
-      <label class="flex items-center gap-2 text-xs text-ink/60">
+      <label class="flex items-center gap-2 text-xs text-ink/70">
         <span class="sr-only sm:not-sr-only">Service</span>
         <select v-model="unit" class="input w-auto max-w-[16rem] py-1 text-xs">
           <option value="">All services</option>
@@ -88,7 +88,7 @@ function bars(values: number[]) {
     </div>
 
     <p v-if="error" class="rounded-xl border border-rust/30 bg-rust/5 px-4 py-3 text-sm text-rust" role="alert">{{ error }}</p>
-    <p v-if="!data && !error" class="py-16 text-center text-sm text-ink/50" role="status">Reading the service logs…</p>
+    <p v-if="!data && !error" class="py-16 text-center text-sm text-ink/65" role="status">Reading the service logs…</p>
 
     <template v-if="data">
       <p v-if="!data.available" class="rounded-xl border border-contour/40 bg-contour/10 px-4 py-3 text-sm text-contour-ink" role="status">
@@ -101,7 +101,7 @@ function bars(values: number[]) {
             <h2 id="er-overview" class="font-medium">
               <span class="readout">{{ count(data.total) }}</span> error lines in {{ data.groups.length }} kinds
             </h2>
-            <span class="text-xs text-ink/50">from {{ count(data.scanned) }} journal lines<template v-if="data.truncated"> (the newest only: narrow the range or pick a service for more)</template></span>
+            <span class="text-xs text-ink/65">from {{ count(data.scanned) }} journal lines<template v-if="data.truncated"> (the newest only: narrow the range or pick a service for more)</template></span>
           </div>
           <div class="panel-body grid gap-4">
             <div v-if="data.units.length" class="flex flex-wrap gap-2" role="group" aria-label="Errors per service">
@@ -118,18 +118,18 @@ function bars(values: number[]) {
         </section>
 
         <section class="panel" aria-labelledby="er-groups">
-          <h2 id="er-groups" class="panel-head font-medium">Grouped errors <span class="text-xs font-normal text-ink/50">· newest first · open one for the full message and the lines before it</span></h2>
-          <ul class="divide-y divide-dashed divide-ink/10">
+          <h2 id="er-groups" class="panel-head font-medium">Grouped errors <span class="text-xs font-normal text-ink/65">· newest first · open one for the full message and the lines before it</span></h2>
+          <ul class="divide-y divide-ink/10">
             <li v-for="g in groups" :key="`${g.unit}|${g.key}`">
               <details class="group">
                 <summary class="grid cursor-pointer gap-1 px-4 py-2.5 hover:bg-panel/50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:px-5">
                   <span class="flex items-center gap-2">
                     <span class="readout min-w-10 rounded-full bg-ink/[0.06] px-2 text-center text-xs font-semibold text-ink">×{{ count(g.count) }}</span>
-                    <span class="rounded-full border px-2 text-[11px] leading-5" :class="level(g).cls">{{ level(g).label }}</span>
+                    <span class="rounded-full border px-2 text-xs leading-5" :class="level(g).cls">{{ level(g).label }}</span>
                   </span>
                   <span class="min-w-0">
                     <span class="block truncate font-mono text-xs text-ink" :title="g.key">{{ g.key }}</span>
-                    <span class="block text-[11px] text-ink/50">
+                    <span class="block text-xs text-ink/65">
                       <span class="font-mono">{{ g.unit }}</span><template v-if="g.project"> · {{ g.project }}</template>
                       · last {{ ago(g.last) }}<span v-if="recent(g)" class="font-medium text-rust"> · happening now</span>
                       <template v-if="g.count > 1"> · first {{ ago(g.first) }}</template>
@@ -142,17 +142,17 @@ function bars(values: number[]) {
                 </summary>
                 <div class="grid gap-2 px-4 pb-4 sm:px-5">
                   <div v-if="g.context.length">
-                    <p class="mb-1 text-[11px] text-ink/50">Lines before it (latest occurrence)</p>
-                    <pre class="max-h-64 overflow-auto rounded-lg border border-ink/10 bg-panel/50 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink/60">{{ g.context.join("\n") }}</pre>
+                    <p class="mb-1 text-xs text-ink/65">Lines before it (latest occurrence)</p>
+                    <pre class="max-h-64 overflow-auto rounded-lg border border-ink/10 bg-panel/50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink/70">{{ g.context.join("\n") }}</pre>
                   </div>
                   <div>
-                    <p class="mb-1 text-[11px] text-ink/50">Latest message</p>
-                    <pre class="max-h-64 overflow-auto rounded-lg border border-rust/20 bg-rust/5 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink">{{ g.sample }}</pre>
+                    <p class="mb-1 text-xs text-ink/65">Latest message</p>
+                    <pre class="max-h-64 overflow-auto rounded-lg border border-rust/20 bg-rust/5 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink">{{ g.sample }}</pre>
                   </div>
                 </div>
               </details>
             </li>
-            <li v-if="!groups.length" class="px-5 py-10 text-center text-sm text-ink/50">
+            <li v-if="!groups.length" class="px-5 py-10 text-center text-sm text-ink/65">
               {{ query ? "No error matches that filter." : "No errors or exceptions in this range." }}
             </li>
           </ul>
@@ -162,18 +162,18 @@ function bars(values: number[]) {
       <section class="panel" aria-labelledby="er-nginx">
         <div class="panel-head flex-wrap">
           <h2 id="er-nginx" class="font-medium">nginx errors</h2>
-          <span class="text-xs text-ink/50">{{ count(data.nginx.total) }} in this range · the web server couldn't reach an app, timed out, or refused a request</span>
+          <span class="text-xs text-ink/65">{{ count(data.nginx.total) }} in this range · the web server couldn't reach an app, timed out, or refused a request</span>
         </div>
-        <ul v-if="data.nginx.groups.length" class="divide-y divide-dashed divide-ink/10">
+        <ul v-if="data.nginx.groups.length" class="divide-y divide-ink/10">
           <li v-for="n in data.nginx.groups" :key="`${n.host}|${n.message}`" class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-5 py-2 text-xs">
             <span class="readout w-12 shrink-0 font-semibold text-ink">×{{ count(n.count) }}</span>
             <span class="font-mono text-ink/70">{{ n.host || "shared log" }}</span>
             <span class="min-w-0 flex-1 break-words font-mono text-ink">{{ n.message }}</span>
           </li>
         </ul>
-        <p v-else class="px-5 py-6 text-center text-xs text-ink/45">None.</p>
+        <p v-else class="px-5 py-6 text-center text-xs text-ink/65">None.</p>
       </section>
-      <p class="text-xs text-ink/50">Read live from the journal of each service listed under Services (whatever an app prints to its error output lands
+      <p class="text-xs text-ink/65">Read live from the journal of each service listed under Services (whatever an app prints to its error output lands
         there). Lines are grouped by service and message with numbers, ids and quoted values collapsed; passwords, tokens and long keys are masked.</p>
     </template>
   </div>

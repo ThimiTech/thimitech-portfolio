@@ -35,7 +35,7 @@ const print = () => window.print();
 <template>
   <div>
     <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-      <RouterLink to="/app/my-pay" class="text-sm text-river hover:text-ink">← My pay</RouterLink>
+      <RouterLink to="/app/my-pay" class="text-sm text-river hover:text-ink">Back to my pay</RouterLink>
       <button v-if="slip" type="button" class="btn-ink btn-sm" @click="print">Print / save as PDF</button>
     </div>
 
@@ -63,9 +63,9 @@ const print = () => window.print();
         <tbody>
           <tr><th scope="row" class="py-2 text-left font-normal text-ink/70">Basic pay</th><td class="readout py-2 text-right">{{ money(slip.basic, slip.currency) }}</td></tr>
           <tr><th scope="row" class="py-2 text-left font-normal text-ink/70">Allowances</th><td class="readout py-2 text-right">{{ money(slip.allowances, slip.currency) }}</td></tr>
-          <tr v-if="slip.earned !== (Number(slip.basic) + Number(slip.allowances)).toFixed(2)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Earned for {{ slip.days_worked }} of {{ slip.working_days }} days<span v-if="slip.attendance && 'working_days' in slip.attendance" class="block text-xs text-ink/50">{{ [slip.attendance.absent && `${slip.attendance.absent} absent`, slip.attendance.unpaid_leave && `${slip.attendance.unpaid_leave} unpaid leave`, slip.attendance.before_joining && `${slip.attendance.before_joining} before joining`].filter(Boolean).join(' · ') }}</span></th><td class="readout py-2 text-right">{{ money(slip.earned, slip.currency) }}</td></tr>
+          <tr v-if="slip.earned !== (Number(slip.basic) + Number(slip.allowances)).toFixed(2)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Earned for {{ slip.days_worked }} of {{ slip.working_days }} days<span v-if="slip.attendance && 'working_days' in slip.attendance" class="block text-xs text-ink/65">{{ [slip.attendance.absent && `${slip.attendance.absent} absent`, slip.attendance.unpaid_leave && `${slip.attendance.unpaid_leave} unpaid leave`, slip.attendance.before_joining && `${slip.attendance.before_joining} before joining`].filter(Boolean).join(' · ') }}</span></th><td class="readout py-2 text-right">{{ money(slip.earned, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.bonus)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Bonus</th><td class="readout py-2 text-right">{{ money(slip.bonus, slip.currency) }}</td></tr>
-          <tr class="border-t border-dashed border-ink/15"><th scope="row" class="py-2 text-left font-medium">Gross pay</th><td class="readout py-2 text-right">{{ money(slip.gross, slip.currency) }}</td></tr>
+          <tr class="border-t border-ink/15"><th scope="row" class="py-2 text-left font-medium">Gross pay</th><td class="readout py-2 text-right">{{ money(slip.gross, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.ssf_employee)"><th scope="row" class="py-2 text-left font-normal text-ink/70">SSF contribution (11%)</th><td class="readout py-2 text-right">− {{ money(slip.ssf_employee, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.tds)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Tax deducted (TDS / SST)</th><td class="readout py-2 text-right">− {{ money(slip.tds, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.deductions)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Other deductions</th><td class="readout py-2 text-right">− {{ money(slip.deductions, slip.currency) }}</td></tr>
@@ -80,13 +80,13 @@ const print = () => window.print();
         <div v-if="slip.payments?.length">
           <dt class="ledger-label">Payments received</dt>
           <dd class="mt-1 space-y-0.5">
-            <p v-for="(p, i) in slip.payments" :key="i"><span class="readout">{{ money(p.amount, slip.currency) }}</span> <span class="text-ink/60">· {{ p.paid_on }} · {{ p.method }}</span></p>
-            <p v-if="slip.status !== 'paid' && Number(slip.balance) > 0" class="text-ink/60">Still to be paid: <span class="readout">{{ money(slip.balance, slip.currency) }}</span></p>
+            <p v-for="(p, i) in slip.payments" :key="i"><span class="readout">{{ money(p.amount, slip.currency) }}</span> <span class="text-ink/70">· {{ p.paid_on }} · {{ p.method }}</span></p>
+            <p v-if="slip.status !== 'paid' && Number(slip.balance) > 0" class="text-ink/70">Still to be paid: <span class="readout">{{ money(slip.balance, slip.currency) }}</span></p>
           </dd>
         </div>
         <div v-if="slip.notes"><dt class="ledger-label">Notes</dt><dd class="mt-1 whitespace-pre-line text-ink/75">{{ slip.notes }}</dd></div>
       </dl>
-      <p class="mt-8 text-xs text-ink/45">Generated from Thimi Tech OS. Amounts are as issued; contact HR about any discrepancy.</p>
+      <p class="mt-8 text-xs text-ink/65">Generated from Thimi Tech OS. Amounts are as issued; contact HR about any discrepancy.</p>
     </article>
   </div>
 </template>

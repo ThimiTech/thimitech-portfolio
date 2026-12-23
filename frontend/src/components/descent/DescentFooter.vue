@@ -1,69 +1,31 @@
 <script setup lang="ts">
-/** The page ends back in the dark: a last call, the site map (profile and recent work from the backend), and the name at full width. */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+/** The page ends back in orbit: a last call, the site map (profile and recent work from the backend), and the Earth's edge. */
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { canAnimate, gsap } from './motion'
+import { canAnimate } from './motion'
 import { useSite } from './site'
 
 const { site, cases } = useSite()
 const year = new Date().getFullYear()
-const root = ref<HTMLElement | null>(null)
-const spot = ref<SVGRadialGradientElement | null>(null)
-const clock = ref('')
-let ctx: gsap.Context | undefined
-let timer: ReturnType<typeof setInterval> | undefined
-
 const socials = computed(() =>
   ([['GitHub', site.value.github], ['LinkedIn', site.value.linkedin], ['YouTube', site.value.youtube], ['Website', site.value.website]] as const).filter(([, url]) => url),
 )
-const tick = () => (clock.value = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kathmandu' }).format(new Date()))
-
-/** The lit patch on the wordmark follows the pointer. */
-function light(e: PointerEvent) {
-  const box = (e.currentTarget as SVGElement).getBoundingClientRect()
-  spot.value?.setAttribute('cx', String(((e.clientX - box.left) / box.width) * 1000))
-}
 const ascend = () => window.scrollTo({ top: 0, behavior: canAnimate ? 'smooth' : 'auto' })
-
-onMounted(() => {
-  tick()
-  timer = setInterval(tick, 30_000)
-  if (!canAnimate || !root.value) return
-  ctx = gsap.context(() => {
-    gsap.from('.wordmark text', {
-      y: 130,
-      ease: 'none',
-      scrollTrigger: { trigger: '.wordmark', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
-    })
-  }, root.value)
-})
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  ctx?.revert()
-})
 </script>
 
 <template>
-  <footer ref="root" class="foot night">
+  <footer class="foot night">
     <div class="wrap">
       <div class="call">
-        <p class="kicker">Next waypoint</p>
-        <p class="big">Somewhere on your map<br />is a problem <em>worth solving.</em></p>
-        <div class="cta">
-          <RouterLink to="/#contact" class="btn btn-solid">Start a project <span aria-hidden="true">→</span></RouterLink>
-          <a :href="`mailto:${site.email}`" class="btn">{{ site.email }}</a>
-        </div>
+        <h2>Somewhere on your map is a problem worth solving.</h2>
+        <RouterLink to="/#contact" class="btn btn-solid">Start a project</RouterLink>
       </div>
 
       <div class="cols">
-        <div class="brand">
+        <div class="about">
           <p class="name">{{ site.name }}</p>
           <p>{{ site.tagline }}</p>
-          <p class="where">
-            <span>{{ site.address }}</span>
-            <span>27.6806° N · 85.3875° E</span>
-            <span v-if="clock"><i aria-hidden="true" /> {{ clock }} in Thimi (GMT +5:45)</span>
-          </p>
+          <p>{{ site.address }}</p>
         </div>
         <nav aria-label="Footer">
           <p class="label">Explore</p>
@@ -76,50 +38,48 @@ onBeforeUnmount(() => {
         <nav aria-label="Recent work">
           <p class="label">Recent work</p>
           <RouterLink v-for="c in cases.slice(0, 4)" :key="c.slug" :to="`/work/${c.slug}`">{{ c.name }}</RouterLink>
-          <RouterLink to="/work">All case studies <span aria-hidden="true">→</span></RouterLink>
+          <RouterLink to="/work">All case studies</RouterLink>
         </nav>
         <div class="reach">
           <p class="label">Reach us</p>
           <a :href="`mailto:${site.email}`">{{ site.email }}</a>
           <a v-if="site.phone" :href="`tel:${site.phone.replace(/\s+/g, '')}`">{{ site.phone }}</a>
-          <a v-for="[name, url] in socials" :key="name" :href="url" target="_blank" rel="noopener">{{ name }} <span aria-hidden="true">↗</span></a>
+          <a v-for="[name, url] in socials" :key="name" :href="url" target="_blank" rel="noopener">{{ name }}<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
+      </div>
+      <div class="legal">
+        <p>© {{ year }} {{ site.name }}</p>
+        <button type="button" class="link" @click="ascend">Back to orbit</button>
       </div>
     </div>
 
-    <!-- Back in orbit: the satellite from the first screen passes over the name. -->
-    <svg class="wordmark" viewBox="0 0 1000 250" aria-hidden="true" @pointermove="light">
+    <!-- The Earth's edge, with a satellite from the first screen passing over it. -->
+    <svg class="limb" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
       <defs>
-        <linearGradient id="df-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.25" stop-color="#f2efe8" stop-opacity="0.9" />
-          <stop offset="1" stop-color="#f2efe8" stop-opacity="0.04" />
-        </linearGradient>
-        <radialGradient id="df-spot" ref="spot" gradientUnits="userSpaceOnUse" cx="760" cy="170" r="240">
-          <stop offset="0" stop-color="#ff5a1f" />
-          <stop offset="1" stop-color="#ff5a1f" stop-opacity="0" />
+        <radialGradient id="df-air" gradientUnits="userSpaceOnUse" cx="720" cy="2480" r="2420">
+          <stop offset="0.965" stop-color="#7aaaff" stop-opacity="0.6" />
+          <stop offset="0.978" stop-color="#588cff" stop-opacity="0.22" />
+          <stop offset="1" stop-color="#588cff" stop-opacity="0" />
         </radialGradient>
-        <clipPath id="df-clip"><rect width="1000" height="250" /></clipPath>
+        <linearGradient id="df-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3c74e2" />
+          <stop offset="0.8" stop-color="#123281" />
+        </linearGradient>
       </defs>
-      <path id="df-orbit" d="M-40 96 Q500 -34 1040 96" class="orbit" />
+      <circle cx="720" cy="2480" r="2420" fill="url(#df-air)" />
+      <circle cx="720" cy="2480" r="2336" fill="url(#df-sea)" />
+      <path id="df-orbit" d="M-60 164 A2440 2440 0 0 1 1500 164" fill="none" />
       <g v-if="canAnimate">
-        <circle r="3.5" class="sat" />
-        <circle r="9" class="sat-ring" />
-        <animateMotion dur="18s" repeatCount="indefinite"><mpath href="#df-orbit" /></animateMotion>
-      </g>
-      <g clip-path="url(#df-clip)">
-        <text x="0" y="238" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#df-fade)">THIMI TECH</text>
-        <text x="0" y="238" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#df-spot)">THIMI TECH</text>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="16s" repeatCount="indefinite" />
+          <path d="M-24-6h17v12h-17zM7-6h17v12h-17z" fill="#5c8dff" />
+          <path d="M-7-1H7v2H-7z" fill="#c9dcff" />
+          <path d="M-4-6h8v12h-8z" fill="#fff" />
+          <path d="M-4-12a4.5 4.5 0 0 0 8 0" fill="none" stroke="#fff" stroke-width="1.6" />
+        </g>
+        <animateMotion dur="34s" repeatCount="indefinite"><mpath href="#df-orbit" /></animateMotion>
       </g>
     </svg>
-
-    <div class="wrap legal">
-      <p>© {{ year }} {{ site.name }} · Built in Thimi, Nepal</p>
-      <p>
-        <RouterLink to="/work">Case studies</RouterLink>
-        <RouterLink to="/">Classic site</RouterLink>
-        <button type="button" @click="ascend">Ascend <span aria-hidden="true">↑</span></button>
-      </p>
-    </div>
   </footer>
 </template>
 
@@ -127,189 +87,84 @@ onBeforeUnmount(() => {
 .foot {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(80px, 11vw, 160px);
-  background:
-    radial-gradient(60% 46% at 76% 100%, rgb(255 90 31 / 0.2), transparent 70%),
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 88px,
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 88px 100%,
-    var(--bg);
+  padding-top: clamp(80px, 9vw, 140px);
 }
-/* the survey grid thins out towards the top */
-.foot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--bg) 0%, transparent 85%);
-  pointer-events: none;
+.call {
+  display: grid;
+  justify-items: start;
+  gap: clamp(24px, 3vw, 40px);
 }
-.foot > * {
-  position: relative;
+.call h2 {
+  max-width: 13em;
+  margin: 0;
 }
-
-.big {
-  margin: 18px 0 0;
-  font-size: clamp(38px, 6.4vw, 108px);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-}
-.big em {
-  font-style: normal;
-  color: var(--signal);
-}
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: clamp(26px, 3.4vw, 48px);
-}
-
 .cols {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
   gap: 40px clamp(20px, 3vw, 56px);
-  margin-top: clamp(64px, 9vw, 130px);
-  padding-top: 36px;
-  border-top: 1px solid var(--line-strong);
+  margin-top: clamp(64px, 8vw, 120px);
 }
 .cols p {
   margin: 0;
 }
-.brand {
+.about {
   display: grid;
   align-content: start;
-  gap: 12px;
-  max-width: 36ch;
+  gap: 8px;
+  max-width: 34ch;
   line-height: 1.55;
   color: var(--dim);
 }
 .name {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--fg);
-}
-.where {
-  display: grid;
-  gap: 4px;
-  margin-top: 8px;
-  font: 400 11.5px/1.6 var(--font-mono);
-  letter-spacing: 0.06em;
-}
-.where i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--signal);
-  animation: beat 2s ease-in-out infinite;
-}
-@keyframes beat {
-  50% {
-    opacity: 0.25;
-  }
 }
 .cols nav,
 .reach {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: 10px;
+  gap: 4px;
 }
-.label {
-  margin-bottom: 8px;
-  font: 400 10.5px/1.6 var(--font-mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.cols .label {
+  margin-bottom: 4px;
+  font-size: 15px;
   color: var(--dim);
 }
 .cols a {
-  font-size: 17px;
+  padding-block: 4px;
   color: var(--fg);
   text-decoration: none;
   overflow-wrap: anywhere;
-  background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.3s ease, color 0.3s ease;
 }
 .cols a:hover {
-  background-size: 100% 1px;
-  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
-
-.wordmark {
-  display: block;
-  width: var(--wrap);
-  margin: clamp(40px, 6vw, 90px) auto 0;
-  overflow: visible;
-}
-.wordmark text {
-  font: 600 200px/1 var(--font-body);
-  letter-spacing: -0.04em;
-}
-.orbit {
-  fill: none;
-  stroke: rgb(242 239 232 / 0.28);
-  stroke-width: 1;
-  stroke-dasharray: 2 7;
-  vector-effect: non-scaling-stroke;
-}
-.sat {
-  fill: var(--signal);
-}
-.sat-ring {
-  fill: none;
-  stroke: var(--signal);
-  stroke-opacity: 0.5;
-}
-
 .legal {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px 32px;
-  padding-block: 22px 30px;
-  border-top: 1px solid var(--line);
-  font: 400 11.5px/1.6 var(--font-mono);
-  letter-spacing: 0.08em;
+  gap: 24px;
+  margin-top: clamp(40px, 5vw, 72px);
+  font-size: 15px;
   color: var(--dim);
 }
 .legal p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
   margin: 0;
 }
-.legal a,
-.legal button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  color: var(--fg);
-  cursor: pointer;
-}
-.legal button span {
-  display: inline-block;
-  color: var(--signal);
-  transition: transform 0.3s ease;
-}
-.legal button:hover span {
-  transform: translateY(-4px);
+.limb {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 17vw, 260px);
 }
 
 @media (max-width: 860px) {
   .cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .brand {
+  .about {
     grid-column: 1 / -1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .where i {
-    animation: none;
   }
 }
 </style>

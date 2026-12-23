@@ -73,13 +73,13 @@ async function submit() {
         id="bulk-holidays"
         v-model="text"
         rows="6"
-        class="input font-mono text-[12.5px]"
+        class="input text-[12.5px]"
         placeholder="2027-01-11, Prithvi Jayanti&#10;2027-01-15, Maghe Sankranti"
         aria-describedby="bulk-help"
         spellcheck="false"
       />
-      <p id="bulk-help" class="text-xs text-ink/50">
-        One holiday per line as <span class="font-mono">YYYY-MM-DD, Name</span>. Dates that already have a holiday are skipped, not overwritten.
+      <p id="bulk-help" class="text-xs text-ink/65">
+        One holiday per line as <span class="">YYYY-MM-DD, Name</span>. Dates that already have a holiday are skipped, not overwritten.
       </p>
     </div>
 
@@ -94,16 +94,16 @@ async function submit() {
       <button type="submit" class="btn-ink btn-sm" :disabled="posting || !parsed.rows.length || !!parsed.problems.length">
         {{ posting ? "Importing…" : `Import ${parsed.rows.length || ""} holiday${parsed.rows.length === 1 ? "" : "s"}` }}
       </button>
-      <span v-if="parsed.rows.length" class="readout text-[11px] text-ink/45">{{ parsed.rows.length }} row(s) ready</span>
+      <span v-if="parsed.rows.length" class="readout text-xs text-ink/65">{{ parsed.rows.length }} row(s) ready</span>
     </div>
 
-    <div v-if="result" class="rounded-lg border border-dashed border-ink/20 px-3 py-2.5 text-sm" role="status">
+    <div v-if="result" class="rounded-lg border border-ink/20 px-3 py-2.5 text-sm" role="status">
       <p>
         <span class="font-medium text-moss">{{ result.created.length }} created</span>
-        <span class="text-ink/40"> · </span>
-        <span :class="result.skipped.length ? 'font-medium text-contour-ink' : 'text-ink/50'">{{ result.skipped.length }} skipped</span>
+        <span class="text-ink/65"> · </span>
+        <span :class="result.skipped.length ? 'font-medium text-contour-ink' : 'text-ink/65'">{{ result.skipped.length }} skipped</span>
       </p>
-      <ul v-if="result.skipped.length" class="mt-1.5 space-y-0.5 text-xs text-ink/60">
+      <ul v-if="result.skipped.length" class="mt-1.5 space-y-0.5 text-xs text-ink/70">
         <li v-for="s in result.skipped" :key="`${s.date}-${s.name}`">
           <span class="readout">{{ s.date }}</span> {{ s.name }} — {{ s.reason }}
         </li>

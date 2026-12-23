@@ -81,14 +81,14 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
   <section aria-labelledby="approvals-heading">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
       <h2 id="approvals-heading" class="ledger-label">Waiting on you</h2>
-      <label v-if="isHR && items.some((r) => r.designated_approver)" class="flex items-center gap-2 text-xs text-ink/65">
+      <label v-if="isHR && items.some((r) => r.designated_approver)" class="flex items-center gap-2 text-xs text-ink/70">
         <input v-model="hrOnly" type="checkbox" class="h-3.5 w-3.5 accent-flag" />
         Only requests routed to HR
       </label>
     </div>
 
     <div v-if="loading" class="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading approvals">
-      <div v-for="i in 2" :key="i" class="h-48 rounded-xl border border-dashed border-ink/15 bg-sheet/60 motion-safe:animate-pulse" />
+      <div v-for="i in 2" :key="i" class="h-48 rounded-xl border border-ink/15 bg-sheet/60 motion-safe:animate-pulse" />
     </div>
 
     <div v-else-if="error" class="panel flex flex-wrap items-center justify-between gap-3 px-5 py-4" role="alert">
@@ -107,7 +107,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
             <Avatar :name="r.user.full_name" :size="36" />
             <div class="min-w-0">
               <p class="truncate font-medium text-ink">{{ r.user.full_name }}</p>
-              <p class="readout truncate text-[11px] text-ink/45">filed {{ fmtStamp(r.created_at) }}</p>
+              <p class="readout truncate text-xs text-ink/65">filed {{ fmtStamp(r.created_at) }}</p>
             </div>
           </div>
           <span class="flex shrink-0 items-center gap-1.5 text-xs text-ink/70">
@@ -119,14 +119,14 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
         <div class="panel-body grid flex-1 gap-3">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <p class="readout text-sm text-ink">
-              {{ fmtRange(r.start_date, r.end_date) }}<span v-if="r.half_day" class="ledger-label ml-1.5 text-[9.5px]">½ day</span>
+              {{ fmtRange(r.start_date, r.end_date) }}<span v-if="r.half_day" class="ledger-label ml-1.5 text-xs">½ day</span>
             </p>
-            <p class="font-display text-2xl leading-none">{{ fmtDays(r.days) }}<span class="ml-1 font-body text-xs text-ink/45">{{ r.days === 1 ? "day" : "days" }}</span></p>
+            <p class="font-display text-2xl leading-none">{{ fmtDays(r.days) }}<span class="ml-1 font-body text-xs text-ink/65">{{ r.days === 1 ? "day" : "days" }}</span></p>
           </div>
 
           <p class="text-sm text-ink/75">“{{ r.reason }}”</p>
 
-          <p class="readout text-[11px] text-ink/50">
+          <p class="readout text-xs text-ink/65">
             {{ balanceLine(r) }}
             <template v-if="isHR && r.designated_approver"> · routed to {{ r.designated_approver.full_name }}</template>
           </p>
@@ -142,7 +142,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
           <p v-if="cardError[r.id]" class="text-xs text-rust" role="alert">{{ cardError[r.id] }}</p>
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-dashed border-ink/15 px-5 py-3">
+        <div class="flex justify-end gap-2 border-t border-ink/15 px-5 py-3">
           <button class="btn-danger btn-sm" :aria-label="`Reject ${r.user.full_name}'s request`" @click="decide(r, 'reject')">Reject</button>
           <button class="btn-primary btn-sm" :aria-label="`Approve ${r.user.full_name}'s request`" @click="decide(r, 'approve')">Approve</button>
         </div>

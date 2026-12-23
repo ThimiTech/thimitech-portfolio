@@ -102,12 +102,12 @@ async function remove(kind: string, id: number) {
       <section class="panel">
         <div class="panel-head">
           <h3 class="font-medium">Milestones</h3>
-          <span class="readout text-xs text-ink/60"
+          <span class="readout text-xs text-ink/70"
             >{{ milestones.filter((m) => m.completed).length }}/{{ milestones.length }}</span
           >
         </div>
         <div class="panel-body">
-          <p v-if="!milestones.length" class="text-sm text-ink/60">
+          <p v-if="!milestones.length" class="text-sm text-ink/70">
             Set a target your team can work toward.
           </p>
           <div v-for="m in milestones" :key="m.id" class="mb-4 flex items-start gap-3">
@@ -117,14 +117,14 @@ async function remove(kind: string, id: number) {
               :checked="m.completed"
               :aria-label="`Complete ${m.title}`"
               :disabled="busy"
-              class="mt-1 accent-ink"
+              class="mt-1 accent-flag"
               @change="toggle(m)"
             />
             <div class="min-w-0 flex-1">
-              <p class="text-sm" :class="m.completed ? 'line-through text-ink/55' : ''">
+              <p class="text-sm" :class="m.completed ? 'line-through text-ink/65' : ''">
                 {{ m.title }}
               </p>
-              <p class="mt-1 text-xs text-ink/60">
+              <p class="mt-1 text-xs text-ink/70">
                 {{ dateLabel(m.due_date) }} · {{ m.completed ? 'Completed' : 'Open' }}
               </p>
             </div>
@@ -154,28 +154,28 @@ async function remove(kind: string, id: number) {
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><h3 class="font-medium">Links, repositories & socials</h3><span class="readout text-xs text-ink/60">{{ links.length }}</span></div>
+        <div class="panel-head"><h3 class="font-medium">Links, repositories & socials</h3><span class="readout text-xs text-ink/70">{{ links.length }}</span></div>
         <div class="panel-body">
-          <p v-if="!links.length" class="text-sm text-ink/60">
+          <p v-if="!links.length" class="text-sm text-ink/70">
             Keep repositories, designs, docs, social pages and live URLs together.
           </p>
           <div v-for="l in grouped" :key="l.id" class="mb-4 flex items-start gap-3">
-            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel font-mono text-[10px] font-medium uppercase text-ink/70" aria-hidden="true">{{ l.kind.slice(0, 2) }}</span>
+            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel text-xs font-medium uppercase text-ink/70" aria-hidden="true">{{ l.kind.slice(0, 2) }}</span>
             <div class="min-w-0 flex-1">
               <a
                 :href="l.url"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="break-words text-sm font-medium hover:text-river"
-                >{{ l.title }} ↗</a
+                >{{ l.title }}</a
               >
               <AccessBadge :level="l.classification" />
-              <p class="mt-0.5 truncate text-[11px] text-ink/55">{{ linkLabel(l.kind) }} · {{ l.url.replace(/^https?:\/\//, '') }}</p>
+              <p class="mt-0.5 truncate text-xs text-ink/65">{{ linkLabel(l.kind) }} · {{ l.url.replace(/^https?:\/\//, '') }}</p>
             </div>
             <button
               v-if="project.can_manage && l.classification === 1"
-              class="rounded-full border px-2 py-0.5 text-[10px]"
-              :class="l.public ? 'border-moss/40 text-moss' : 'border-ink/15 text-ink/50'"
+              class="rounded-full border px-2 py-0.5 text-xs"
+              :class="l.public ? 'border-moss/40 text-moss' : 'border-ink/15 text-ink/65'"
               :aria-pressed="l.public"
               :aria-label="`Show ${l.title} on the public page`"
               :disabled="busy"
@@ -218,7 +218,7 @@ async function remove(kind: string, id: number) {
             ><label class="field"
               ><span class="ledger-label">Access level</span><AccessLevel v-model="link.classification" /></label
             ><label v-if="link.classification === 1" class="flex items-center gap-2 text-sm"
-              ><input v-model="link.public" type="checkbox" class="accent-ink" /> Show on public project page</label
+              ><input v-model="link.public" type="checkbox" class="accent-flag" /> Show on public project page</label
             ><button class="btn-ghost justify-self-start" :disabled="busy">Add link</button>
           </form>
         </div>

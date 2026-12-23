@@ -20,7 +20,7 @@ const looseWork = computed(() => ws.work.filter((t) => !t.parent).length)
 
 <template>
   <div class="grid grid-cols-1 gap-6">
-    <p class="max-w-3xl text-sm text-ink/65">
+    <p class="max-w-3xl text-sm text-ink/70">
       Modules are the big parts of the product. Each holds epics (features), and epics hold the stories, tasks and bugs your team works on.
       Open a module to plan its epics and issues.
     </p>
@@ -38,19 +38,19 @@ const looseWork = computed(() => ws.work.filter((t) => !t.parent).length)
       >
         <div class="flex items-center gap-2">
           <TypeIcon type="module" />
-          <span class="font-mono text-[11px] text-ink/55">{{ m.key }}</span>
+          <span class="text-xs text-ink/65">{{ m.key }}</span>
           <span class="ml-auto"><StatusMenu :task="m" /></span>
         </div>
         <h2 class="mt-3 line-clamp-2 text-lg leading-snug font-medium break-words">
           <RouterLink :to="ws.pathOf(m)" class="group-hover:text-river focus-visible:underline focus-visible:outline-none" @click.stop>{{ m.title }}</RouterLink>
         </h2>
-        <p v-if="m.description" class="mt-1 line-clamp-2 text-sm text-ink/60 break-words">{{ m.description }}</p>
+        <p v-if="m.description" class="mt-1 line-clamp-2 text-sm text-ink/70 break-words">{{ m.description }}</p>
         <div class="mt-auto pt-5">
           <div class="flex h-2 overflow-hidden rounded-full bg-ink/10" role="img" :aria-label="`${stats(m).done} of ${stats(m).total} issues done`">
             <span class="bg-moss" :style="{ width: `${stats(m).total ? (stats(m).done / stats(m).total) * 100 : 0}%` }" />
             <span class="bg-sky" :style="{ width: `${stats(m).total ? (stats(m).progress / stats(m).total) * 100 : 0}%` }" />
           </div>
-          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/60">
+          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/70">
             <span class="readout font-medium text-ink">{{ stats(m).percent }}%</span>
             <span>{{ stats(m).done }}/{{ stats(m).total }} issues</span>
             <span>{{ childCount(m, 'epic') }} epic{{ childCount(m, 'epic') === 1 ? '' : 's' }}</span>
@@ -71,19 +71,19 @@ const looseWork = computed(() => ws.work.filter((t) => !t.parent).length)
         <li v-for="e in looseEpics" :key="e.id">
           <RouterLink :to="ws.pathOf(e)" class="flex min-w-0 items-center gap-3 px-4 py-2.5 text-sm hover:bg-panel/40">
             <TypeIcon type="epic" />
-            <span class="font-mono text-[11px] text-ink/55">{{ e.key }}</span>
+            <span class="text-xs text-ink/65">{{ e.key }}</span>
             <span class="min-w-0 flex-1 truncate">{{ e.title }}</span>
             <span class="hidden w-28 sm:block"><span class="block h-1.5 overflow-hidden rounded-full bg-ink/10"><span class="block h-full bg-moss" :style="{ width: `${stats(e).percent}%` }" /></span></span>
-            <span class="font-mono text-[11px] text-ink/55">{{ stats(e).done }}/{{ stats(e).total }}</span>
+            <span class="text-xs text-ink/65">{{ stats(e).done }}/{{ stats(e).total }}</span>
           </RouterLink>
         </li>
-        <li v-if="looseWork" class="px-4 py-2.5 text-sm text-ink/60">
+        <li v-if="looseWork" class="px-4 py-2.5 text-sm text-ink/70">
           {{ looseWork }} issue{{ looseWork === 1 ? '' : 's' }} without a parent ·
           <RouterLink :to="`${ws.base}/list`" class="text-river hover:underline">see them in the list</RouterLink>
         </li>
       </ul>
     </section>
-    <p class="flex flex-wrap gap-4 text-xs text-ink/50">
+    <p class="flex flex-wrap gap-4 text-xs text-ink/65">
       <span class="flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm" :class="CATEGORY_META.done.bar" />Done</span>
       <span class="flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm" :class="CATEGORY_META.progress.bar" />In progress</span>
     </p>

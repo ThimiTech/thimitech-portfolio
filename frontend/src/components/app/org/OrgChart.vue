@@ -15,14 +15,14 @@ defineProps<{ structure: Structure; orgName: string; meId?: number }>();
         {{ orgName.slice(0, 1) }}
       </span>
       <span class="font-display text-base text-ink">{{ orgName }}</span>
-      <span class="readout text-[11px] text-ink/40">· {{ structure.departments.length }} top-level</span>
+      <span class="readout text-xs text-ink/65">· {{ structure.departments.length }} top-level</span>
     </div>
 
     <ul class="org-tree" :aria-label="`${orgName} departments`">
       <OrgTreeNode v-for="n in structure.departments" :key="n.id" :node="n" :me-id="meId" />
 
       <li v-if="structure.unassigned.length" class="org-branch">
-        <article class="inline-block w-full max-w-xl rounded-xl border border-dashed border-ink/20 p-3.5 sm:p-4" aria-label="Unassigned staff">
+        <article class="inline-block w-full max-w-xl rounded-xl border border-ink/20 p-3.5 sm:p-4" aria-label="Unassigned staff">
           <h3 class="ledger-label">Unassigned · {{ structure.unassigned.length }}</h3>
           <ul class="mt-2.5 flex flex-wrap gap-x-4 gap-y-2">
             <li v-for="m in structure.unassigned" :key="m.id">

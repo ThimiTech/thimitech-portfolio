@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import api from "../api/api";
 import { useAuth } from "../stores/auth";
-import NavBar from "../components/Navbar.vue";
-import Footer from "../components/Footer.vue";
+import PublicPage from "../components/site/PublicPage.vue";
 
 const route = useRoute();
 const { isLoggedIn, openLogin } = useAuth();
 
 const jobId = Number(route.params.jobId);
+
+// What is being applied for. The form still works if this can't be read.
+const job = ref<{ title: string; employment_type: string; description: string } | null>(null);
+onMounted(async () => {
+  try {
+    job.value = (await api.get(`jobs/${jobId}/`)).data;
+  } catch {
+    /* keep the general heading */
+  }
+});
 
 const form = reactive({
   name: "",
@@ -47,7 +56,7 @@ async function submitApplication() {
   error.value = "";
 
   if (!isLoggedIn.value) {
-    error.value = "Please log in to apply for this position.";
+    error.value = "Please sign in to apply for this position.";
     openLogin();
     return;
   }
@@ -75,7 +84,7 @@ async function submitApplication() {
     const err = e as { response?: { status?: number; data?: unknown } };
 
     if (err.response?.status === 401) {
-      error.value = "Your session has expired. Please log in again.";
+      error.value = "Your session has expired. Please sign in again.";
       openLogin();
     } else {
       error.value =
@@ -89,118 +98,120 @@ async function submitApplication() {
 </script>
 
 <template>
-  <div class="studio bg-paper font-body text-ink">
-    <NavBar />
+  <PublicPage>
+    <div class="wrap apply">
+      <div v-if="success" class="sent" role="status">
+        <h1 class="page-title">Application sent</h1>
+        <p class="intro">Thank you for applying. We read every application and reply within two working days.</p>
+        <RouterLink to="/" class="btn btn-solid">Back to home</RouterLink>
+      </div>
 
-    <main class="py-20">
-      <div class="mx-auto max-w-2xl px-6">
-        <RouterLink to="/#hiring" class="text-sm font-medium text-river hover:underline">
-          ← Back to open positions
-        </RouterLink>
+      <template v-else>
+        <header>
+          <RouterLink to="/#hiring" class="link">All open roles</RouterLink>
+          <h1 class="page-title">{{ job?.title ?? "Apply for this position" }}</h1>
+          <p v-if="job" class="type">{{ job.employment_type }}</p>
+          <p v-if="job" class="intro about">{{ job.description }}</p>
+          <p v-else class="intro about">Fill in your details below. We'll get back to you within two working days.</p>
+        </header>
 
-        <div
-          v-if="success"
-          class="mt-10 rounded-2xl border border-river/30 bg-river/5 p-8 text-center"
-        >
-          <h1 class="font-display text-2xl font-semibold text-ink">Application sent</h1>
-          <p class="mt-3 text-ink/65">
-            Thank you for applying. Our team will review your application and get back to you soon.
-          </p>
-          <RouterLink
-            to="/"
-            class="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-paper hover:bg-river"
-          >
-            Back to home
-          </RouterLink>
-        </div>
-
-        <template v-else>
-          <h1 class="mt-6 font-display text-3xl font-semibold text-ink">Apply for this position</h1>
-          <p class="mt-3 text-ink/65">
-            Fill in your details below. We'll get back to you within two working days.
-          </p>
-
-          <div
-            v-if="!isLoggedIn"
-            class="mt-6 flex items-center justify-between gap-4 rounded-lg border border-flag/30 bg-flag/5 px-4 py-3 text-sm"
-          >
-            <span class="text-ink/70">You need to be logged in to submit an application.</span>
-            <button
-              type="button"
-              class="font-medium text-river hover:underline"
-              @click="openLogin"
-            >
-              Log in
-            </button>
+        <div>
+          <div v-if="!isLoggedIn" class="gate">
+            <p>You need an account to apply, so you can follow your application.</p>
+            <button type="button" class="btn btn-small" @click="openLogin">Sign in or register</button>
           </div>
 
-          <form class="mt-10 grid gap-6" @submit.prevent="submitApplication">
-            <label class="grid gap-1.5 text-sm">
-              <span class="font-medium text-ink/70">Full name</span>
-              <input
-                v-model="form.name"
-                type="text"
-                required
-                class="rounded-lg border border-ink/15 px-4 py-2.5 outline-none focus:border-river"
-              />
+          <form @submit.prevent="submitApplication">
+            <label class="f"><span>Full name</span><input v-model="form.name" type="text" required autocomplete="name" /></label>
+            <label class="f"><span>Phone number</span><input v-model="form.phone" type="tel" required maxlength="20" autocomplete="tel" /></label>
+            <label class="f wide"><span>Address</span><input v-model="form.address" type="text" required autocomplete="street-address" /></label>
+            <label class="f wide"><span>Cover letter</span><textarea v-model="form.cover_letter" rows="7" required /></label>
+            <label class="f wide">
+              <span>CV <i>PDF or Word</i></span>
+              <input type="file" accept=".pdf,.doc,.docx" required @change="onFileChange" />
             </label>
-
-            <label class="grid gap-1.5 text-sm">
-              <span class="font-medium text-ink/70">Phone number</span>
-              <input
-                v-model="form.phone"
-                type="tel"
-                required
-                maxlength="20"
-                class="rounded-lg border border-ink/15 px-4 py-2.5 outline-none focus:border-river"
-              />
-            </label>
-
-            <label class="grid gap-1.5 text-sm">
-              <span class="font-medium text-ink/70">Address</span>
-              <input
-                v-model="form.address"
-                type="text"
-                required
-                class="rounded-lg border border-ink/15 px-4 py-2.5 outline-none focus:border-river"
-              />
-            </label>
-
-            <label class="grid gap-1.5 text-sm">
-              <span class="font-medium text-ink/70">Cover letter</span>
-              <textarea
-                v-model="form.cover_letter"
-                rows="6"
-                required
-                class="rounded-lg border border-ink/15 px-4 py-2.5 outline-none focus:border-river"
-              ></textarea>
-            </label>
-
-            <label class="grid gap-1.5 text-sm">
-              <span class="font-medium text-ink/70">CV / Resume</span>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                required
-                class="rounded-lg border border-ink/15 px-4 py-2.5 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-paper"
-                @change="onFileChange"
-              />
-            </label>
-
-            <p v-if="error" class="text-sm text-flag">{{ error }}</p>
-
-            <button
-              type="submit"
-              :disabled="submitting"
-              class="mt-2 w-fit rounded-full bg-ink px-7 py-3 text-sm font-medium text-paper transition-colors hover:bg-river disabled:opacity-50"
-            >
-              {{ submitting ? "Submitting…" : "Submit application" }}
-            </button>
+            <p v-if="error" class="error wide" role="alert">{{ error }}</p>
+            <button type="submit" :disabled="submitting" class="btn btn-solid">{{ submitting ? "Sending…" : "Send application" }}</button>
           </form>
-        </template>
-      </div>
-    </main>
-
-    <Footer />
-  </div>
+        </div>
+      </template>
+    </div>
+  </PublicPage>
 </template>
+
+<style scoped>
+.apply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 40px clamp(32px, 6vw, 96px);
+}
+.page-title {
+  margin-top: 18px;
+  font-size: clamp(36px, 4.4vw, 64px);
+}
+.type {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+.about {
+  margin-top: 14px;
+  white-space: pre-line;
+}
+.sent {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: start;
+  gap: 20px;
+}
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--action) 9%, var(--bg));
+}
+.gate p {
+  margin: 0;
+  max-width: 34ch;
+  line-height: 1.45;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 14px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--action) 12%, var(--bg));
+  font: 600 15px var(--font-body);
+  color: var(--action);
+  cursor: pointer;
+}
+.error {
+  margin: 0;
+  color: var(--error);
+}
+form .btn {
+  justify-self: start;
+}
+@media (max-width: 860px) {
+  .apply,
+  form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  form .btn {
+    justify-self: stretch;
+  }
+}
+</style>

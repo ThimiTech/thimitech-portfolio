@@ -38,22 +38,19 @@ async function send() {
   <section id="contact" class="contact daylight" aria-labelledby="contact-title">
     <div class="wrap grid">
       <div>
-        <p class="kicker">Altitude 0 m · you have landed</p>
-        <h2 id="contact-title">Let’s put it<br />on the map.</h2>
+        <h2 id="contact-title">Let’s put it on the map.</h2>
         <p class="intro">
-          Tell us what you are working on and what data you already have. We will suggest where to
-          start, what it takes, and whether we are the right team for it.
+          Tell us what you are working on and what data you already have. We reply within two
+          working days with where to start and what it takes.
         </p>
         <dl class="details">
-          <div><dt>Write</dt><dd><a :href="`mailto:${site.email}`">{{ site.email }}</a></dd></div>
-          <div v-if="site.phone"><dt>Call</dt><dd><a :href="`tel:${site.phone.replace(/\s+/g, '')}`">{{ site.phone }}</a></dd></div>
-          <div><dt>Studio</dt><dd>{{ site.address }} · GMT +5:45</dd></div>
-          <div><dt>How it goes</dt><dd>Discovery call, scoped proposal, two-week delivery cycles</dd></div>
+          <div><dt>Email</dt><dd><a :href="`mailto:${site.email}`">{{ site.email }}</a></dd></div>
+          <div v-if="site.phone"><dt>Phone</dt><dd><a :href="`tel:${site.phone.replace(/\s+/g, '')}`">{{ site.phone }}</a></dd></div>
+          <div><dt>Studio</dt><dd>{{ site.address }}</dd></div>
         </dl>
       </div>
 
       <div v-if="sent" class="done" role="status">
-        <p class="kicker">Message received</p>
         <p class="done-title">Thank you, {{ form.name.split(' ')[0] }}.</p>
         <p>Someone from the team will reply to {{ form.email }} within two working days.</p>
       </div>
@@ -84,7 +81,7 @@ async function send() {
         </label>
         <p v-if="error" class="err wide" role="alert">{{ error }}</p>
         <button type="submit" class="btn btn-solid wide" :disabled="sending">
-          {{ sending ? 'Sending…' : 'Send message' }} <span aria-hidden="true">→</span>
+          {{ sending ? 'Sending…' : 'Send message' }}
         </button>
       </form>
     </div>
@@ -93,44 +90,36 @@ async function send() {
 
 <style scoped>
 .contact {
-  padding-block: clamp(80px, 12vw, 170px);
-  border-top: 1px solid var(--line);
+  padding-block: clamp(64px, 8.5vw, 124px) clamp(88px, 12vw, 170px);
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(36px, 6vw, 110px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(36px, 6vw, 96px);
 }
 h2 {
-  margin: 16px 0 22px;
+  margin: 0 0 18px;
 }
 .intro {
   max-width: 44ch;
-  margin: 0;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.6;
-  color: var(--dim);
 }
 .details {
   display: grid;
-  gap: 16px;
+  gap: 18px;
   margin: 36px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
 }
-.details dt,
-.f span {
-  font: 400 10.5px/1.6 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.details dt {
+  font-size: 15px;
   color: var(--dim);
 }
 .details dd {
   margin: 2px 0 0;
   font-size: 18px;
+  font-weight: 600;
 }
 .details a {
   color: var(--fg);
+  text-underline-offset: 0.22em;
 }
 
 form {
@@ -138,42 +127,10 @@ form {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   align-self: start;
-  gap: 26px 24px;
-  padding: clamp(22px, 3vw, 44px);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: color-mix(in oklab, var(--fg) 3%, var(--bg));
+  gap: 20px;
 }
 .wide {
   grid-column: 1 / -1;
-}
-.f {
-  display: grid;
-  gap: 6px;
-}
-.f i {
-  font-style: normal;
-  opacity: 0.6;
-}
-.f input,
-.f textarea {
-  width: 100%;
-  padding: 8px 0 10px;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: none;
-  font: inherit;
-  font-size: 19px;
-  color: var(--fg);
-  outline: none;
-  resize: vertical;
-  transition: border-color 0.2s ease;
-}
-.f input:focus,
-.f textarea:focus {
-  border-bottom-color: var(--signal);
-  box-shadow: 0 1px 0 var(--signal);
 }
 .trap {
   position: absolute;
@@ -181,7 +138,7 @@ form {
 }
 .err {
   margin: 0;
-  color: #b3261e;
+  color: var(--error);
 }
 button.wide {
   justify-self: start;
@@ -189,20 +146,19 @@ button.wide {
 
 .done {
   align-self: center;
-  padding: clamp(24px, 3vw, 44px);
-  border: 1px solid var(--line-strong);
-}
-.done p {
-  margin: 0;
   font-size: 18px;
   line-height: 1.55;
   color: var(--dim);
 }
+.done p {
+  margin: 0;
+}
 .done .done-title {
-  margin: 14px 0 10px;
+  margin-bottom: 10px;
+  font-family: var(--font-headline);
   font-size: clamp(30px, 3.4vw, 52px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  line-height: 1.1;
   color: var(--fg);
 }
 
@@ -210,6 +166,9 @@ button.wide {
   .grid,
   form {
     grid-template-columns: minmax(0, 1fr);
+  }
+  button.wide {
+    justify-self: stretch;
   }
 }
 </style>

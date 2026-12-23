@@ -11,7 +11,7 @@ const f = useFilters()
   <div class="flex flex-wrap items-center gap-2.5">
     <label class="relative w-full sm:w-56">
       <span class="sr-only">Search issues</span>
-      <svg viewBox="0 0 16 16" class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+      <svg viewBox="0 0 16 16" class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-ink/65" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
       <input :value="f.search.value" class="input !py-1.5 !pl-8 text-sm" type="search" placeholder="Search issues" @input="f.search.value = ($event.target as HTMLInputElement).value" />
     </label>
     <div v-if="ws.people.length" class="flex items-center -space-x-1.5" role="group" aria-label="Filter by assignee">

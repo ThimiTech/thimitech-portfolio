@@ -115,8 +115,8 @@ function onKey(e: KeyboardEvent) {
   <Teleport to="body">
     <div v-if="open" class="fixed inset-0 z-[10000] flex items-start justify-center bg-scrim/60 px-4 pt-[12vh] backdrop-blur-[2px]" @click.self="emit('close')">
       <div role="dialog" aria-modal="true" aria-label="Command palette" class="rise w-full max-w-xl overflow-hidden rounded-xl border border-ink/10 bg-sheet shadow-2xl">
-        <div class="flex items-center gap-3 border-b border-dashed border-ink/15 px-4">
-          <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-ink/45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <div class="flex items-center gap-3 border-b border-ink/15 px-4">
+          <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input
             ref="input"
             v-model="query"
@@ -131,10 +131,10 @@ function onKey(e: KeyboardEvent) {
             class="h-12 w-full bg-transparent text-[15px] text-ink outline-none! placeholder:text-ink/40"
             @keydown="onKey"
           />
-          <kbd class="hidden rounded border border-ink/15 px-1.5 py-0.5 font-mono text-[10px] text-ink/45 sm:block">Esc</kbd>
+          <kbd class="hidden rounded border border-ink/15 px-1.5 py-0.5 font-mono text-xs text-ink/65 sm:block">Esc</kbd>
         </div>
         <ul id="cmd-list" ref="list" role="listbox" aria-label="Results" class="max-h-[50vh] overflow-y-auto p-2">
-          <li v-if="!results.length" class="px-3 py-8 text-center text-sm text-ink/55" role="presentation">{{ searching ? "Searching…" : `Nothing matches “${query}”.` }}</li>
+          <li v-if="!results.length" class="px-3 py-8 text-center text-sm text-ink/65" role="presentation">{{ searching ? "Searching…" : `Nothing matches “${query}”.` }}</li>
           <li
             v-for="(c, i) in results"
             :id="`cmd-opt-${i}`"
@@ -146,15 +146,15 @@ function onKey(e: KeyboardEvent) {
             @mousemove="active = i"
             @click="emit('select', c)"
           >
-            <svg v-if="c.icon" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" :class="i === active ? 'text-flag' : 'text-ink/45'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="c.icon" /></svg>
+            <svg v-if="c.icon" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" :class="i === active ? 'text-flag' : 'text-ink/65'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="c.icon" /></svg>
             <span class="min-w-0 flex-1">
               <span class="block truncate">{{ c.label }}</span>
-              <span v-if="c.sub" class="block truncate text-xs text-ink/50">{{ c.sub }}</span>
+              <span v-if="c.sub" class="block truncate text-xs text-ink/65">{{ c.sub }}</span>
             </span>
-            <span class="font-mono text-[10px] tracking-[0.12em] text-ink/40 uppercase">{{ c.group }}</span>
+            <span class="text-xs text-ink/65">{{ c.group }}</span>
           </li>
         </ul>
-        <p class="flex gap-4 border-t border-dashed border-ink/15 px-4 py-2 font-mono text-[10px] text-ink/45">
+        <p class="flex gap-4 border-t border-ink/15 px-4 py-2 text-xs text-ink/65">
           <span>↑↓ move</span><span>↵ open</span><span>esc close</span>
         </p>
       </div>

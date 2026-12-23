@@ -53,7 +53,7 @@ function pick(e: Event) {
 <template>
   <Modal :open="open" title="Import a bank statement" width="max-w-3xl" @close="emit('close')">
     <div class="grid gap-4">
-      <p class="text-sm text-ink/65">
+      <p class="text-sm text-ink/70">
         Download the statement from e-banking as Excel or CSV and drop it here. Columns are detected automatically
         (date, description/particulars, debit/withdrawal, credit/deposit; party, category and note if present).
         Lines already in the books are skipped, so overlapping statements are safe.
@@ -66,7 +66,7 @@ function pick(e: Event) {
         <label class="field"><span class="ledger-label">Statement file</span>
           <input type="file" accept=".csv,.xlsx,.xlsm" class="input" @change="pick" /></label>
       </div>
-      <p v-if="busy && !preview" class="text-sm text-ink/60">Reading…</p>
+      <p v-if="busy && !preview" class="text-sm text-ink/70">Reading…</p>
       <template v-if="preview">
         <p class="text-sm"><b>{{ preview.created }}</b> new lines · {{ preview.duplicates }} already in the books</p>
         <div class="max-h-80 overflow-auto rounded-lg border border-ink/10">

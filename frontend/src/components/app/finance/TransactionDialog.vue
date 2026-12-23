@@ -123,29 +123,29 @@ async function remove() {
       <fieldset class="grid gap-3 rounded-lg border border-ink/10 p-3">
         <legend class="ledger-label px-1">Who or what is it for?</legend>
         <div class="grid grid-cols-2 gap-3">
-          <label class="field"><span class="text-xs text-ink/60">Person</span>
+          <label class="field"><span class="text-xs text-ink/70">Person</span>
             <select v-model="form.employee" class="input"><option :value="null">—</option>
               <option v-for="p in lookups.staff" :key="p.id" :value="p.id">{{ staffName(p) }}</option></select></label>
-          <label class="field"><span class="text-xs text-ink/60">Project</span>
+          <label class="field"><span class="text-xs text-ink/70">Project</span>
             <select v-model="form.project" class="input"><option :value="null">—</option>
               <option v-for="p in lookups.projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></label>
-          <label v-if="form.employee && (kind === 'payroll' || form.payslip)" class="field"><span class="text-xs text-ink/60">Pays payslip</span>
+          <label v-if="form.employee && (kind === 'payroll' || form.payslip)" class="field"><span class="text-xs text-ink/70">Pays payslip</span>
             <select v-model="form.payslip" class="input"><option :value="null">—</option>
               <option v-for="s in payslips" :key="s.id" :value="s.id">{{ s.period.slice(0, 7) }} · net {{ amount(s.net) }} · {{ s.status }}</option></select></label>
-          <label v-if="form.direction === 'in' || form.invoice" class="field"><span class="text-xs text-ink/60">Settles invoice</span>
+          <label v-if="form.direction === 'in' || form.invoice" class="field"><span class="text-xs text-ink/70">Settles invoice</span>
             <select v-model="form.invoice" class="input"><option :value="null">—</option>
               <option v-for="i in invoices" :key="i.id" :value="i.id">{{ i.number }} · {{ i.client_name }} · {{ amount(i.total) }}</option></select></label>
         </div>
       </fieldset>
 
       <label class="field"><span class="ledger-label">Note</span><textarea v-model="form.note" class="input" rows="2" placeholder="What it was for, who approved it…" /></label>
-      <label class="flex items-center gap-2 text-sm"><input v-model="form.checked" type="checkbox" class="accent-ink" /> Checked: category and details are correct</label>
+      <label class="flex items-center gap-2 text-sm"><input v-model="form.checked" type="checkbox" class="accent-flag" /> Checked: category and details are correct</label>
 
       <div v-if="txn" class="rounded-lg border border-ink/10 p-3">
         <p class="ledger-label mb-2">Receipts & documents</p>
         <RecordFiles :link="{ transaction: txn.id }" :folder="`Transactions/FY ${txn.fiscal_year.replace('/', '-')}`" :fiscal-year="txn.fiscal_year" />
       </div>
-      <p v-else class="text-xs text-ink/55">Save first, then attach receipts or transfer slips.</p>
+      <p v-else class="text-xs text-ink/65">Save first, then attach receipts or transfer slips.</p>
 
       <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
       <div class="flex flex-wrap justify-between gap-2">

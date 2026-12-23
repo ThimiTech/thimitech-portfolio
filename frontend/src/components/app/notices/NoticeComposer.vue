@@ -192,7 +192,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
           <select id="nc-cat" v-model="form.category" class="input">
             <option v-for="c in CATEGORIES" :key="c.value" :value="c.value">{{ c.label }}</option>
           </select>
-          <p v-if="form.category === 'urgent'" class="text-xs text-ink/55">{{ urgentHint }}</p>
+          <p v-if="form.category === 'urgent'" class="text-xs text-ink/65">{{ urgentHint }}</p>
           <p v-if="errors.category" class="text-xs text-rust">{{ errors.category }}</p>
         </div>
 
@@ -208,7 +208,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
               Department
             </label>
           </div>
-          <p v-if="!isHR" class="text-xs text-ink/50">Managers post to departments they manage.</p>
+          <p v-if="!isHR" class="text-xs text-ink/65">Managers post to departments they manage.</p>
           <p v-if="errors.audience" class="text-xs text-rust">{{ errors.audience }}</p>
         </fieldset>
       </div>
@@ -228,7 +228,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
         <p v-if="deptError" class="text-xs text-rust">
           {{ deptError }} <button type="button" class="underline" @click="loadDepartments">Retry</button>
         </p>
-        <p v-else-if="!allowedDepts.length && departments.length" class="text-xs text-ink/55">
+        <p v-else-if="!allowedDepts.length && departments.length" class="text-xs text-ink/65">
           You don't manage any department yet.
         </p>
         <p v-if="errors.department_id" id="nc-dept-err" class="text-xs text-rust">{{ errors.department_id }}</p>
@@ -237,8 +237,8 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="field">
           <label for="nc-pub" class="ledger-label">Publish at (NPT)</label>
-          <input id="nc-pub" v-model="form.publish_at" type="datetime-local" class="input font-mono" aria-describedby="nc-pub-hint" />
-          <p id="nc-pub-hint" class="text-xs text-ink/50">Leave empty to publish now. A future time schedules it.</p>
+          <input id="nc-pub" v-model="form.publish_at" type="datetime-local" class="input" aria-describedby="nc-pub-hint" />
+          <p id="nc-pub-hint" class="text-xs text-ink/65">Leave empty to publish now. A future time schedules it.</p>
           <p v-if="errors.publish_at" class="text-xs text-rust">{{ errors.publish_at }}</p>
         </div>
         <div class="field">
@@ -247,13 +247,13 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
             id="nc-exp"
             v-model="form.expires_at"
             type="datetime-local"
-            class="input font-mono"
+            class="input"
             :min="form.publish_at || undefined"
             :aria-invalid="!!errors.expires_at"
             aria-describedby="nc-exp-err"
           />
           <p v-if="errors.expires_at" id="nc-exp-err" class="text-xs text-rust">{{ errors.expires_at }}</p>
-          <p v-else class="text-xs text-ink/50">Optional. Hidden from the board after this.</p>
+          <p v-else class="text-xs text-ink/65">Optional. Hidden from the board after this.</p>
         </div>
       </div>
 
@@ -262,14 +262,14 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
         <p v-if="notice?.attachment && !file" class="flex flex-wrap items-center gap-3 text-xs">
           <button
             type="button"
-            class="font-mono text-river underline focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+            class="text-river underline focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
             :class="form.remove_attachment && 'line-through opacity-60'"
             :aria-label="`Download current attachment ${notice.attachment_name ?? ''}`"
             @click="downloadCurrent"
           >
             {{ notice.attachment_name }}
           </button>
-          <label class="flex items-center gap-1.5 text-ink/60">
+          <label class="flex items-center gap-1.5 text-ink/70">
             <input v-model="form.remove_attachment" type="checkbox" class="accent-rust" /> Remove
           </label>
         </p>
@@ -282,7 +282,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
           aria-describedby="nc-file-hint"
           @change="onFile"
         />
-        <p id="nc-file-hint" class="text-xs text-ink/50">PDF, image, DOCX or XLSX · up to 10 MB{{ notice?.attachment ? " · replaces the current file" : "" }}</p>
+        <p id="nc-file-hint" class="text-xs text-ink/65">PDF, image, DOCX or XLSX · up to 10 MB{{ notice?.attachment ? " · replaces the current file" : "" }}</p>
         <p v-if="errors.attachment" class="text-xs text-rust">{{ errors.attachment }}</p>
       </div>
 

@@ -52,25 +52,25 @@ const columns: Column<MyPayslip>[] = [
 <template>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-8">
     <div>
-      <PageHeader eyebrow="Self-service" title="My pay" description="Your payslips, yearly totals for tax and SSF, expense claims and VAT bills.">
+      <PageHeader title="My pay" description="Your payslips, yearly totals for tax and SSF, expense claims and VAT bills.">
         <template #actions>
-          <RouterLink to="/app/drive?view=mine" class="btn-ghost">My documents →</RouterLink>
+          <RouterLink to="/app/drive?view=mine" class="btn-ghost">My documents</RouterLink>
         </template>
       </PageHeader>
       <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
       <section v-if="years.length" class="mb-6">
         <div class="mb-3 flex items-center gap-3">
           <h2 class="text-lg font-medium">Fiscal year totals</h2>
-          <select v-model="fy" class="input w-auto font-mono text-sm" aria-label="Fiscal year">
+          <select v-model="fy" class="input w-auto text-sm" aria-label="Fiscal year">
             <option v-for="y in years" :key="y" :value="y">FY {{ y }}</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <div class="panel p-4"><p class="ledger-label">Gross earned</p><p class="readout mt-2 text-xl">{{ amount(ytd.gross) }}</p><p class="mt-1 text-xs text-ink/55">{{ ytd.n }} payslips</p></div>
+          <div class="panel p-4"><p class="ledger-label">Gross earned</p><p class="readout mt-2 text-xl">{{ amount(ytd.gross) }}</p><p class="mt-1 text-xs text-ink/65">{{ ytd.n }} payslips</p></div>
           <div class="panel p-4"><p class="ledger-label">Take-home</p><p class="readout mt-2 text-xl">{{ amount(ytd.net) }}</p></div>
-          <div class="panel p-4"><p class="ledger-label">Tax deducted</p><p class="readout mt-2 text-xl">{{ amount(ytd.tds) }}</p><p class="mt-1 text-xs text-ink/55">TDS / 1% SST</p></div>
+          <div class="panel p-4"><p class="ledger-label">Tax deducted</p><p class="readout mt-2 text-xl">{{ amount(ytd.tds) }}</p><p class="mt-1 text-xs text-ink/65">TDS / 1% SST</p></div>
           <div class="panel p-4"><p class="ledger-label">Your SSF (11%)</p><p class="readout mt-2 text-xl">{{ amount(ytd.ssf) }}</p></div>
-          <div class="panel p-4"><p class="ledger-label">Company SSF (20%)</p><p class="readout mt-2 text-xl">{{ amount(ytd.ssfCo) }}</p><p class="mt-1 text-xs text-ink/55">On top of your pay</p></div>
+          <div class="panel p-4"><p class="ledger-label">Company SSF (20%)</p><p class="readout mt-2 text-xl">{{ amount(ytd.ssfCo) }}</p><p class="mt-1 text-xs text-ink/65">On top of your pay</p></div>
         </div>
       </section>
       <DataTable

@@ -157,29 +157,29 @@ function exportLedger(type: 'csv' | 'xlsx') {
           <option value="out">Money out</option>
         </select>
         <button v-if="filters.employee || filters.project" class="btn-ghost btn-sm" @click="filters.employee = filters.project = ''">Clear person/project filter</button>
-        <label class="flex items-center gap-1.5 text-xs text-ink/60"><input type="checkbox" class="accent-ink" :checked="allOnPage" @change="toggleAll" /> Select page</label>
+        <label class="flex items-center gap-1.5 text-xs text-ink/70"><input type="checkbox" class="accent-flag" :checked="allOnPage" @change="toggleAll" /> Select page</label>
       </template>
       <template #cell-pick="{ row }">
-        <input type="checkbox" class="accent-ink" :checked="picked.has(row.id)" :aria-label="`Select ${row.description}`" @change="toggle(row.id)" />
+        <input type="checkbox" class="accent-flag" :checked="picked.has(row.id)" :aria-label="`Select ${row.description}`" @change="toggle(row.id)" />
       </template>
       <template #cell-date="{ row }">
         <span class="block whitespace-nowrap text-ink">{{ dateLabel(row.date) }}</span>
-        <span class="readout block text-[11px] text-ink/50">{{ row.bs_date }} BS</span>
+        <span class="readout block text-xs text-ink/65">{{ row.bs_date }} BS</span>
       </template>
       <template #cell-description="{ row }">
         <button type="button" class="text-left hover:underline" @click="editing = row">
           <span class="block text-ink">{{ row.party || row.description }}</span>
-          <span v-if="row.party" class="block text-xs text-ink/55">{{ row.description }}</span>
+          <span v-if="row.party" class="block text-xs text-ink/65">{{ row.description }}</span>
         </button>
-        <span class="mt-1 flex flex-wrap gap-1 text-[11px]">
-          <span v-if="!filters.account" class="rounded bg-ink/[0.05] px-1.5 py-0.5 text-ink/60">{{ row.account_name }}</span>
+        <span class="mt-1 flex flex-wrap gap-1 text-xs">
+          <span v-if="!filters.account" class="rounded bg-ink/[0.05] px-1.5 py-0.5 text-ink/70">{{ row.account_name }}</span>
           <span v-if="row.employee_name" class="rounded bg-sky/10 px-1.5 py-0.5 text-sky">{{ row.employee_name }}</span>
           <span v-if="row.project_name" class="rounded bg-moss/10 px-1.5 py-0.5 text-moss">Project · {{ row.project_name }}</span>
           <span v-if="row.payslip_label" class="rounded bg-ink/[0.05] px-1.5 py-0.5 text-ink/70">Payslip {{ row.payslip_label }}</span>
           <span v-if="row.invoice_number" class="rounded bg-ink/[0.05] px-1.5 py-0.5 text-ink/70">Invoice {{ row.invoice_number }}</span>
           <span v-if="row.files" class="rounded bg-ink/[0.05] px-1.5 py-0.5 text-ink/70">{{ row.files }} file{{ row.files > 1 ? "s" : "" }}</span>
         </span>
-        <span v-if="row.note" class="mt-1 block max-w-md text-xs text-ink/55">{{ row.note }}</span>
+        <span v-if="row.note" class="mt-1 block max-w-md text-xs text-ink/65">{{ row.note }}</span>
       </template>
       <template #cell-category="{ row }">
         <select class="input py-1 text-xs" :class="!row.category && 'border-contour/60'" :value="row.category ?? ''" :aria-label="`Category for ${row.description}`"
@@ -192,7 +192,7 @@ function exportLedger(type: 'csv' | 'xlsx') {
       </template>
       <template #cell-debit="{ row }"><span class="readout whitespace-nowrap text-chart-out">{{ Number(row.debit) ? amount(row.debit) : "" }}</span></template>
       <template #cell-credit="{ row }"><span class="readout whitespace-nowrap text-chart-in">{{ Number(row.credit) ? amount(row.credit) : "" }}</span></template>
-      <template #cell-balance="{ row }"><span class="readout whitespace-nowrap text-ink/60">{{ row.balance === null ? '' : amount(row.balance) }}</span></template>
+      <template #cell-balance="{ row }"><span class="readout whitespace-nowrap text-ink/70">{{ row.balance === null ? '' : amount(row.balance) }}</span></template>
       <template #cell-status="{ row }">
         <div class="flex items-center gap-1.5">
           <StatusPill :status="row.status === 'review' ? 'pending' : 'approved'" :label="row.status === 'review' ? 'Review' : 'Checked'" />

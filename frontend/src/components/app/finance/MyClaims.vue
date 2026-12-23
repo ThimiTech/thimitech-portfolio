@@ -58,7 +58,7 @@ async function act(c: Expense, action: 'submit' | 'delete') {
     <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-lg font-medium">My claims</h2>
-        <p class="text-sm text-ink/60">Paid for something for the company? Record it with the receipt and submit it for reimbursement.<span v-if="owed"> The company owes you <b class="readout">{{ amount(owed) }}</b>.</span></p>
+        <p class="text-sm text-ink/70">Paid for something for the company? Record it with the receipt and submit it for reimbursement.<span v-if="owed"> The company owes you <b class="readout">{{ amount(owed) }}</b>.</span></p>
       </div>
       <button class="btn-ink" @click="edit()">+ New claim</button>
     </div>
@@ -68,8 +68,8 @@ async function act(c: Expense, action: 'submit' | 'delete') {
         <tbody>
           <tr v-for="c in claims" :key="c.id">
             <td class="whitespace-nowrap">{{ dateLabel(c.date) }}</td>
-            <td><span class="block text-ink">{{ c.description }}</span><span class="text-xs text-ink/55">{{ c.category_name || '—' }} · {{ c.files.length }} receipt{{ c.files.length === 1 ? '' : 's' }}</span>
-              <span v-if="c.decision_note" class="block text-xs text-ink/60">Note: {{ c.decision_note }}</span></td>
+            <td><span class="block text-ink">{{ c.description }}</span><span class="text-xs text-ink/65">{{ c.category_name || '—' }} · {{ c.files.length }} receipt{{ c.files.length === 1 ? '' : 's' }}</span>
+              <span v-if="c.decision_note" class="block text-xs text-ink/70">Note: {{ c.decision_note }}</span></td>
             <td class="readout text-right">{{ amount(c.amount) }}</td>
             <td><StatusPill :status="c.status" :label="c.status === 'approved' ? 'approved · to be paid' : c.status === 'paid' ? 'reimbursed' : undefined" /></td>
             <td class="text-right whitespace-nowrap">
@@ -82,7 +82,7 @@ async function act(c: Expense, action: 'submit' | 'delete') {
         </tbody>
       </table>
     </div>
-    <p v-else class="panel p-5 text-sm text-ink/60">No claims yet.</p>
+    <p v-else class="panel p-5 text-sm text-ink/70">No claims yet.</p>
 
     <Modal :open="open" :title="editing ? 'Claim' : 'New claim'" @close="open = false">
       <form class="grid gap-3" @submit.prevent="save">

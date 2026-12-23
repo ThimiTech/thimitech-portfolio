@@ -105,7 +105,7 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
     <div v-if="error" class="panel flex flex-col items-start gap-3 border-rust/25 p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
       <div>
         <p class="font-display text-base">Couldn't read the register</p>
-        <p class="mt-0.5 text-sm text-ink/60">{{ error }}</p>
+        <p class="mt-0.5 text-sm text-ink/70">{{ error }}</p>
       </div>
       <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
     </div>
@@ -114,13 +114,13 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
       <div class="panel-head flex-wrap">
         <div>
           <h2 id="reg-title" class="font-display text-base">Monthly register</h2>
-          <p class="mt-0.5 text-xs text-ink/50">{{ canEdit ? "Select a cell to correct or add a record, or a name for that person's month and pay." : "Select a name for that person's month." }}</p>
+          <p class="mt-0.5 text-xs text-ink/65">{{ canEdit ? "Select a cell to correct or add a record, or a name for that person's month and pay." : "Select a name for that person's month." }}</p>
         </div>
         <StatusLegend />
       </div>
 
       <div v-if="loading && !data" class="space-y-2 p-5">
-        <div v-for="i in 6" :key="i" class="h-8 animate-pulse rounded border border-dashed border-ink/10 bg-panel/30" />
+        <div v-for="i in 6" :key="i" class="h-8 animate-pulse rounded border border-ink/10 bg-panel/30" />
       </div>
       <EmptyState v-else-if="!data || !rowCount" title="No staff on this register" hint="Nobody in your scope was employed during this month." />
       <div v-else class="overflow-x-auto" :class="loading ? 'opacity-60' : ''">
@@ -133,12 +133,12 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
                 v-for="d in data.days"
                 :key="d.date"
                 scope="col"
-                class="border-b border-ink/15 px-0.5 py-1.5 text-center font-mono font-normal"
-                :class="[d.kind !== 'working' ? 'bg-panel/50 text-ink/40' : 'text-ink/60', d.date === today ? '!text-flag' : '']"
+                class="border-b border-ink/15 px-0.5 py-1.5 text-center font-normal"
+                :class="[d.kind !== 'working' ? 'bg-panel/50 text-ink/65' : 'text-ink/70', d.date === today ? '!text-flag' : '']"
                 :title="d.holiday_name ?? undefined"
               >
-                <span class="block text-[9px]">{{ WD[d.weekday] }}</span>
-                <span class="block text-[10.5px]">{{ d.date.slice(8) }}</span>
+                <span class="block text-xs">{{ WD[d.weekday] }}</span>
+                <span class="block text-xs">{{ d.date.slice(8) }}</span>
               </th>
               <th v-for="h in ['P', 'L', 'A', 'LV']" :key="h" scope="col" class="ledger-label border-b border-l border-ink/15 px-2 py-2 text-center">{{ h }}</th>
               <th scope="col" class="ledger-label border-b border-ink/15 px-3 py-2 text-right">Hours</th>
@@ -146,37 +146,37 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
           </thead>
           <tbody>
             <tr v-for="row in data.rows" :key="row.user.id" class="group">
-              <th scope="row" class="sticky left-0 z-10 border-b border-dashed border-ink/10 bg-sheet px-3 py-1.5 text-left font-normal group-hover:bg-panel">
+              <th scope="row" class="sticky left-0 z-10 border-b border-ink/10 bg-sheet px-3 py-1.5 text-left font-normal group-hover:bg-panel">
                 <RouterLink
                   :to="{ name: 'app-person-month', params: { id: row.user.id }, query: { month: data.month } }"
                   class="block max-w-[11rem] truncate text-[13px] font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
                   :title="`${row.user.full_name}: day-by-day sheet and pay`"
                 >{{ row.user.full_name }}</RouterLink>
-                <span class="block max-w-[11rem] truncate text-[11px] text-ink/45">{{ row.user.department?.name ?? row.user.designation }}</span>
+                <span class="block max-w-[11rem] truncate text-xs text-ink/65">{{ row.user.department?.name ?? row.user.designation }}</span>
               </th>
-              <td v-for="(c, i) in row.cells" :key="data.days[i]!.date" class="border-b border-dashed border-ink/10 p-0.5 text-center group-hover:bg-panel/40">
+              <td v-for="(c, i) in row.cells" :key="data.days[i]!.date" class="border-b border-ink/10 p-0.5 text-center group-hover:bg-panel/40">
                 <button
                   v-if="canEditRow(row.user.id) && data.days[i]!.date <= today"
                   type="button"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded font-mono text-[9.5px] font-medium hover:ring-2 hover:ring-flag/60 focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded text-xs font-medium hover:ring-2 hover:ring-flag/60 focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
                   :class="c ? STATUS_META[c].cell : 'border border-ink/10 text-ink/30'"
                   :aria-label="`Edit: ${cellLabel(row.user, data.days[i]!, c)}`"
                   @click="openCell(row.user, data.days[i]!)"
                 >{{ c ? STATUS_META[c].letter : "" }}</button>
                 <span
                   v-else
-                  class="inline-flex h-7 w-7 items-center justify-center rounded font-mono text-[9.5px] font-medium"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded text-xs font-medium"
                   :class="c ? STATUS_META[c].cell : 'text-ink/20'"
                   :title="cellLabel(row.user, data.days[i]!, c)"
                   role="img"
                   :aria-label="cellLabel(row.user, data.days[i]!, c)"
                 >{{ c ? STATUS_META[c].letter : "·" }}</span>
               </td>
-              <td class="readout border-b border-l border-dashed border-ink/10 px-2 text-center text-moss">{{ row.totals.present }}</td>
-              <td class="readout border-b border-dashed border-ink/10 px-2 text-center text-contour-ink">{{ row.totals.late }}</td>
-              <td class="readout border-b border-dashed border-ink/10 px-2 text-center text-rust">{{ row.totals.absent }}</td>
-              <td class="readout border-b border-dashed border-ink/10 px-2 text-center text-sky">{{ row.totals.on_leave }}</td>
-              <td class="readout border-b border-dashed border-ink/10 px-3 text-right whitespace-nowrap">{{ fmtMinutes(row.totals.worked_minutes) }}</td>
+              <td class="readout border-b border-l border-ink/10 px-2 text-center text-moss">{{ row.totals.present }}</td>
+              <td class="readout border-b border-ink/10 px-2 text-center text-contour-ink">{{ row.totals.late }}</td>
+              <td class="readout border-b border-ink/10 px-2 text-center text-rust">{{ row.totals.absent }}</td>
+              <td class="readout border-b border-ink/10 px-2 text-center text-sky">{{ row.totals.on_leave }}</td>
+              <td class="readout border-b border-ink/10 px-3 text-right whitespace-nowrap">{{ fmtMinutes(row.totals.worked_minutes) }}</td>
             </tr>
           </tbody>
         </table>

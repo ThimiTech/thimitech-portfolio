@@ -15,7 +15,7 @@ const active = (to: string) => route.path === to || route.path.startsWith(to + "
         :key="m.to"
         :to="m.to"
         class="-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-        :class="active(m.to) ? 'border-flag font-medium text-ink' : 'border-transparent text-ink/55 hover:text-ink'"
+        :class="active(m.to) ? 'border-flag font-semibold text-ink' : 'border-transparent text-ink/65 hover:text-ink'"
         :aria-current="active(m.to) ? 'page' : undefined"
       >
         {{ m.label }}

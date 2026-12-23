@@ -370,13 +370,13 @@ const sel = computed(() => byId(selected.value))
       <button v-if="project.my_role !== 'viewer'" class="btn-ghost btn-sm" @click="newBoard">New board</button>
       <button v-if="board" class="btn-ghost btn-sm" @click="exportSvg">Export SVG</button>
       <button v-if="board" class="text-xs text-rust" @click="removeBoard">Delete</button>
-      <span class="ml-auto text-xs" :class="state === 'conflict' ? 'text-rust' : 'text-ink/50'" role="status">
+      <span class="ml-auto text-xs" :class="state === 'conflict' ? 'text-rust' : 'text-ink/65'" role="status">
         {{ STATE[state] }}
         <button v-if="state === 'conflict'" class="ml-2 underline" @click="reloadLatest">Load latest</button>
       </span>
     </div>
 
-    <div v-if="!board" class="panel grid place-items-center p-14 text-center text-sm text-ink/60">
+    <div v-if="!board" class="panel grid place-items-center p-14 text-center text-sm text-ink/70">
       <div>
         <p class="font-display text-lg text-ink">A blank wall for ideas</p>
         <p class="mt-1">Sketch flows, cluster sticky notes, map architecture — together.</p>
@@ -517,7 +517,7 @@ const sel = computed(() => byId(selected.value))
           </foreignObject>
         </g>
       </svg>
-      <p class="pointer-events-none absolute bottom-3 left-3 text-[11px] text-ink/45">
+      <p class="pointer-events-none absolute bottom-3 left-3 text-xs text-ink/65">
         Double-click to write · Space+drag to pan · scroll to zoom · Del to delete
       </p>
     </div>

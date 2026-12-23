@@ -71,14 +71,14 @@ const say = (a: Activity) =>
         </span>
         <div class="min-w-0">
           <p class="truncate text-sm font-medium"><span class="readout text-lg">{{ c.n }}</span> {{ c.label }}</p>
-          <p class="truncate text-xs text-ink/55">{{ c.hint }}</p>
+          <p class="truncate text-xs text-ink/65">{{ c.hint }}</p>
         </div>
       </div>
     </section>
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <section class="panel min-w-0" aria-labelledby="sum-status">
-        <div class="panel-head"><h2 id="sum-status" class="font-medium">Status overview</h2><RouterLink :to="`${ws.base}/list`" class="text-xs text-river hover:underline">View all →</RouterLink></div>
+        <div class="panel-head"><h2 id="sum-status" class="font-medium">Status overview</h2><RouterLink :to="`${ws.base}/list`" class="text-xs text-river hover:underline">View all</RouterLink></div>
         <div class="panel-body flex flex-wrap items-center gap-8">
           <svg viewBox="0 0 140 140" class="h-36 w-36 shrink-0 -rotate-90" role="img" :aria-label="`${cats.done} done, ${cats.progress} in progress, ${cats.todo} to do`">
             <circle cx="70" cy="70" :r="R" fill="none" stroke="var(--color-panel)" stroke-width="16" />
@@ -97,25 +97,25 @@ const say = (a: Activity) =>
       <section class="panel min-w-0" aria-labelledby="sum-feed">
         <div class="panel-head"><h2 id="sum-feed" class="font-medium">Recent activity</h2></div>
         <ol class="max-h-80 overflow-y-auto px-5 py-3">
-          <li v-if="!feed.length" class="py-3 text-sm text-ink/55">Changes to issues show up here.</li>
+          <li v-if="!feed.length" class="py-3 text-sm text-ink/65">Changes to issues show up here.</li>
           <li v-for="a in feed.slice(0, 25)" :key="a.id" class="flex gap-3 py-2 text-sm">
             <Avatar :name="a.actor_name || 'Someone'" :size="26" />
             <p class="min-w-0 flex-1 leading-snug break-words">
               <span class="font-medium">{{ a.actor_name || 'Someone' }}</span> {{ say(a) }}
               <button type="button" class="text-river hover:underline" @click="ws.byId.get(a.task) ? ws.go(ws.byId.get(a.task)!) : ws.openIssue(a.task_key)">{{ a.task_key }}: {{ a.task_title }}</button>
-              <span class="ml-1 text-xs text-ink/50">{{ ago(a.at) }}</span>
+              <span class="ml-1 text-xs text-ink/65">{{ ago(a.at) }}</span>
             </p>
           </li>
         </ol>
       </section>
 
       <section class="panel min-w-0" aria-labelledby="sum-prio">
-        <div class="panel-head"><h2 id="sum-prio" class="font-medium">Priority breakdown</h2><span class="text-xs text-ink/55">open issues</span></div>
+        <div class="panel-head"><h2 id="sum-prio" class="font-medium">Priority breakdown</h2><span class="text-xs text-ink/65">open issues</span></div>
         <div class="flex h-48 items-end gap-6 px-6 pt-4 pb-3" role="img" :aria-label="priorities.rows.map((r) => `${PRIORITY_META[r.p]!.label} ${r.n}`).join(', ')">
           <div v-for="r in priorities.rows" :key="r.p" class="flex flex-1 flex-col items-center gap-1.5">
             <span class="readout text-xs">{{ r.n }}</span>
             <div class="w-full max-w-14 rounded-t" :style="{ height: `${(r.n / priorities.max) * 110}px`, background: PRIORITY_META[r.p]!.color, opacity: 0.8 }" />
-            <span class="flex items-center gap-1 text-[11px] text-ink/60"><PriorityIcon :priority="r.p" :size="13" />{{ PRIORITY_META[r.p]!.label }}</span>
+            <span class="flex items-center gap-1 text-xs text-ink/70"><PriorityIcon :priority="r.p" :size="13" />{{ PRIORITY_META[r.p]!.label }}</span>
           </div>
         </div>
       </section>
@@ -126,20 +126,20 @@ const say = (a: Activity) =>
           <li v-for="r in types" :key="r.t" class="grid grid-cols-[7rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
             <span class="flex items-center gap-2"><TypeIcon :type="r.t" />{{ TYPE_META[r.t].label }}</span>
             <span class="h-2 overflow-hidden rounded-full bg-panel"><span class="block h-full rounded-full bg-river" :style="{ width: `${r.pct}%` }" /></span>
-            <span class="readout text-right text-xs text-ink/60">{{ r.n }}</span>
+            <span class="readout text-right text-xs text-ink/70">{{ r.n }}</span>
           </li>
         </ul>
       </section>
     </div>
 
     <section v-if="ws.modules.length" class="panel min-w-0" aria-labelledby="sum-mods">
-      <div class="panel-head"><h2 id="sum-mods" class="font-medium">Modules</h2><RouterLink :to="`${ws.base}/modules`" class="text-xs text-river hover:underline">All modules →</RouterLink></div>
+      <div class="panel-head"><h2 id="sum-mods" class="font-medium">Modules</h2><RouterLink :to="`${ws.base}/modules`" class="text-xs text-river hover:underline">All modules</RouterLink></div>
       <ul class="divide-y divide-ink/5">
         <li v-for="m in ws.modules" :key="m.id">
           <RouterLink :to="ws.pathOf(m)" class="grid grid-cols-[minmax(0,1fr)_minmax(6rem,12rem)_4rem] items-center gap-4 px-5 py-3 text-sm hover:bg-panel/40">
             <span class="flex min-w-0 items-center gap-2"><TypeIcon type="module" /><span class="truncate">{{ m.title }}</span></span>
             <span class="h-1.5 overflow-hidden rounded-full bg-ink/10"><span class="block h-full rounded-full bg-moss" :style="{ width: `${rollup(m.id, ws.children).percent}%` }" /></span>
-            <span class="readout text-right text-xs text-ink/60">{{ rollup(m.id, ws.children).percent }}%</span>
+            <span class="readout text-right text-xs text-ink/70">{{ rollup(m.id, ws.children).percent }}%</span>
           </RouterLink>
         </li>
       </ul>

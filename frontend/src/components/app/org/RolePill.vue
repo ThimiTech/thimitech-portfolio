@@ -10,10 +10,10 @@ const PIPS: Record<Role, number> = { guest: 0, employee: 1, accountant: 1, manag
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10.5px] tracking-[0.08em] whitespace-nowrap uppercase"
+    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap"
     :class="
       role === 'guest'
-        ? 'border-dashed border-ink/25 text-ink/55'
+        ? 'border-ink/25 text-ink/65'
         : role === 'super_admin' || role === 'hr_admin'
           ? 'border-river/40 bg-river/10 text-river'
           : 'border-ink/15 bg-ink/[0.04] text-ink/70'

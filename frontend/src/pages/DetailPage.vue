@@ -2,10 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../api/api'
-import Navbar from '../components/Navbar.vue'
-import Footer from '../components/Footer.vue'
+import PublicPage from '../components/site/PublicPage.vue'
 import ProjectCover from '../components/ProjectCover.vue'
-import '../assets/studio.css'
 interface PortfolioProject {
   id: number
   name: string
@@ -36,58 +34,80 @@ async function load() {
 onMounted(load)
 </script>
 <template>
-  <div class="studio bg-paper font-body text-ink">
-    <Navbar />
-    <main class="studio-wrap studio-section">
-      <RouterLink to="/#projects" class="text-sm text-ink/65 hover:text-ink"
-        >← Back to our work</RouterLink
-      >
-      <div
-        v-if="loading"
-        class="mt-10 h-96 animate-pulse bg-panel"
-        aria-busy="true"
-        aria-label="Loading project"
-      />
-      <div v-else-if="error || !project" class="py-20">
-        <h1 class="text-3xl font-medium">This project is unavailable.</h1>
-        <p class="mt-4 text-ink/65">Try again or return to our other work.</p>
-        <button class="btn-ink mt-6" @click="load">Try again</button>
+  <PublicPage>
+    <div class="wrap">
+      <RouterLink to="/#projects" class="link">Back to our work</RouterLink>
+      <div v-if="loading" class="loading motion-safe:animate-pulse" aria-busy="true" aria-label="Loading project" />
+      <div v-else-if="error || !project" class="missing">
+        <h1 class="page-title">This project is unavailable.</h1>
+        <p class="intro">Try again or return to our other work.</p>
+        <button type="button" class="btn" @click="load">Try again</button>
       </div>
-      <article v-else class="mt-10">
-        <p class="studio-kicker">{{ project.subtitle }}</p>
-        <h1 class="mt-5 max-w-4xl text-4xl font-normal leading-tight tracking-tight md:text-6xl">
-          {{ project.name }}
-        </h1>
-        <div class="mt-10 grid items-start gap-10 md:grid-cols-[1.3fr_1fr]">
-          <div class="aspect-[4/3] overflow-hidden bg-panel">
-            <img
-              v-if="project.image && !imageFailed"
-              :src="project.image"
-              :alt="project.name"
-              class="h-full w-full object-cover"
-              @error="imageFailed = true"
-            />
+      <article v-else>
+        <h1 class="page-title">{{ project.name }}</h1>
+        <p v-if="project.subtitle" class="intro">{{ project.subtitle }}</p>
+        <div class="body">
+          <div class="cover">
+            <img v-if="project.image && !imageFailed" :src="project.image" :alt="project.name" @error="imageFailed = true" />
             <ProjectCover v-else :variant="(project.id - 1) % 4" />
           </div>
-          <div class="md:pt-3">
-            <h2 class="!text-2xl">The project</h2>
-            <p class="mt-5 whitespace-pre-wrap text-base leading-8 text-ink/65">
-              {{ project.description }}
-            </p>
-            <a
-              v-if="externalUrl"
-              :href="externalUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="studio-button"
-              >Visit the project <span aria-hidden="true">↗</span></a
-            ><a v-else href="/#contact" class="studio-button"
-              >Discuss a similar project <span aria-hidden="true">↗</span></a
-            >
+          <div>
+            <h2>The project</h2>
+            <p class="intro text">{{ project.description }}</p>
+            <a v-if="externalUrl" :href="externalUrl" target="_blank" rel="noopener noreferrer" class="btn btn-solid">Visit the project<span class="sr-only"> (opens in a new tab)</span></a>
+            <RouterLink v-else to="/#contact" class="btn btn-solid">Discuss a similar project</RouterLink>
           </div>
         </div>
       </article>
-    </main>
-    <Footer />
-  </div>
+    </div>
+  </PublicPage>
 </template>
+
+<style scoped>
+.loading {
+  height: 60svh;
+  margin-top: 28px;
+  border-radius: 16px;
+  background: var(--line);
+}
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  margin-top: 28px;
+}
+.page-title {
+  margin: 18px 0;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.cover {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--line);
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+h2 {
+  margin: 0;
+  font-size: 30px;
+}
+.text {
+  margin: 14px 0 28px;
+  white-space: pre-wrap;
+}
+@media (max-width: 800px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

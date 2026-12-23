@@ -76,7 +76,7 @@ async function save() {
           ><span class="ledger-label">Handover notes</span
           ><textarea v-model="form.notes" rows="3" class="input" /></label></template
       ><template v-else
-        ><p class="text-sm text-ink/65">
+        ><p class="text-sm text-ink/70">
           Assigned to {{ asset.assigned_to?.name }}. Confirm the asset has been received back.
         </p>
         <label class="field"

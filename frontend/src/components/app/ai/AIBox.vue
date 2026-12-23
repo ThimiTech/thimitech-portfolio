@@ -85,8 +85,8 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         Claude asked: “{{ live.question }}” Reply in a comment to continue.
       </p>
       <div v-if="info.ship && (info.ship.ahead || info.ship.last)" class="space-y-1.5 rounded-lg border border-ink/10 px-3 py-2">
-        <p class="text-[11px] text-ink/60">
-          <span class="font-mono">{{ info.ship.branch }}</span>
+        <p class="text-xs text-ink/70">
+          <span class="">{{ info.ship.branch }}</span>
           <template v-if="info.ship.ahead"> · {{ info.ship.ahead }} commit{{ info.ship.ahead === 1 ? "" : "s" }} not live yet</template>
           <template v-else> · live</template>
         </p>
@@ -109,7 +109,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         <button v-else type="button" class="btn-ghost btn-sm w-full" @click="asking = true">
           {{ info.runs.length ? "Run Claude again" : "Assign to Claude" }}
         </button>
-        <p v-if="!info.runs.length && !asking" class="text-[11px] text-ink/50">Claude works the ticket in the project's code, comments as it goes and moves it when done.</p>
+        <p v-if="!info.runs.length && !asking" class="text-xs text-ink/65">Claude works the ticket in the project's code, comments as it goes and moves it when done.</p>
       </template>
     </div>
   </section>

@@ -166,28 +166,28 @@ onBeforeUnmount(() => {
         </span>
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-medium text-ink">{{ chat?.title || "Ask Claude" }}</p>
-          <p class="text-[11px] text-ink/50">Answers only from what you can see</p>
+          <p class="text-xs text-ink/65">Answers only from what you can see</p>
         </div>
-        <button type="button" class="rounded-lg p-1.5 text-ink/55 hover:bg-panel hover:text-ink" :aria-expanded="showHistory" aria-label="Past conversations" title="Past conversations" @click="loadHistory">
+        <button type="button" class="rounded-lg p-1.5 text-ink/65 hover:bg-panel hover:text-ink" :aria-expanded="showHistory" aria-label="Past conversations" title="Past conversations" @click="loadHistory">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg>
         </button>
-        <button type="button" class="rounded-lg p-1.5 text-ink/55 hover:bg-panel hover:text-ink" aria-label="New conversation" title="New conversation" @click="fresh">
+        <button type="button" class="rounded-lg p-1.5 text-ink/65 hover:bg-panel hover:text-ink" aria-label="New conversation" title="New conversation" @click="fresh">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
-        <button type="button" class="rounded-lg p-1.5 text-ink/55 hover:bg-panel hover:text-ink" aria-label="Close" @click="open = false">
+        <button type="button" class="rounded-lg p-1.5 text-ink/65 hover:bg-panel hover:text-ink" aria-label="Close" @click="open = false">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </header>
 
       <div v-if="showHistory" class="min-h-0 flex-1 overflow-y-auto p-2">
-        <p v-if="history === null" class="p-4 text-center text-sm text-ink/50">Loading…</p>
-        <p v-else-if="!history.length" class="p-4 text-center text-sm text-ink/50">No conversations yet.</p>
+        <p v-if="history === null" class="p-4 text-center text-sm text-ink/65">Loading…</p>
+        <p v-else-if="!history.length" class="p-4 text-center text-sm text-ink/65">No conversations yet.</p>
         <div v-for="c in history ?? []" :key="c.id" class="group flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-panel">
           <button type="button" class="min-w-0 flex-1 text-left" @click="showHistory = false; load(c.id)">
             <span class="block truncate text-sm text-ink">{{ c.title || "Untitled" }}</span>
-            <span class="text-[11px] text-ink/50">{{ since(c.updated_at) }}</span>
+            <span class="text-xs text-ink/65">{{ since(c.updated_at) }}</span>
           </button>
-          <button type="button" class="rounded p-1 text-ink/40 opacity-0 group-hover:opacity-100 hover:text-rust focus:opacity-100" :aria-label="`Delete ${c.title}`" @click="remove(c)">
+          <button type="button" class="rounded p-1 text-ink/65 opacity-0 group-hover:opacity-100 hover:text-rust focus:opacity-100" :aria-label="`Delete ${c.title}`" @click="remove(c)">
             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>
           </button>
         </div>
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
       <div v-else ref="scroller" class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite" @click="onClick">
         <div v-if="!chat?.messages?.length" class="pt-6 text-center">
           <p class="font-display text-lg text-ink">How can I help?</p>
-          <p class="mx-auto mt-1 max-w-xs text-xs text-ink/55">I look things up in the workspace with your access: leave, attendance, projects, people, notices and more.</p>
+          <p class="mx-auto mt-1 max-w-xs text-xs text-ink/65">I look things up in the workspace with your access: leave, attendance, projects, people, notices and more.</p>
           <div class="mt-4 flex flex-col gap-2">
             <button v-for="s in SUGGESTIONS" :key="s" type="button" class="rounded-xl border border-ink/10 px-3 py-2 text-left text-sm text-ink/75 hover:border-river/50 hover:text-ink" @click="send(s)">{{ s }}</button>
           </div>
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
         <template v-for="m in chat?.messages ?? []" :key="m.id">
           <div v-if="m.role === 'user'" class="ml-10 rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm whitespace-pre-wrap text-paper">{{ m.text }}</div>
           <div v-else class="mr-6">
-            <p v-if="m.tools.length" class="mb-1 text-[11px] text-ink/45">
+            <p v-if="m.tools.length" class="mb-1 text-xs text-ink/65">
               Looked up {{ [...new Set(m.tools)].map((t) => t.replace(/_/g, " ")).join(", ") }}
             </p>
             <div v-if="m.text" class="ai-md rounded-2xl rounded-bl-md bg-panel px-3.5 py-2 text-sm text-ink" v-html="renderAI(m.text)" />

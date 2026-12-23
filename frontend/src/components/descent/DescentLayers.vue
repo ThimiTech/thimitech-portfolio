@@ -1,77 +1,97 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import api from '../../api/api'
-import { canAnimate, gsap } from './motion'
+import { canAnimate } from './motion'
 
 /**
  * Services come from `/api/services/` (managed in the backend). Until they load, or if none are
  * published, the stack shows this default set, ordered the way a platform is built.
  */
 const layers = ref([
-  { tag: 'Imagery', title: 'Remote Sensing & Earth Observation', text: 'Satellite imagery and remote sensing to monitor environmental change, assess land use and support evidence-based planning at district and national scale.' },
-  { tag: 'Spatial data', title: 'WebGIS Development & Geospatial Solutions', text: 'Layers, imagery and field records become one map your team can search, filter and act on.' },
-  { tag: 'Field capture', title: 'Mobile Application Development', text: 'From field data collection to offline mapping, apps that keep working where the signal does not.' },
-  { tag: 'Application', title: 'Custom Software & Web Application Development', text: 'Secure, scalable software: the data model, the API and the interface your staff open every day.' },
-  { tag: 'Insight', title: 'Data Analytics & Business Intelligence', text: 'Dashboards and reporting that people actually open, and trust enough to decide with.' },
-  { tag: 'Decision', title: 'Real-World Problem Solving & Digital Innovation', text: 'We start from the decision you need to make, not from the tool.' },
+  { title: 'Remote Sensing & Earth Observation', text: 'Satellite imagery and remote sensing to monitor environmental change, assess land use and support evidence-based planning at district and national scale.' },
+  { title: 'WebGIS Development & Geospatial Solutions', text: 'Layers, imagery and field records become one map your team can search, filter and act on.' },
+  { title: 'Mobile Application Development', text: 'From field data collection to offline mapping, apps that keep working where the signal does not.' },
+  { title: 'Custom Software & Web Application Development', text: 'Secure, scalable software: the data model, the API and the interface your staff open every day.' },
+  { title: 'Data Analytics & Business Intelligence', text: 'Dashboards and reporting that people actually open, and trust enough to decide with.' },
+  { title: 'Real-World Problem Solving & Digital Innovation', text: 'We start from the decision you need to make, not from the tool.' },
 ])
 
 const root = ref<HTMLElement | null>(null)
 const active = ref(0)
-let ctx: gsap.Context | undefined
+let observer: IntersectionObserver | undefined
+
+const POINTS = [[16, 20], [34, 12], [58, 18], [82, 10], [90, 40], [72, 34], [46, 38], [24, 46], [10, 82], [34, 88], [58, 80], [80, 72], [92, 90], [66, 58]] as const
+const HEAT = ['#dbe7fd', '#b4cdfa', '#7ea6f3', '#4679e6', '#1d4fd7']
 
 onMounted(() => {
   api
     .get<{ title: string; description: string }[]>('services/')
     .then(({ data }) => {
       if (!Array.isArray(data) || !data.length) return
-      // the plate label is the first word of the title ("GeoPortal Solutions" → "GeoPortal")
-      layers.value = data.slice(0, 7).map((s) => ({ tag: s.title.split(/[\s&]+/)[0] ?? '', title: s.title, text: s.description }))
+      layers.value = data.slice(0, 7).map((s) => ({ title: s.title, text: s.description }))
     })
     .catch(() => undefined)
   if (!canAnimate || !root.value) return
-  ctx = gsap.context(() => {
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: root.value,
-          start: 'top top',
-          end: '+=280%',
-          pin: true,
-          scrub: true,
-          refreshPriority: 2,
-          onUpdate: (self) => (active.value = Math.min(layers.value.length - 1, Math.floor(self.progress * layers.value.length))),
-        },
-      })
-      // The stack fans open first, then stays open while each layer takes its turn.
-      .fromTo('.iso', { '--gap': '7px' }, { '--gap': '58px', ease: 'power2.out', duration: 1 })
-      .to({}, { duration: 5 })
-  }, root.value)
+  // The layer whose text is nearest the middle of the screen is the one lifted out of the stack.
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) active.value = Number((e.target as HTMLElement).dataset.i)
+    },
+    { rootMargin: '-46% 0px -46% 0px' },
+  )
+  watch(layers, () => nextTick(() => {
+    observer?.disconnect()
+    root.value?.querySelectorAll('li').forEach((li) => observer?.observe(li))
+  }), { immediate: true })
 })
-onBeforeUnmount(() => ctx?.revert())
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
   <section id="services" ref="root" class="layers" :class="{ 'is-static': !canAnimate }" aria-labelledby="services-title">
-    <div class="wrap grid">
-      <div class="stage" aria-hidden="true">
-        <div class="iso">
-          <div v-for="(l, i) in layers" :key="l.title" class="plate" :class="[`p${i % 6}`, { on: active === i }]" :style="{ '--i': i }">
-            <span>{{ l.tag }}</span>
+    <div class="wrap">
+      <h2 id="services-title">Every platform is a stack of layers.</h2>
+      <div class="grid">
+        <!-- One piece of ground, drawn six ways. The river runs through every sheet, so they line up. -->
+        <div class="stage" aria-hidden="true">
+          <div class="iso">
+            <div v-for="(l, i) in layers" :key="l.title" class="plate" :class="{ on: active === i, below: i < active }" :style="{ '--i': i - (layers.length - 1) / 2 }">
+              <svg viewBox="0 0 100 100">
+                <template v-if="i % 6 === 0">
+                  <rect width="100" height="100" fill="#2f6b57" />
+                  <path d="M0 0h58L44 26 20 34 0 58z" fill="#48886a" /><path d="M100 40v60H52l10-30 22-8z" fill="#7da56a" /><path d="M66 0h34v26L78 34z" fill="#c9b878" />
+                </template>
+                <template v-else-if="i % 6 === 1">
+                  <rect width="100" height="100" fill="#dfeafd" />
+                  <path d="M0 58 20 34 44 26 58 0M44 26 62 70 52 100M62 70 84 62 100 40M20 34 14 0M62 70 0 84M84 62 100 88M58 0 78 34 100 26" fill="none" stroke="#1d4fd7" stroke-width="1.6" />
+                </template>
+                <template v-else-if="i % 6 === 2">
+                  <rect width="100" height="100" fill="#ffffff" />
+                  <g fill="#e09b1f"><circle v-for="[x, y] in POINTS" :key="`${x}-${y}`" :cx="x" :cy="y" r="2.6" /></g>
+                </template>
+                <template v-else-if="i % 6 === 3">
+                  <rect width="100" height="100" fill="#c6d8f8" />
+                  <path d="M0 22 100 48M30 0 12 100M70 0 56 100M0 74l100 14" fill="none" stroke="#fff" stroke-width="4" />
+                  <path d="M36 14h12v10H36zM40 52h10v14H40zM74 14h14v12H74zM72 60h16v12H72zM6 40h10v12H6zM18 82h16v8H18z" fill="#36508a" />
+                </template>
+                <template v-else-if="i % 6 === 4">
+                  <rect v-for="n in 25" :key="n" :x="((n - 1) % 5) * 20" :y="Math.floor((n - 1) / 5) * 20" width="20" height="20" :fill="HEAT[(n * 7 + Math.floor(n / 3)) % HEAT.length]" />
+                </template>
+                <template v-else>
+                  <rect width="100" height="100" fill="#ffffff" />
+                  <path d="M12 84 34 60 52 66 66 40" fill="none" stroke="#1d4fd7" stroke-width="3" stroke-dasharray="6 4" />
+                  <circle cx="66" cy="40" r="17" fill="#e0204a" opacity="0.18" /><circle cx="66" cy="40" r="6" fill="#e0204a" />
+                </template>
+                <path d="M-4 66C22 58 30 80 50 62S74 22 104 18" fill="none" :stroke="i % 6 === 3 ? '#5c8dff' : '#3f8fe0'" stroke-width="4.5" />
+              </svg>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="side">
-        <p class="kicker">Altitude 600 m · what we build</p>
-        <h2 id="services-title">Every platform is a stack of layers.</h2>
         <ol>
-          <li v-for="(l, i) in layers" :key="l.title" :class="{ on: active === i }">
-            <span class="num">L{{ i + 1 }}</span>
-            <div>
-              <h3>{{ l.title }}</h3>
-              <div class="more"><p>{{ l.text }}</p></div>
-            </div>
+          <li v-for="(l, i) in layers" :key="l.title" :data-i="i" :class="{ on: active === i }">
+            <h3>{{ l.title }}</h3>
+            <p>{{ l.text }}</p>
           </li>
         </ol>
       </div>
@@ -81,29 +101,29 @@ onBeforeUnmount(() => ctx?.revert())
 
 <style scoped>
 .layers {
-  display: flex;
-  min-height: 100svh;
-  align-items: center;
-  overflow: hidden;
-  padding-block: 88px 40px;
+  padding-block: clamp(80px, 12vw, 170px) clamp(48px, 7vw, 100px);
+}
+h2 {
+  max-width: 12em;
+  margin: 0;
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(24px, 5vw, 88px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 6vw, 96px);
 }
 
-/* Isometric stack: the plates share one footprint and are pushed apart along Z. */
+/* Isometric stack: the sheets share one footprint and are pushed apart along Z. */
 .stage {
+  position: sticky;
+  top: 0;
   display: grid;
-  height: min(68svh, 620px);
-  place-items: end center;
-  padding-bottom: 6svh;
+  height: 100svh;
+  place-items: center;
 }
 .iso {
-  --gap: 58px;
-  --size: clamp(190px, 21vw, 300px);
+  --size: clamp(210px, 22vw, 320px);
+  --gap: clamp(38px, 4.4vw, 60px);
   position: relative;
   width: var(--size);
   height: var(--size);
@@ -113,115 +133,66 @@ onBeforeUnmount(() => ctx?.revert())
 .plate {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
   transform: translateZ(calc(var(--gap) * var(--i)));
-  border: 1px solid rgb(242 239 232 / 0.3);
-  background-color: rgb(12 16 20 / 0.82);
-  opacity: 0.4;
-  transition: opacity 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  opacity: 0.42;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
 }
-.plate span {
-  position: absolute;
-  bottom: 8px;
-  left: 10px;
-  font: 400 10px/1 var(--font-mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg);
+.plate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plate.below {
+  opacity: 0.88;
 }
 .plate.on {
-  border-color: var(--signal);
-  box-shadow: 0 0 0 1px var(--signal), 0 0 46px rgb(255 90 31 / 0.3);
   opacity: 1;
+  transform: translateZ(calc(var(--gap) * var(--i))) translate(-9%, 9%);
 }
 .is-static .plate {
-  opacity: 0.85;
-}
-/* One drawn texture per layer */
-.p0 {
-  background-image: radial-gradient(circle at 28% 34%, rgb(242 239 232 / 0.28), transparent 34%), radial-gradient(circle at 72% 66%, rgb(242 239 232 / 0.2), transparent 30%), radial-gradient(circle at 64% 22%, rgb(242 239 232 / 0.12), transparent 22%);
-}
-.p1 {
-  background-image: linear-gradient(rgb(242 239 232 / 0.22) 1px, transparent 1px), linear-gradient(90deg, rgb(242 239 232 / 0.22) 1px, transparent 1px);
-  background-size: 12.5% 12.5%;
-}
-.p2 {
-  background-image: radial-gradient(rgb(242 239 232 / 0.6) 1.6px, transparent 2px);
-  background-size: 14% 14%;
-}
-.p3 {
-  background-image: repeating-linear-gradient(45deg, rgb(242 239 232 / 0.2) 0 1px, transparent 1px 14px);
-}
-.p4 {
-  background-image: linear-gradient(0deg, rgb(242 239 232 / 0.4) 38%, transparent 38%), linear-gradient(0deg, rgb(242 239 232 / 0.4) 72%, transparent 72%), linear-gradient(0deg, rgb(242 239 232 / 0.4) 54%, transparent 54%), linear-gradient(0deg, rgb(242 239 232 / 0.4) 88%, transparent 88%);
-  background-repeat: no-repeat;
-  background-position: 16% 82%, 38% 82%, 60% 82%, 82% 82%;
-  background-size: 12% 64%;
-}
-.p5 {
-  background-image: radial-gradient(circle, var(--signal) 0 5%, transparent 5.5%), repeating-radial-gradient(circle, transparent 0 11%, rgb(242 239 232 / 0.3) 11% 11.6%);
+  opacity: 0.92;
+  transform: translateZ(calc(var(--gap) * var(--i)));
 }
 
-h2 {
-  margin: 16px 0 clamp(20px, 3svh, 36px);
-}
 ol {
   margin: 0;
-  padding: 0;
+  padding: 26svh 0 30svh;
   list-style: none;
 }
 li {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  padding-block: clamp(9px, 1.5svh, 15px);
-  border-top: 1px solid var(--line);
-  color: var(--dim);
-  transition: color 0.3s ease;
+  padding-block: clamp(26px, 6svh, 56px);
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
 }
 li.on,
 .is-static li {
-  color: var(--fg);
-}
-.num {
-  padding-top: 5px;
-  font: 400 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-}
-li.on .num {
-  color: var(--signal);
+  opacity: 1;
 }
 h3 {
   margin: 0;
-  font-size: clamp(17px, 1.55vw, 23px);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
-/* 0fr → 1fr animates the open height without measuring it */
-.more {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s ease;
-}
-.more p {
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
-  font-size: 15.5px;
-  line-height: 1.55;
+li p {
+  max-width: 48ch;
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
   color: var(--dim);
 }
-li.on .more,
-.is-static .more {
-  grid-template-rows: 1fr;
+.is-static ol {
+  padding-block: 24px 0;
 }
-li.on .more p,
-.is-static .more p {
-  padding-top: 6px;
+.is-static li {
+  padding-block: 18px;
 }
-
-.is-static {
-  min-height: 0;
-  padding-block: 96px;
+.is-static .stage {
+  position: static;
+  height: 560px;
 }
 
 @media (max-width: 860px) {
@@ -229,18 +200,24 @@ li.on .more p,
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  .stage {
-    height: 34svh;
-    padding-bottom: 2svh;
+  /* The stack stays under the header while the text scrolls below it. */
+  .stage,
+  .is-static .stage {
+    top: 60px;
+    z-index: 1;
+    height: 32svh;
+    margin-inline: -20px;
+    background: var(--bg);
   }
   .iso {
-    --size: 132px;
+    --size: 118px;
+    --gap: 21px;
   }
-  .layers:not(.is-static) .iso {
-    scale: 0.8;
+  ol {
+    padding: 14px 0 12svh;
   }
-  .more p {
-    font-size: 14px;
+  li {
+    padding-block: 22px;
   }
 }
 </style>

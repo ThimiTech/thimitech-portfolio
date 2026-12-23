@@ -97,7 +97,7 @@ function deltaText(tile: Tile) {
   return `${tile.delta > 0 ? "+" : tile.delta < 0 ? "−" : "±"}${Math.abs(tile.delta)}%`;
 }
 function deltaClass(tile: Tile) {
-  if (tile.delta == null || tile.delta === 0 || !tile.good) return "text-ink/50";
+  if (tile.delta == null || tile.delta === 0 || !tile.good) return "text-ink/65";
   const better = tile.good === "up" ? tile.delta > 0 : tile.delta < 0;
   return better ? "text-moss" : "text-rust";
 }
@@ -134,16 +134,16 @@ async function copyFormat() {
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex gap-1" role="group" aria-label="Time range">
         <button v-for="r in RANGES" :key="r.h" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r.h"
-          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
+          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
       </div>
-      <label class="flex items-center gap-2 text-xs text-ink/60">
+      <label class="flex items-center gap-2 text-xs text-ink/70">
         <span class="sr-only sm:not-sr-only">Domain</span>
         <select v-model="select" class="input w-auto max-w-[16rem] py-1 text-xs">
           <option value="">All domains</option>
           <option v-for="d in domains" :key="d.host" :value="d.host === '' ? SHARED : d.host">{{ hostLabel(d.host) }}{{ d.requests ? ` · ${count(d.requests)}` : "" }}</option>
         </select>
       </label>
-      <span class="ml-auto flex items-center gap-2 text-xs text-ink/50">
+      <span class="ml-auto flex items-center gap-2 text-xs text-ink/65">
         <span class="relative flex h-2 w-2" aria-hidden="true">
           <span v-if="live && hours <= 24" class="absolute inset-0 animate-ping rounded-full bg-moss/50" />
           <span class="relative h-2 w-2 rounded-full" :class="live ? 'bg-moss' : 'bg-ink/30'" />
@@ -155,7 +155,7 @@ async function copyFormat() {
     </div>
 
     <p v-if="error" class="rounded-xl border border-rust/30 bg-rust/5 px-4 py-3 text-sm text-rust" role="alert">{{ error }}</p>
-    <p v-if="!data && !error" class="py-16 text-center text-sm text-ink/50" role="status">Reading nginx's logs…</p>
+    <p v-if="!data && !error" class="py-16 text-center text-sm text-ink/65" role="status">Reading nginx's logs…</p>
 
     <template v-if="data && t">
       <p v-if="!data.sources.length" class="rounded-xl border border-contour/40 bg-contour/10 px-4 py-3 text-sm text-contour-ink" role="status">
@@ -176,18 +176,18 @@ async function copyFormat() {
 
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" :aria-label="`Totals for ${hostNote}, last ${rangeLabel}`" role="group">
         <div v-for="tile in tiles" :key="tile.label" class="panel px-4 py-3">
-          <p class="text-xs text-ink/55">{{ tile.label }}</p>
+          <p class="text-xs text-ink/65">{{ tile.label }}</p>
           <p class="mt-0.5 flex items-baseline gap-2">
             <span class="readout text-xl font-semibold" :class="tile.bad ? 'text-rust' : 'text-ink'">{{ tile.value }}</span>
             <span v-if="deltaText(tile)" class="readout text-xs" :class="deltaClass(tile)" :title="`Compared with the ${rangeLabel} before`">{{ deltaText(tile) }}</span>
           </p>
-          <p class="mt-0.5 truncate text-[11px] text-ink/50" :title="tile.detail">{{ tile.detail }}</p>
+          <p class="mt-0.5 truncate text-xs text-ink/65" :title="tile.detail">{{ tile.detail }}</p>
         </div>
       </div>
 
       <section class="panel" aria-labelledby="tr-charts">
         <div class="panel-head flex-wrap">
-          <h2 id="tr-charts" class="font-medium">Over time <span class="text-xs font-normal text-ink/50">· {{ hostNote }} · {{ stepLabel }}</span></h2>
+          <h2 id="tr-charts" class="font-medium">Over time <span class="text-xs font-normal text-ink/65">· {{ hostNote }} · {{ stepLabel }}</span></h2>
         </div>
         <div class="panel-body grid gap-8 lg:grid-cols-2">
           <TrendChart title="Requests, and how many were API calls" :times="times" :format="fmt"
@@ -202,7 +202,7 @@ async function copyFormat() {
       <section v-if="host === null" class="panel" aria-labelledby="tr-domains">
         <div class="panel-head flex-wrap">
           <h2 id="tr-domains" class="font-medium">Domains</h2>
-          <span class="text-xs text-ink/50">Every site in nginx, busiest first · choose one to see only its traffic</span>
+          <span class="text-xs text-ink/65">Every site in nginx, busiest first · choose one to see only its traffic</span>
         </div>
         <div class="relative overflow-x-auto">
           <table class="ledger-table min-w-[820px]">
@@ -219,23 +219,23 @@ async function copyFormat() {
                   <span class="flex items-center gap-2">
                     <span class="h-2 w-2 shrink-0 rounded-full" :class="TONE_DOT[domainState(d).tone]" aria-hidden="true" />
                     <button type="button" class="truncate text-left font-mono text-sm font-medium text-ink hover:underline" @click.stop="host = d.host">{{ hostLabel(d.host) }}</button>
-                    <span class="shrink-0 rounded-full border px-1.5 text-[10px] leading-4" :class="TONE_CLASS[domainState(d).tone]">{{ domainState(d).label }}</span>
+                    <span class="shrink-0 rounded-full border px-1.5 text-xs leading-4" :class="TONE_CLASS[domainState(d).tone]">{{ domainState(d).label }}</span>
                   </span>
-                  <span v-if="d.up !== null || totalRequests" class="mt-0.5 block text-[11px] text-ink/45">
+                  <span v-if="d.up !== null || totalRequests" class="mt-0.5 block text-xs text-ink/65">
                     <template v-if="d.status">health check HTTP {{ d.status }} · {{ d.ms }} ms</template>
                     <template v-else-if="d.up === false">not answering</template>
                     <template v-if="totalRequests && d.requests"> · {{ ((d.requests / totalRequests) * 100).toFixed(1) }}% of traffic</template>
                   </span>
                 </td>
                 <td class="readout text-right">{{ count(d.requests) }}</td>
-                <td class="readout text-right text-xs" :class="change(d.requests, d.previous) == null ? 'text-ink/40' : 'text-ink/70'">
+                <td class="readout text-right text-xs" :class="change(d.requests, d.previous) == null ? 'text-ink/65' : 'text-ink/70'">
                   {{ change(d.requests, d.previous) == null ? "—" : `${change(d.requests, d.previous)! > 0 ? "+" : ""}${change(d.requests, d.previous)}%` }}
                 </td>
                 <td class="readout text-right">{{ count(d.api) }}</td>
                 <td class="readout text-right">{{ count(d.visitors) }}</td>
                 <td class="readout text-right">{{ count(d.s4xx) }}</td>
                 <td class="readout text-right" :class="(d.error_rate ?? 0) >= 1 && d.requests >= 20 ? 'font-semibold text-rust' : ''">
-                  {{ count(d.s5xx) }}<span v-if="d.error_rate" class="text-[11px] font-normal text-ink/50"> · {{ d.error_rate }}%</span>
+                  {{ count(d.s5xx) }}<span v-if="d.error_rate" class="text-xs font-normal text-ink/65"> · {{ d.error_rate }}%</span>
                 </td>
                 <td class="readout text-right">{{ d.avg_ms == null ? "—" : `${count(d.avg_ms)} ms` }}</td>
                 <td>
@@ -248,13 +248,13 @@ async function copyFormat() {
                   </svg>
                 </td>
               </tr>
-              <tr v-if="!activeDomains.length"><td colspan="9" class="py-8 text-center text-sm text-ink/50">No domains found in nginx's enabled sites.</td></tr>
+              <tr v-if="!activeDomains.length"><td colspan="9" class="py-8 text-center text-sm text-ink/65">No domains found in nginx's enabled sites.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
       <p v-else class="-mt-3 text-sm">
-        <button type="button" class="text-river hover:underline" @click="host = null">← All domains</button>
+        <button type="button" class="text-river hover:underline" @click="host = null">Back to all domains</button>
       </p>
 
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -263,14 +263,14 @@ async function copyFormat() {
         <TopList title="Errors by path" :rows="data.top.errors" tone="out" empty="No 4xx or 5xx answers in this range." />
         <section class="panel min-w-0" aria-label="Slowest endpoints">
           <h3 class="panel-head text-sm font-medium">Slowest endpoints</h3>
-          <ol v-if="data.top.slow.length" class="divide-y divide-dashed divide-ink/10">
+          <ol v-if="data.top.slow.length" class="divide-y divide-ink/10">
             <li v-for="s in data.top.slow.slice(0, 10)" :key="s.key" class="flex items-baseline gap-3 px-4 py-1.5 text-xs" :title="`${s.count} requests, slowest ${s.max_ms} ms`">
               <span class="min-w-0 flex-1 truncate font-mono text-ink/80">{{ s.key }}</span>
               <span class="readout shrink-0" :class="s.avg_ms > 1000 ? 'text-rust' : 'text-ink'">{{ count(s.avg_ms) }} ms</span>
-              <span class="readout w-14 shrink-0 text-right text-ink/45">max {{ count(s.max_ms) }}</span>
+              <span class="readout w-14 shrink-0 text-right text-ink/65">max {{ count(s.max_ms) }}</span>
             </li>
           </ol>
-          <p v-else class="px-4 py-6 text-center text-xs text-ink/45">
+          <p v-else class="px-4 py-6 text-center text-xs text-ink/65">
             {{ data.has_timing ? "Not enough timed requests yet." : "nginx doesn't log response times yet (see Log sources below)." }}
           </p>
         </section>
@@ -288,17 +288,17 @@ async function copyFormat() {
         <details>
           <summary id="tr-sources" class="panel-head cursor-pointer font-medium">
             Log sources
-            <span class="text-xs font-normal text-ink/50">· {{ data.sources.length }} files<template v-if="data.first_data"> · data since {{ new Date(data.first_data).toLocaleDateString() }}</template></span>
-            <span v-if="data.needs_host_format || !data.has_timing || edgeShare > 50" class="ml-auto rounded-full border px-2 text-[11px] font-normal" :class="TONE_CLASS.warn">Can be better</span>
+            <span class="text-xs font-normal text-ink/65">· {{ data.sources.length }} files<template v-if="data.first_data"> · data since {{ new Date(data.first_data).toLocaleDateString() }}</template></span>
+            <span v-if="data.needs_host_format || !data.has_timing || edgeShare > 50" class="ml-auto rounded-full border px-2 text-xs font-normal" :class="TONE_CLASS.warn">Can be better</span>
           </summary>
           <div class="panel-body grid gap-4 text-sm">
             <ul class="grid gap-1 font-mono text-xs">
               <li v-for="s in data.sources" :key="s.path" class="flex flex-wrap gap-x-3">
                 <span class="text-ink">{{ s.path }}</span>
-                <span class="text-ink/50">{{ s.kind }} · {{ s.hosts.length === 1 ? s.hosts[0] : s.hosts.length ? `${s.hosts.length} sites` : "no named site" }}</span>
-                <span class="text-ink/50">{{ count(s.lines) }} lines</span>
-                <span v-if="s.kind === 'access'" :class="s.has_host ? 'text-moss' : 'text-ink/40'">{{ s.has_host ? "domain ✓" : "no domain" }}</span>
-                <span v-if="s.kind === 'access'" :class="s.has_timing ? 'text-moss' : 'text-ink/40'">{{ s.has_timing ? "timing ✓" : "no timing" }}</span>
+                <span class="text-ink/65">{{ s.kind }} · {{ s.hosts.length === 1 ? s.hosts[0] : s.hosts.length ? `${s.hosts.length} sites` : "no named site" }}</span>
+                <span class="text-ink/65">{{ count(s.lines) }} lines</span>
+                <span v-if="s.kind === 'access'" :class="s.has_host ? 'text-moss' : 'text-ink/65'">{{ s.has_host ? "domain ✓" : "no domain" }}</span>
+                <span v-if="s.kind === 'access'" :class="s.has_timing ? 'text-moss' : 'text-ink/65'">{{ s.has_timing ? "timing ✓" : "no timing" }}</span>
               </li>
             </ul>
             <div v-if="data.needs_host_format || !data.has_timing || edgeShare > 50" class="grid gap-2">
@@ -310,10 +310,10 @@ async function copyFormat() {
                 <span class="font-mono">/etc/nginx/nginx.conf</span> (replacing the plain <span class="font-mono">access_log</span> line), then
                 <span class="font-mono">nginx -t &amp;&amp; systemctl reload nginx</span>. Older lines keep working; new ones carry the extra fields.
               </p>
-              <pre class="overflow-x-auto rounded-lg border border-ink/10 bg-panel/50 p-3 font-mono text-[11px] leading-relaxed text-ink/80">{{ LOG_FORMAT }}</pre>
+              <pre class="overflow-x-auto rounded-lg border border-ink/10 bg-panel/50 p-3 font-mono text-xs leading-relaxed text-ink/80">{{ LOG_FORMAT }}</pre>
               <button type="button" class="btn-ghost btn-sm w-fit" @click="copyFormat">Copy</button>
             </div>
-            <p class="text-xs text-ink/50">Query strings are never stored and ids or tokens in paths are collapsed (<span class="font-mono">/tasks/{id}/</span>).
+            <p class="text-xs text-ink/65">Query strings are never stored and ids or tokens in paths are collapsed (<span class="font-mono">/tasks/{id}/</span>).
               Hourly figures are kept for 30 days. A burst of server errors on a domain (20+ in 5 minutes, at least 10% of its requests) notifies the server access list.</p>
           </div>
         </details>

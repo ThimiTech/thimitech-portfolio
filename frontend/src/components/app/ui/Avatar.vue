@@ -16,15 +16,15 @@ const initials = computed(() =>
     .join("") || "?",
 );
 
-// Deterministic earthy tint per name
-const TINTS = ["#7a6a52", "#b08d5b", "#5d7a4f", "#4f6d7a", "#8a5a44", "#6b6450"];
+// Same tint every time for a name; all pass 4.5:1 with white initials
+const TINTS = ["#36508a", "#17688f", "#17714a", "#7c5300", "#8a3f6b", "#5a4aa8"];
 const tint = computed(() => TINTS[[...props.name].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length]);
 </script>
 
 <template>
   <span
-    class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-on-accent"
-    :class="ring ? 'ring-2 ring-flag/70 ring-offset-2 ring-offset-ink' : ''"
+    class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-white"
+    :class="ring ? 'ring-2 ring-flag/70 ring-offset-2 ring-offset-sheet' : ''"
     :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.38)}px`, background: tint }"
     :title="name"
   >

@@ -14,7 +14,7 @@ const WORD: Partial<Record<Tone, string>> = { warn: "Watch", bad: "High" };
   <div class="panel flex min-w-0 flex-col gap-2 px-4 py-3.5">
     <div class="flex items-center justify-between gap-2">
       <p class="ledger-label truncate">{{ label }}</p>
-      <span v-if="WORD[tone]" class="rounded-full border px-1.5 text-[10.5px] leading-[17px] font-medium" :class="TONE_CLASS[tone]">{{ WORD[tone] }}</span>
+      <span v-if="WORD[tone]" class="rounded-full border px-1.5 text-xs leading-[17px] font-medium" :class="TONE_CLASS[tone]">{{ WORD[tone] }}</span>
     </div>
     <p class="readout text-2xl leading-none text-ink">{{ value }}</p>
     <div
@@ -28,6 +28,6 @@ const WORD: Partial<Record<Tone, string>> = { warn: "Watch", bad: "High" };
     >
       <div class="h-full rounded-full transition-[width] duration-500" :class="BAR[tone]" :style="{ width }" />
     </div>
-    <p v-if="detail" class="truncate text-xs text-ink/55" :title="detail">{{ detail }}</p>
+    <p v-if="detail" class="truncate text-xs text-ink/65" :title="detail">{{ detail }}</p>
   </div>
 </template>

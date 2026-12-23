@@ -39,7 +39,7 @@ const download = () => blob && props.bill && saveBlob(blob, `bill-${props.bill.b
   <Modal :open="!!bill" :title="bill ? `Bill ${bill.bill_number} · ${bill.party_name}` : ''" width="max-w-3xl" @close="emit('close')">
     <div v-if="loading" class="h-[60vh] rounded-lg bg-panel/70 motion-safe:animate-pulse" aria-busy="true" />
     <p v-else-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>
-    <p v-else-if="!bill?.has_file" class="text-sm text-ink/60">No picture was attached to this bill.</p>
+    <p v-else-if="!bill?.has_file" class="text-sm text-ink/70">No picture was attached to this bill.</p>
     <iframe v-else-if="bill?.file_type === 'pdf'" :src="src" :title="`Bill ${bill.bill_number}`" class="h-[70vh] w-full rounded-lg border border-ink/10 bg-paper" />
     <img v-else-if="src" :src="src" :alt="`Bill ${bill?.bill_number} from ${bill?.party_name}`" class="mx-auto max-h-[70vh] rounded-lg object-contain" />
     <div v-if="src" class="mt-3 text-right"><button type="button" class="btn-ghost btn-sm" @click="download">Download</button></div>

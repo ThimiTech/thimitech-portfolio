@@ -43,11 +43,10 @@ onMounted(load)
 <template>
   <div :aria-busy="busy">
     <PageHeader
-      eyebrow="Super admin · oversight"
       title="A view across Thimi Tech."
       description="People, delivery, and resources. A working picture of the organization."
       ><template #actions
-        ><RouterLink class="btn-ghost" to="/app/audit">Audit trail ↗</RouterLink
+        ><RouterLink class="btn-ghost" to="/app/audit">Audit trail</RouterLink
         ><button class="btn-ink" :disabled="busy" @click="load">
           {{ busy ? 'Refreshing…' : 'Refresh overview' }}
         </button></template
@@ -57,12 +56,12 @@ onMounted(load)
       {{ error
       }}<span v-if="data" class="mt-1 block">The last successful snapshot remains below.</span>
     </div>
-    <p v-if="busy && !data" role="status" class="py-16 text-sm text-ink/65">
+    <p v-if="busy && !data" role="status" class="py-16 text-sm text-ink/70">
       Gathering the organization snapshot…
     </p>
     <template v-if="data">
       <div
-        class="flex flex-wrap justify-between gap-2 border-t border-ink/15 pt-3 font-mono text-[10px] uppercase tracking-wider text-ink/65"
+        class="flex flex-wrap justify-between gap-2 border-t border-ink/15 pt-3 text-xs text-ink/70"
       >
         <p>Organization snapshot · {{ data.as_of }}</p>
         <p>Updated {{ timestamp(data.generated_at) }} NPT</p>
@@ -71,7 +70,7 @@ onMounted(load)
         <div>
           <dt class="ledger-label">Active staff</dt>
           <dd class="readout mt-3 text-4xl">{{ data.headcount.total }}</dd>
-          <dd class="mt-2 text-xs text-ink/65">
+          <dd class="mt-2 text-xs text-ink/70">
             {{ data.headcount.joined_this_month }} joined this month
           </dd>
         </div>
@@ -80,7 +79,7 @@ onMounted(load)
           <dd class="readout mt-3 text-4xl">
             {{ data.attendance.rate === null ? '—' : `${data.attendance.rate}%` }}
           </dd>
-          <dd class="mt-2 text-xs text-ink/65">
+          <dd class="mt-2 text-xs text-ink/70">
             {{ data.attendance.totals.attended }} / {{ data.attendance.totals.expected }} resolved
             working days
           </dd>
@@ -90,7 +89,7 @@ onMounted(load)
           <dd class="readout mt-3 text-4xl" :class="data.projects.overdue_tasks ? 'text-rust' : ''">
             {{ data.projects.overdue_tasks }}
           </dd>
-          <dd class="mt-2 text-xs text-ink/65">
+          <dd class="mt-2 text-xs text-ink/70">
             Across {{ data.projects.active }} active projects
           </dd>
         </div>
@@ -98,9 +97,9 @@ onMounted(load)
           <dt class="ledger-label">Paid leave remaining</dt>
           <dd class="readout mt-3 text-4xl">
             {{ Number(data.leave.remaining_paid_days)
-            }}<span class="ml-1 text-base text-ink/60">days</span>
+            }}<span class="ml-1 text-base text-ink/70">days</span>
           </dd>
-          <dd class="mt-2 text-xs text-ink/65">Capped paid quotas · {{ data.leave.year }}</dd>
+          <dd class="mt-2 text-xs text-ink/70">Capped paid quotas · {{ data.leave.year }}</dd>
         </div>
       </dl>
     </template>
@@ -135,13 +134,13 @@ onMounted(load)
         </form>
       </div>
       <template v-if="data"
-        ><p class="mt-3 text-xs text-ink/65">
+        ><p class="mt-3 text-xs text-ink/70">
           {{ data.attendance.roster_basis }}. {{ data.attendance_window.start }} —
           {{ data.attendance_window.end }}. Dates affect attendance only; the other sections show
           the current organization.
         </p>
         <AttendanceTrend :days="data.attendance.days" />
-        <p class="mt-3 text-xs leading-relaxed text-ink/65">
+        <p class="mt-3 text-xs leading-relaxed text-ink/70">
           Rate = present + late / present + late + absent on working days. Today’s unchecked staff,
           leave, weekends, and holidays are excluded from the rate.
         </p></template
@@ -153,14 +152,14 @@ onMounted(load)
           <div class="flex justify-between gap-3">
             <h2 id="headcount-title" class="font-display text-xl">Where the team sits</h2>
             <RouterLink to="/app/people" class="text-xs underline underline-offset-4"
-              >People ↗</RouterLink
+              >People</RouterLink
             >
           </div>
           <ul class="mt-5 space-y-4">
             <li v-for="d in data.headcount.by_department" :key="d.id">
               <div class="flex justify-between gap-3 text-sm">
                 <span>{{ d.name }}</span
-                ><span class="font-mono">{{ d.count }}</span>
+                ><span class="">{{ d.count }}</span>
               </div>
               <div class="mt-2 h-1 bg-ink/10" aria-hidden="true">
                 <div
@@ -172,11 +171,11 @@ onMounted(load)
               </div>
             </li>
           </ul>
-          <p class="mt-4 text-xs text-ink/65">
+          <p class="mt-4 text-xs text-ink/70">
             {{ data.headcount.unassigned }} without a department. Active staff include employees,
             managers, HR admins, and super admins.
           </p>
-          <p class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/65">
+          <p class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/70">
             <span v-for="r in data.headcount.by_role" :key="r.role"
               >{{ label(r.role) }} · {{ r.count }}</span
             >
@@ -188,10 +187,10 @@ onMounted(load)
               Leave exposure · {{ data.leave.year }}
             </h2>
             <RouterLink to="/app/leave" class="text-xs underline underline-offset-4"
-              >Leave ↗</RouterLink
+              >Leave</RouterLink
             >
           </div>
-          <p class="mt-3 text-xs text-ink/65">
+          <p class="mt-3 text-xs text-ink/70">
             {{ data.leave.pending_requests }} pending requests ·
             {{ Number(data.leave.pending_paid_days) }} paid days requested this year
           </p>
@@ -218,7 +217,7 @@ onMounted(load)
               </tbody>
             </table>
           </div>
-          <p class="mt-3 text-xs text-ink/65">
+          <p class="mt-3 text-xs text-ink/70">
             Days across current active staff. Pending requests do not reduce remaining quotas.
             Unlimited types are excluded from the remaining total. No cash-out value is assumed.
           </p>
@@ -230,13 +229,13 @@ onMounted(load)
             <p class="ledger-label">02 / Delivery</p>
             <h2 id="projects-title" class="mt-2 font-display text-xl">Project health</h2>
           </div>
-          <p class="text-xs text-ink/65">
+          <p class="text-xs text-ink/70">
             {{ data.projects.total_tasks }} tasks · {{ data.projects.unassigned_tasks }} unfinished
             & unassigned · {{ data.projects.archived }} archived projects excluded
           </p>
         </div>
         <div class="mt-5"><ProjectHealth :projects="data.projects.by_project" /></div>
-        <p class="mt-3 text-xs text-ink/65">
+        <p class="mt-3 text-xs text-ink/70">
           At risk: an unfinished project past its due date, or any overdue unfinished task.
           Complete: every task is done. Unplanned: no tasks yet.
         </p>
@@ -248,10 +247,10 @@ onMounted(load)
             <h2 id="finance-title" class="mt-2 font-display text-xl">Finance, by currency</h2>
           </div>
           <RouterLink to="/app/finance" class="self-end text-xs underline underline-offset-4"
-            >Finance ↗</RouterLink
+            >Finance</RouterLink
           >
         </div>
-        <p class="mt-3 text-xs text-ink/65">
+        <p class="mt-3 text-xs text-ink/70">
           All recorded periods. Currencies are kept separate. Approved expenses include paid claims;
           outstanding invoices are issued and unpaid.
         </p>
@@ -267,7 +266,7 @@ onMounted(load)
             </thead>
             <tbody>
               <tr v-for="c in data.finance.currencies" :key="c.currency">
-                <th scope="row" class="text-left font-mono font-normal">{{ c.currency }}</th>
+                <th scope="row" class="text-left font-normal">{{ c.currency }}</th>
                 <td class="whitespace-nowrap">{{ money(c.payroll_paid, c.currency) }}</td>
                 <td class="whitespace-nowrap">{{ money(c.expenses_approved, c.currency) }}</td>
                 <td class="whitespace-nowrap">{{ money(c.invoice_outstanding, c.currency) }}</td>
@@ -278,7 +277,7 @@ onMounted(load)
             </tbody>
           </table>
         </div>
-        <p class="mt-3 text-xs text-ink/65">
+        <p class="mt-3 text-xs text-ink/70">
           {{ data.finance.draft_payslips }} draft payslips ·
           {{ data.finance.submitted_expenses }} expenses awaiting a decision
         </p>
@@ -288,7 +287,7 @@ onMounted(load)
           <div class="flex justify-between gap-3">
             <h2 id="inventory-title" class="font-display text-xl">Equipment in circulation</h2>
             <RouterLink to="/app/inventory" class="text-xs underline underline-offset-4"
-              >Inventory ↗</RouterLink
+              >Inventory</RouterLink
             >
           </div>
           <dl class="mt-5 grid grid-cols-3 gap-5">
@@ -312,26 +311,26 @@ onMounted(load)
           <div class="flex justify-between gap-3">
             <h2 id="audit-title" class="font-display text-xl">Recent changes</h2>
             <RouterLink to="/app/audit" class="text-xs underline underline-offset-4"
-              >Audit trail ↗</RouterLink
+              >Audit trail</RouterLink
             >
           </div>
-          <p class="mt-3 text-xs text-ink/65">
+          <p class="mt-3 text-xs text-ink/70">
             {{ data.audit.last_24h }} events in the last 24 hours.
           </p>
           <ul class="mt-4 divide-y divide-ink/10">
             <li v-for="e in data.audit.recent" :key="e.id" class="py-3 text-xs">
               <div class="flex flex-wrap justify-between gap-2">
                 <span>{{ e.actor_label }} · {{ e.action }}</span
-                ><time :datetime="e.timestamp" class="text-ink/60">{{
+                ><time :datetime="e.timestamp" class="text-ink/70">{{
                   timestamp(e.timestamp)
                 }}</time>
               </div>
-              <p class="mt-1 font-mono text-[10px] text-ink/65">
+              <p class="mt-1 text-xs text-ink/70">
                 {{ e.target_model }} #{{ e.target_id }}
               </p>
             </li>
           </ul>
-          <p v-if="!data.audit.recent.length" class="mt-4 text-sm text-ink/65">
+          <p v-if="!data.audit.recent.length" class="mt-4 text-sm text-ink/70">
             No changes captured yet.
           </p>
         </section>

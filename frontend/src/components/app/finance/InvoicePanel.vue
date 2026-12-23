@@ -115,7 +115,7 @@ async function save() {
       <template #cell-number="{ row }"><span class="readout text-xs text-flag">{{ row.number }}</span></template>
       <template #cell-client_name="{ row }">
         <span class="font-medium text-ink">{{ row.client_name }}</span>
-        <span v-if="row.payment_reference" class="block text-xs text-ink/55">Payment: {{ row.payment_reference }}</span>
+        <span v-if="row.payment_reference" class="block text-xs text-ink/65">Payment: {{ row.payment_reference }}</span>
       </template>
       <template #cell-total="{ row }"><span class="readout">{{ money(row.total, row.currency) }}</span></template>
       <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
@@ -234,7 +234,7 @@ async function save() {
                 v-model="form.currency"
                 pattern="[A-Z]{3}"
                 maxlength="3"
-                class="input uppercase"
+                class="input"
                 required
             /></label>
           </div>
@@ -257,7 +257,7 @@ async function save() {
             <dd class="readout mt-2 text-sm">{{ money(editing.total, editing.currency) }}</dd>
           </div>
         </dl>
-        <p class="text-xs text-ink/65">
+        <p class="text-xs text-ink/70">
           Line totals are rounded to two decimal places. Save the draft to review calculated totals.
         </p>
         <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>

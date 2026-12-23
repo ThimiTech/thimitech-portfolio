@@ -62,7 +62,7 @@ async function save() {
       <h2 class="text-lg font-medium">Salary structures</h2>
       <button class="btn-ink" @click="edit()">+ Add structure</button>
     </div>
-    <p v-if="!salaries.length" class="panel p-8 text-sm text-ink/65">
+    <p v-if="!salaries.length" class="panel p-8 text-sm text-ink/70">
       Set each employee’s monthly NPR pay before generating payslips.
     </p>
     <div v-else class="panel relative overflow-x-auto">
@@ -84,7 +84,7 @@ async function save() {
             <td>{{ s.employee_name || 'Staff #' + s.employee }}</td>
             <td class="whitespace-nowrap readout">{{ money(s.gross) }}</td>
             <td>{{ s.ssf_enrolled ? 'Enrolled' : '1% SST' }}</td>
-            <td class="text-xs text-ink/65">{{ [s.bank_name, s.bank_account].filter(Boolean).join(' · ') || '—' }}<span v-if="s.pan" class="block">PAN {{ s.pan }}</span></td>
+            <td class="text-xs text-ink/70">{{ [s.bank_name, s.bank_account].filter(Boolean).join(' · ') || '—' }}<span v-if="s.pan" class="block">PAN {{ s.pan }}</span></td>
             <td class="whitespace-nowrap readout">{{ money(s.net) }}</td>
             <td class="whitespace-nowrap">{{ s.effective_from }}</td>
             <td>{{ s.active ? 'Active' : 'Inactive' }}</td>
@@ -113,7 +113,7 @@ async function save() {
             <option v-for="p in staff" :key="p.id" :value="p.id">{{ staffName(p) }}</option>
           </select></label
         >
-        <p class="text-xs text-ink/65">Monthly NPR amounts. SSF and TDS are worked out on each payslip; "other deductions" are manual (advances, loans).</p>
+        <p class="text-xs text-ink/70">Monthly NPR amounts. SSF and TDS are worked out on each payslip; "other deductions" are manual (advances, loans).</p>
         <label class="field"
           ><span class="ledger-label">Basic pay</span
           ><input
@@ -156,9 +156,9 @@ async function save() {
           <label class="field"><span class="ledger-label">PAN</span><input v-model="form.pan" class="input" maxlength="20" /></label>
         </div>
         <label class="flex items-center gap-2 text-sm"
-          ><input v-model="form.ssf_enrolled" type="checkbox" class="accent-ink" /> Enrolled in SSF (11% employee + 20% company, no 1% SST)</label
+          ><input v-model="form.ssf_enrolled" type="checkbox" class="accent-flag" /> Enrolled in SSF (11% employee + 20% company, no 1% SST)</label
         ><label class="flex items-center gap-2 text-sm"
-          ><input v-model="form.active" type="checkbox" class="accent-ink" /> Active
+          ><input v-model="form.active" type="checkbox" class="accent-flag" /> Active
           structure</label
         >
         <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>

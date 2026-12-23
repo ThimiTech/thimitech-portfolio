@@ -90,7 +90,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
 <template>
   <div class="grid grid-cols-1 gap-4">
     <FilterBar :within="false">
-      <button type="button" class="ml-auto rounded-full px-3 py-1.5 text-xs font-medium" :class="showEpics ? 'bg-panel text-ink' : 'text-ink/65 hover:bg-panel'" :aria-pressed="showEpics" @click="showEpics = !showEpics">
+      <button type="button" class="ml-auto rounded-full px-3 py-1.5 text-xs font-medium" :class="showEpics ? 'bg-panel text-ink' : 'text-ink/70 hover:bg-panel'" :aria-pressed="showEpics" @click="showEpics = !showEpics">
         Epics panel
       </button>
       <button v-if="ws.canPlan" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('create')">Create sprint</button>
@@ -101,11 +101,11 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
       <aside v-if="showEpics" class="panel min-w-0 p-2 lg:sticky lg:top-4" aria-label="Epics">
         <div class="flex items-center justify-between px-2 py-1.5">
           <h2 class="text-sm font-semibold">Epics</h2>
-          <button type="button" class="text-ink/50 hover:text-ink" aria-label="Close epics panel" @click="showEpics = false">✕</button>
+          <button type="button" class="text-ink/65 hover:text-ink" aria-label="Close epics panel" @click="showEpics = false">✕</button>
         </div>
         <button type="button" class="mb-1 w-full rounded-md px-2 py-1.5 text-left text-sm" :class="!f.within.value ? 'bg-panel font-medium' : 'hover:bg-panel/60'" @click="f.within.value = ''">All issues</button>
         <div v-for="g in epicGroups" :key="g.module?.id ?? 'loose'" class="mt-2">
-          <p class="truncate px-2 pb-1 font-mono text-[10px] tracking-[0.1em] text-ink/50 uppercase">{{ g.module ? g.module.title : 'No module' }}</p>
+          <p class="truncate px-2 pb-1 text-xs text-ink/65">{{ g.module ? g.module.title : 'No module' }}</p>
           <div v-for="e in g.epics" :key="e.id" class="rounded-md" :class="f.within.value === String(e.id) ? 'bg-panel' : 'hover:bg-panel/60'">
             <button type="button" class="w-full px-2 pt-1.5 text-left" :aria-pressed="f.within.value === String(e.id)" @click="pickEpic(e.id)">
               <span class="flex min-w-0 items-center gap-2 text-sm">
@@ -115,12 +115,12 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
             </button>
             <div class="flex items-center gap-2 px-2 pt-1 pb-1.5">
               <span class="h-1 flex-1 overflow-hidden rounded-full bg-ink/10"><span class="block h-full bg-moss" :style="{ width: `${rollup(e.id, ws.children).percent}%` }" /></span>
-              <span class="font-mono text-[10px] text-ink/50">{{ rollup(e.id, ws.children).percent }}%</span>
-              <button type="button" class="text-[11px] text-river hover:underline" :aria-label="`Open epic ${e.title}`" @click="ws.go(e)">Open</button>
+              <span class="text-xs text-ink/65">{{ rollup(e.id, ws.children).percent }}%</span>
+              <button type="button" class="text-xs text-river hover:underline" :aria-label="`Open epic ${e.title}`" @click="ws.go(e)">Open</button>
             </div>
           </div>
         </div>
-        <p v-if="!ws.epics.length" class="px-2 py-2 text-xs text-ink/55">No epics yet. Epics group related stories, like a feature.</p>
+        <p v-if="!ws.epics.length" class="px-2 py-2 text-xs text-ink/65">No epics yet. Epics group related stories, like a feature.</p>
         <InlineCreate class="mt-2" :types="['epic']" label="Create epic" placeholder="Epic name" />
       </aside>
 
@@ -136,14 +136,14 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
         >
           <header class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
             <button type="button" class="flex min-w-0 items-center gap-2 text-left" :aria-expanded="!collapsed.has(s.key)" @click="toggle(s.key)">
-              <svg viewBox="0 0 12 12" class="h-3 w-3 shrink-0 text-ink/50 transition" :class="collapsed.has(s.key) ? '-rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+              <svg viewBox="0 0 12 12" class="h-3 w-3 shrink-0 text-ink/65 transition" :class="collapsed.has(s.key) ? '-rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
               <h2 class="truncate text-sm font-semibold">{{ s.sprint ? s.sprint.name : 'Backlog' }}</h2>
             </button>
-            <span v-if="s.sprint" class="text-xs text-ink/55">{{ dateLabel(s.sprint.start_date) }} – {{ dateLabel(s.sprint.end_date) }}</span>
-            <span v-if="s.sprint?.status === 'active'" class="rounded bg-sky/15 px-1.5 py-0.5 font-mono text-[10px] text-sky uppercase">Active</span>
-            <span class="text-xs text-ink/55">({{ s.all.length }} issue{{ s.all.length === 1 ? '' : 's' }}<template v-if="s.tasks.length !== s.all.length">, {{ s.tasks.length }} shown</template>)</span>
+            <span v-if="s.sprint" class="text-xs text-ink/65">{{ dateLabel(s.sprint.start_date) }} – {{ dateLabel(s.sprint.end_date) }}</span>
+            <span v-if="s.sprint?.status === 'active'" class="rounded bg-sky/15 px-1.5 py-0.5 text-xs text-sky">Active</span>
+            <span class="text-xs text-ink/65">({{ s.all.length }} issue{{ s.all.length === 1 ? '' : 's' }}<template v-if="s.tasks.length !== s.all.length">, {{ s.tasks.length }} shown</template>)</span>
             <span class="ml-auto flex items-center gap-1" :title="'Story points: to do · in progress · done'">
-              <span v-for="(n, cat) in totals(s.all)" :key="cat" class="min-w-6 rounded-full px-1.5 py-0.5 text-center font-mono text-[10.5px]" :class="CATEGORY_META[cat].lozenge" :aria-label="`${CATEGORY_META[cat].label}: ${n} points`">{{ n }}</span>
+              <span v-for="(n, cat) in totals(s.all)" :key="cat" class="min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs" :class="CATEGORY_META[cat].lozenge" :aria-label="`${CATEGORY_META[cat].label}: ${n} points`">{{ n }}</span>
             </span>
             <template v-if="ws.canPlan">
               <button v-if="s.sprint?.status === 'active'" type="button" class="btn-ghost btn-sm" @click="ws.openSprint('complete', s.sprint)">Complete sprint</button>
@@ -151,7 +151,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
               <button v-else type="button" class="btn-ghost btn-sm" @click="ws.openSprint('create')">Create sprint</button>
               <Dropdown v-if="s.sprint" :label="`${s.sprint.name} actions`" :width="170" align="right">
                 <template #trigger="{ toggle: t, open }">
-                  <button type="button" class="rounded px-2 py-1 text-ink/55 hover:bg-panel" :aria-label="`${s.sprint.name} actions`" aria-haspopup="menu" :aria-expanded="open" @click="t">•••</button>
+                  <button type="button" class="rounded px-2 py-1 text-ink/65 hover:bg-panel" :aria-label="`${s.sprint.name} actions`" aria-haspopup="menu" :aria-expanded="open" @click="t">•••</button>
                 </template>
                 <template #default="{ close }">
                   <button type="button" role="menuitem" class="block w-full px-3 py-1.5 text-left hover:bg-panel focus-visible:bg-panel focus-visible:outline-none" @click="close(false), ws.openSprint('edit', s.sprint)">Edit sprint</button>
@@ -160,7 +160,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
               </Dropdown>
             </template>
           </header>
-          <p v-if="s.sprint?.goal && !collapsed.has(s.key)" class="-mt-1 px-9 pb-2 text-xs text-ink/65 break-words">{{ s.sprint.goal }}</p>
+          <p v-if="s.sprint?.goal && !collapsed.has(s.key)" class="-mt-1 px-9 pb-2 text-xs text-ink/70 break-words">{{ s.sprint.goal }}</p>
           <template v-if="!collapsed.has(s.key)">
             <ul class="border-t border-ink/10">
               <template v-for="(t, i) in s.tasks" :key="t.id">
@@ -177,7 +177,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
                 </li>
               </template>
               <li v-if="line(s, s.tasks.length)" class="h-0.5 bg-river" aria-hidden="true" />
-              <li v-if="!s.tasks.length" class="m-2 rounded-lg border-2 border-dashed border-ink/15 px-4 py-5 text-center text-sm text-ink/55">
+              <li v-if="!s.tasks.length" class="m-2 rounded-lg border-2 border-dashed border-ink/15 px-4 py-5 text-center text-sm text-ink/65">
                 <template v-if="f.active.value && s.all.length">No issues here match the filters.</template>
                 <template v-else-if="s.sprint">Plan this sprint: drag issues here from the backlog, or create them below.</template>
                 <template v-else>Your backlog is empty.</template>
@@ -188,7 +188,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
             </div>
           </template>
         </section>
-        <p class="flex items-center gap-2 text-xs text-ink/50">
+        <p class="flex items-center gap-2 text-xs text-ink/65">
           <TypeIcon type="story" :size="14" /> Drag issues to plan sprints and set their order. Done issues leave the backlog; modules and epics are planned on their own pages.
         </p>
       </div>

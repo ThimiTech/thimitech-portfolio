@@ -145,8 +145,8 @@ onMounted(() => load(true))
 </script>
 <template>
   <div>
-    <RouterLink to="/app/projects" class="mb-4 inline-flex items-center gap-1 text-sm text-ink/60 hover:text-ink"
-      >← All projects</RouterLink
+    <RouterLink to="/app/projects" class="mb-4 inline-flex items-center gap-1 text-sm text-ink/70 hover:text-ink"
+      >Back to projects</RouterLink
     >
     <div v-if="ws.loading" class="grid gap-4" aria-busy="true" aria-label="Loading project">
       <div class="h-16 w-2/3 rounded-lg bg-panel/70 motion-safe:animate-pulse" />
@@ -154,7 +154,7 @@ onMounted(() => load(true))
     </div>
     <LoadError v-else-if="ws.error" :message="ws.error" @retry="load(true)" />
     <template v-else-if="project">
-      <PageHeader :eyebrow="`Delivery · ${project.key}`" :title="project.name" :description="project.tagline">
+      <PageHeader :title="project.name" :description="project.tagline">
         <template #actions>
           <StatusPill v-if="project.archived" status="neutral" label="Archived" />
           <StatusPill :status="HEALTH[project.health].pill" :label="HEALTH[project.health].label" />
@@ -165,13 +165,13 @@ onMounted(() => load(true))
             target="_blank"
             rel="noopener"
             class="btn-ghost btn-sm"
-            >Public page ↗</a
+            >Public page</a
           >
           <RouterLink :to="`${work}/backlog`" class="btn-ghost">Backlog</RouterLink>
           <RouterLink :to="`${work}/board`" class="btn-primary">
             <svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h3v10h-3zM6.5 3h3v7h-3zM10.5 3h3v5h-3z" /></svg>
             Open board
-            <span v-if="overdue" class="readout rounded-full bg-on-accent/20 px-1.5 text-[10.5px]" :aria-label="`${overdue} overdue`">{{ overdue }}</span>
+            <span v-if="overdue" class="readout rounded-full bg-on-accent/20 px-1.5 text-xs" :aria-label="`${overdue} overdue`">{{ overdue }}</span>
           </RouterLink>
         </template>
       </PageHeader>

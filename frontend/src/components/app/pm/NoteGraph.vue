@@ -170,19 +170,19 @@ const P = (id: string) => pos.get(id) || { x: 0, y: 0 }
       <label
         v-for="k in (Object.keys(LABEL) as NodeKind[])"
         :key="k"
-        class="flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/10 bg-sheet/90 px-2 py-0.5 text-[11px]"
+        class="flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/10 bg-sheet/90 px-2 py-0.5 text-xs"
         ><input v-model="show[k]" type="checkbox" class="sr-only" />
         <span class="h-2 w-2 rounded-full border" :style="{ background: show[k] ? TONE[k] : 'transparent', borderColor: k === 'ghost' ? 'currentColor' : TONE[k] }" />
-        <span :class="show[k] ? '' : 'text-ink/40 line-through'">{{ LABEL[k] }}</span></label
+        <span :class="show[k] ? '' : 'text-ink/65 line-through'">{{ LABEL[k] }}</span></label
       >
-      <label class="flex items-center gap-1.5 text-[11px] text-ink/60"><input v-model="orphans" type="checkbox" class="accent-ink" /> Orphans</label>
+      <label class="flex items-center gap-1.5 text-xs text-ink/70"><input v-model="orphans" type="checkbox" class="accent-flag" /> Orphans</label>
     </div>
     <div v-if="!compact" class="absolute bottom-3 right-3 z-10 flex gap-1">
       <button class="btn-ghost btn-sm !bg-sheet" aria-label="Zoom in" @click="zoomBy(1.2)">+</button>
       <button class="btn-ghost btn-sm !bg-sheet" aria-label="Zoom out" @click="zoomBy(0.8)">−</button>
       <button class="btn-ghost btn-sm !bg-sheet" @click="reset">Re-center</button>
     </div>
-    <p v-if="!visible.length" class="absolute inset-0 grid place-items-center text-sm text-ink/55">
+    <p v-if="!visible.length" class="absolute inset-0 grid place-items-center text-sm text-ink/65">
       Write notes and link them with [[double brackets]] to grow the graph.
     </p>
     <svg

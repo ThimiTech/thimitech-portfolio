@@ -1,20 +1,15 @@
 <script setup lang="ts">
-defineProps<{ eyebrow?: string; title: string; description?: string }>();
+// Title, one line of help, and the page's actions. The breadcrumb already says where you are.
+defineProps<{ title: string; description?: string }>();
 </script>
 
 <template>
-  <header class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
     <div class="min-w-0">
-      <p v-if="eyebrow" class="ledger-label flex items-center gap-2">
-        <span class="inline-block h-1.5 w-1.5 rounded-full bg-flag" aria-hidden="true" />
-        {{ eyebrow }}
-      </p>
-      <h1 class="mt-2 font-display text-[28px] leading-tight font-medium tracking-tight text-ink sm:text-[32px]">
-        {{ title }}
-      </h1>
-      <p v-if="description" class="mt-1.5 max-w-2xl text-sm text-ink/60">{{ description }}</p>
+      <h1 class="text-2xl leading-tight font-bold tracking-tight text-balance text-ink sm:text-[28px]">{{ title }}</h1>
+      <p v-if="description" class="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-pretty text-ink/70">{{ description }}</p>
     </div>
-    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">
+    <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
       <slot name="actions" />
     </div>
   </header>

@@ -48,7 +48,7 @@ function copy(l: ShareLink) {
 <template>
   <Modal :open="!!target" :title="target ? `Share “${target.name}”` : ''" @close="emit('close')">
     <div class="grid gap-4">
-      <p class="text-sm text-ink/65">Anyone with the link can view and download {{ target?.folder ? 'this folder (and its subfolders)' : 'this file' }} until it expires. No sign-in needed. Revoke any time.</p>
+      <p class="text-sm text-ink/70">Anyone with the link can view and download {{ target?.folder ? 'this folder (and its subfolders)' : 'this file' }} until it expires. No sign-in needed. Revoke any time.</p>
       <form class="grid grid-cols-[1fr_auto_auto] items-end gap-2" @submit.prevent="create">
         <label class="field"><span class="ledger-label">For</span><input v-model="label" class="input" maxlength="120" placeholder="e.g. CA · FY 2081/82 audit" /></label>
         <label class="field"><span class="ledger-label">Days</span><input v-model.number="days" type="number" min="1" max="90" class="input w-20" /></label>
@@ -59,11 +59,11 @@ function copy(l: ShareLink) {
         <li v-for="l in links" :key="l.id" class="rounded-lg border border-ink/10 px-3 py-2 text-sm" :class="!l.active && 'opacity-50'">
           <div class="flex flex-wrap items-center gap-2">
             <span class="min-w-0 flex-1 truncate">{{ l.label || 'Untitled link' }}</span>
-            <span class="text-xs text-ink/55">{{ l.revoked_at ? 'revoked' : l.active ? 'until ' + dateLabel(l.expires_at) : 'expired' }}</span>
+            <span class="text-xs text-ink/65">{{ l.revoked_at ? 'revoked' : l.active ? 'until ' + dateLabel(l.expires_at) : 'expired' }}</span>
             <button v-if="l.active" class="btn-ghost btn-sm" @click="copy(l)">Copy</button>
             <button v-if="l.active" class="btn-danger btn-sm" @click="revoke(l)">Revoke</button>
           </div>
-          <code v-if="l.active" class="mt-1 block truncate text-[11px] text-ink/55">{{ url(l.token) }}</code>
+          <code v-if="l.active" class="mt-1 block truncate text-xs text-ink/65">{{ url(l.token) }}</code>
         </li>
       </ul>
     </div>

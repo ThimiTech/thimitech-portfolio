@@ -193,14 +193,14 @@ const describe = (id: string) => `${id}-msg`;
             </label>
             <button v-if="currentPhoto" type="button" class="btn-ghost btn-sm" @click="clearPhoto">Remove</button>
           </div>
-          <p id="pf-photo-msg" class="text-xs" :class="fieldErrors.photo ? 'text-rust' : 'text-ink/50'">
+          <p id="pf-photo-msg" class="text-xs" :class="fieldErrors.photo ? 'text-rust' : 'text-ink/65'">
             {{ fieldErrors.photo ?? "JPG or PNG, up to 3 MB." }}
           </p>
         </div>
       </section>
 
       <fieldset class="grid gap-4 sm:grid-cols-2">
-        <legend class="ledger-label mb-3 w-full border-b border-dashed border-ink/15 pb-2">Identity</legend>
+        <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Identity</legend>
         <FormField id="pf-first" label="First name" :error="fieldErrors.first_name">
           <input id="pf-first" v-model="form.first_name" class="input" autocomplete="given-name" :aria-describedby="describe('pf-first')" />
         </FormField>
@@ -224,7 +224,7 @@ const describe = (id: string) => `${id}-msg`;
       </fieldset>
 
       <fieldset v-if="hrScope" class="grid gap-4 sm:grid-cols-2">
-        <legend class="ledger-label mb-3 w-full border-b border-dashed border-ink/15 pb-2">Employment</legend>
+        <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Employment</legend>
         <FormField
           id="pf-role"
           label="Role"
@@ -263,7 +263,7 @@ const describe = (id: string) => `${id}-msg`;
           </select>
         </FormField>
         <FormField id="pf-code" label="Employee code" optional :error="fieldErrors.employee_code">
-          <input id="pf-code" v-model="form.employee_code" class="input font-mono" :aria-describedby="describe('pf-code')" />
+          <input id="pf-code" v-model="form.employee_code" class="input" :aria-describedby="describe('pf-code')" />
         </FormField>
         <FormField id="pf-join" label="Join date" optional :error="fieldErrors.join_date">
           <input id="pf-join" v-model="form.join_date" type="date" class="input" :aria-describedby="describe('pf-join')" />
@@ -274,7 +274,7 @@ const describe = (id: string) => `${id}-msg`;
       </fieldset>
 
       <fieldset class="grid gap-4 sm:grid-cols-2">
-        <legend class="ledger-label mb-3 w-full border-b border-dashed border-ink/15 pb-2">Contact &amp; emergency</legend>
+        <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Contact &amp; emergency</legend>
         <FormField id="pf-phone" label="Phone" optional :error="fieldErrors.phone">
           <input id="pf-phone" v-model="form.phone" type="tel" class="input" autocomplete="tel" :aria-describedby="describe('pf-phone')" />
         </FormField>
@@ -290,7 +290,7 @@ const describe = (id: string) => `${id}-msg`;
       </fieldset>
 
       <fieldset class="grid gap-4">
-        <legend class="ledger-label mb-3 w-full border-b border-dashed border-ink/15 pb-2">About</legend>
+        <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">About</legend>
         <FormField id="pf-skills" label="Skills" optional :error="fieldErrors.skills" hint="Separate with commas, e.g. Django, QGIS, Field survey">
           <input id="pf-skills" v-model="form.skills" class="input" :aria-describedby="describe('pf-skills')" />
         </FormField>

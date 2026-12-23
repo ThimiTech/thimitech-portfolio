@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 const props = defineProps<{ status: string; label?: string }>();
 
-// Map-legend palette: moss = good, contour = waiting, rust = bad, sky = informational
+// Colour always comes with the word: moss = good, contour = waiting, rust = bad, sky = informational
 const TONE: Record<string, string> = {
   present: "moss", approved: "moss", active: "moss", published: "moss", read: "moss",
   late: "contour", pending: "contour", scheduled: "contour", optional: "contour",
@@ -19,23 +19,20 @@ const TONE: Record<string, string> = {
 };
 
 const CLASSES: Record<string, string> = {
-  moss: "border-moss/30 bg-moss/10 text-moss",
-  contour: "border-contour/40 bg-contour/12 text-contour-ink",
-  rust: "border-rust/30 bg-rust/10 text-rust",
-  sky: "border-sky/30 bg-sky/10 text-sky",
-  neutral: "border-ink/15 bg-ink/[0.04] text-ink/55",
+  moss: "bg-moss/12 text-moss",
+  contour: "bg-contour/18 text-contour-ink",
+  rust: "bg-rust/10 text-rust",
+  sky: "bg-sky/12 text-sky",
+  neutral: "bg-ink/8 text-ink/75",
 };
 
 const cls = computed(() => CLASSES[TONE[props.status] ?? "neutral"]);
-const text = computed(() => props.label ?? props.status.replace(/_/g, " "));
+const text = computed(() => {
+  const t = props.label ?? props.status.replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+});
 </script>
 
 <template>
-  <span
-    class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] whitespace-nowrap"
-    :class="cls"
-  >
-    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-    {{ text }}
-  </span>
+  <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap" :class="cls">{{ text }}</span>
 </template>

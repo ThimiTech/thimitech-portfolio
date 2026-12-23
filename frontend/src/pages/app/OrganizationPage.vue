@@ -117,15 +117,15 @@ const workMinutes = computed(() => {
 
 <template>
   <div>
-    <PageHeader eyebrow="B2 · Organization" title="Organization" description="Who we are, how the working day is set, and how the teams fit together." />
+    <PageHeader title="Organization" description="Who we are, how the working day is set, and how the teams fit together." />
 
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
 
     <!-- Skeleton -->
     <div v-else-if="loading && !org" class="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">
       <div class="h-64 animate-pulse rounded-xl bg-ink/85" />
-      <div class="panel h-64 animate-pulse border-dashed" />
-      <div class="panel h-72 animate-pulse border-dashed lg:col-span-2" />
+      <div class="panel h-64 animate-pulse" />
+      <div class="panel h-72 animate-pulse lg:col-span-2" />
     </div>
 
     <template v-else-if="org">
@@ -154,21 +154,21 @@ const workMinutes = computed(() => {
           </div>
           <p v-if="org.about" class="mt-5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-paper/80">{{ org.about }}</p>
 
-          <dl class="mt-6 grid gap-x-6 gap-y-3 border-t border-dashed border-paper/15 pt-5 text-sm sm:grid-cols-2">
+          <dl class="mt-6 grid gap-x-6 gap-y-3 border-t border-paper/15 pt-5 text-sm sm:grid-cols-2">
             <div v-if="org.email">
-              <dt class="font-mono text-[10.5px] tracking-[0.14em] text-paper/45 uppercase">Email</dt>
+              <dt class="text-xs text-paper/45">Email</dt>
               <dd><a :href="`mailto:${org.email}`" class="hover:underline">{{ org.email }}</a></dd>
             </div>
             <div v-if="org.phone">
-              <dt class="font-mono text-[10.5px] tracking-[0.14em] text-paper/45 uppercase">Phone</dt>
+              <dt class="text-xs text-paper/45">Phone</dt>
               <dd class="readout"><a :href="`tel:${org.phone}`" class="hover:underline">{{ org.phone }}</a></dd>
             </div>
             <div v-if="org.address">
-              <dt class="font-mono text-[10.5px] tracking-[0.14em] text-paper/45 uppercase">Address</dt>
+              <dt class="text-xs text-paper/45">Address</dt>
               <dd>{{ org.address }}</dd>
             </div>
             <div v-if="org.founded">
-              <dt class="font-mono text-[10.5px] tracking-[0.14em] text-paper/45 uppercase">Founded</dt>
+              <dt class="text-xs text-paper/45">Founded</dt>
               <dd class="readout">{{ fmtDate(org.founded) }}</dd>
             </div>
           </dl>
@@ -181,7 +181,7 @@ const workMinutes = computed(() => {
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 rounded-full border border-paper/20 px-3 py-1 text-xs text-paper/85 hover:bg-paper/10 focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:outline-none"
               >
-                <span class="font-mono text-[10px] tracking-wider text-paper/50 uppercase">{{ l.label }}</span>
+                <span class="text-xs text-paper/50">{{ l.label }}</span>
                 <span class="max-w-[14rem] truncate">{{ hostOf(l.href) }}</span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>
@@ -194,7 +194,7 @@ const workMinutes = computed(() => {
           <div class="panel-head">
             <h2 id="policy-h" class="font-display text-base font-medium">Work policy</h2>
             <button v-if="isSuper" type="button" class="btn-ghost btn-sm" @click="editMode = 'policy'">Edit</button>
-            <span v-else class="ledger-label text-ink/35">Set by owner</span>
+            <span v-else class="ledger-label text-ink/60">Set by owner</span>
           </div>
           <div class="panel-body grid gap-5">
             <div>
@@ -202,29 +202,29 @@ const workMinutes = computed(() => {
               <p class="readout mt-1 font-display text-3xl text-ink">
                 {{ hhmm(org.work_start) }}<span class="mx-2 text-ink/30" aria-label="to">—</span>{{ hhmm(org.work_end) }}
               </p>
-              <p class="readout mt-0.5 text-xs text-ink/50">{{ Math.floor(workMinutes / 60) }}h {{ workMinutes % 60 }}m per day</p>
+              <p class="readout mt-0.5 text-xs text-ink/65">{{ Math.floor(workMinutes / 60) }}h {{ workMinutes % 60 }}m per day</p>
             </div>
-            <div class="border-t border-dashed border-ink/10 pt-4">
+            <div class="border-t border-ink/10 pt-4">
               <p class="ledger-label">Late after</p>
               <p class="readout mt-1 text-sm text-ink">
                 {{ org.late_grace_minutes }} min grace
-                <span class="text-ink/45">— check-ins past work start + grace are marked late</span>
+                <span class="text-ink/65">— check-ins past work start + grace are marked late</span>
               </p>
             </div>
-            <div class="border-t border-dashed border-ink/10 pt-4">
+            <div class="border-t border-ink/10 pt-4">
               <p class="ledger-label" id="weekend-l">Weekend</p>
               <ul class="mt-2 flex flex-wrap gap-1.5" aria-labelledby="weekend-l">
                 <li
                   v-for="(d, i) in WEEKDAYS"
                   :key="d"
-                  class="min-w-10 rounded-md border px-2 py-1.5 text-center font-mono text-[11px] uppercase"
-                  :class="org.weekend_days.includes(i) ? 'border-river/50 bg-river/10 text-river line-through decoration-river/50' : 'border-ink/10 text-ink/60'"
+                  class="min-w-10 rounded-md border px-2 py-1.5 text-center text-xs"
+                  :class="org.weekend_days.includes(i) ? 'border-river/50 bg-river/10 text-river line-through decoration-river/50' : 'border-ink/10 text-ink/70'"
                 >
                   <span aria-hidden="true">{{ d }}</span>
                   <span class="sr-only">{{ WEEKDAYS_LONG[i] }}: {{ org.weekend_days.includes(i) ? "weekend" : "working day" }}</span>
                 </li>
               </ul>
-              <p v-if="!org.weekend_days.length" class="mt-2 text-xs text-ink/50">No weekend days set.</p>
+              <p v-if="!org.weekend_days.length" class="mt-2 text-xs text-ink/65">No weekend days set.</p>
             </div>
           </div>
         </section>
@@ -235,7 +235,7 @@ const workMinutes = computed(() => {
         <section class="panel self-start" aria-labelledby="depts-h">
           <div class="panel-head">
             <h2 id="depts-h" class="font-display text-base font-medium">
-              Departments <span class="readout ml-1 text-xs text-ink/40">{{ departments.length }}</span>
+              Departments <span class="readout ml-1 text-xs text-ink/65">{{ departments.length }}</span>
             </h2>
             <button v-if="isHR" type="button" class="btn-primary btn-sm" @click="openDept(null)">New department</button>
           </div>

@@ -61,12 +61,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
     <!-- project sidebar -->
     <aside class="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto" aria-label="Project navigation">
       <RouterLink :to="profile" class="mb-4 flex min-w-0 items-center gap-3 rounded-lg p-1.5 hover:bg-panel/70">
-        <span class="grid grid-cols-1 h-10 w-10 shrink-0 place-items-center rounded-lg font-mono text-xs font-semibold text-on-accent" :style="{ background: ws.project ? swatch(ws.project.id + 3) : 'var(--color-river)' }" aria-hidden="true">
+        <span class="grid grid-cols-1 h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-semibold text-on-accent" :style="{ background: ws.project ? swatch(ws.project.id + 3) : 'var(--color-river)' }" aria-hidden="true">
           {{ (ws.project?.key || '··').slice(0, 3) }}
         </span>
         <span class="min-w-0">
           <span class="block truncate text-sm font-semibold">{{ ws.project?.name || 'Loading…' }}</span>
-          <span class="block text-xs text-ink/55">Delivery workspace</span>
+          <span class="block text-xs text-ink/65">Delivery workspace</span>
         </span>
       </RouterLink>
       <nav aria-label="Workspace views">
@@ -85,7 +85,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         </ul>
       </nav>
       <div v-if="ws.modules.length" class="mt-5 hidden lg:block">
-        <p class="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.12em] text-ink/50 uppercase">Modules</p>
+        <p class="px-2.5 pb-1.5 text-xs text-ink/65">Modules</p>
         <ul class="grid grid-cols-1 gap-0.5">
           <li v-for="m in ws.modules" :key="m.id">
             <RouterLink
@@ -95,13 +95,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
             >
               <span class="h-2 w-2 shrink-0 rounded-sm" :style="{ background: swatch(m.id) }" aria-hidden="true" />
               <span class="min-w-0 flex-1 truncate">{{ m.title }}</span>
-              <span class="font-mono text-[10px] text-ink/45">{{ rollup(m.id, ws.children).percent }}%</span>
+              <span class="text-xs text-ink/65">{{ rollup(m.id, ws.children).percent }}%</span>
             </RouterLink>
           </li>
         </ul>
       </div>
-      <div class="mt-5 hidden border-t border-dashed border-ink/15 pt-4 lg:block">
-        <p class="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.12em] text-ink/50 uppercase">Project</p>
+      <div class="mt-5 hidden border-t border-ink/15 pt-4 lg:block">
+        <p class="px-2.5 pb-1.5 text-xs text-ink/65">Project</p>
         <ul class="grid grid-cols-1 gap-0.5 text-sm">
           <li v-for="l in [{ label: 'Overview', tab: '' }, { label: 'Notes', tab: 'Notes' }, { label: 'Docs', tab: 'Docs' }, { label: 'Meetings', tab: 'Meetings' }, { label: 'Links & milestones', tab: 'Hub' }]" :key="l.label">
             <RouterLink :to="{ path: profile, query: l.tab ? { tab: l.tab } : {} }" class="block rounded-md px-2.5 py-1.5 text-ink/70 hover:bg-panel hover:text-ink">{{ l.label }}</RouterLink>

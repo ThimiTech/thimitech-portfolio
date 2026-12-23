@@ -82,7 +82,7 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
   <div ref="root" class="relative" @keydown="onKey">
     <button
       type="button"
-      class="relative rounded-lg p-2 text-ink/60 hover:bg-panel hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+      class="relative rounded-lg p-2 text-ink/70 hover:bg-panel hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
       aria-haspopup="dialog"
       :aria-expanded="open"
       aria-controls="notif-panel"
@@ -94,7 +94,7 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
       </svg>
       <span
         v-if="unread"
-        class="readout absolute -top-0.5 -right-0.5 min-w-[1.1rem] rounded-full bg-flag px-1 text-center text-[10px] leading-[1.1rem] font-medium text-on-accent"
+        class="readout absolute -top-0.5 -right-0.5 min-w-[1.1rem] rounded-full bg-flag px-1 text-center text-xs leading-[1.1rem] font-medium text-on-accent"
         aria-hidden="true"
       >{{ unread > 99 ? "99+" : unread }}</span>
     </button>
@@ -106,7 +106,7 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
       aria-label="Notifications"
       class="rise absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-ink/10 bg-sheet shadow-xl"
     >
-      <div class="flex items-center justify-between border-b border-dashed border-ink/15 px-4 py-2.5">
+      <div class="flex items-center justify-between border-b border-ink/15 px-4 py-2.5">
         <p class="text-sm font-medium text-ink">Notifications</p>
         <button
           v-if="items?.some((n) => !n.read_at)"
@@ -117,9 +117,9 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
         >Mark all read</button>
       </div>
       <p v-if="error" class="px-4 py-3 text-sm text-rust" role="alert">{{ error }}</p>
-      <p v-else-if="items === null" class="px-4 py-6 text-center text-sm text-ink/50" aria-busy="true">Loading…</p>
-      <p v-else-if="!items.length" class="px-4 py-8 text-center text-sm text-ink/55">You're all caught up.</p>
-      <ul v-else class="max-h-[60vh] divide-y divide-dashed divide-ink/10 overflow-y-auto">
+      <p v-else-if="items === null" class="px-4 py-6 text-center text-sm text-ink/65" aria-busy="true">Loading…</p>
+      <p v-else-if="!items.length" class="px-4 py-8 text-center text-sm text-ink/65">You're all caught up.</p>
+      <ul v-else class="max-h-[60vh] divide-y divide-ink/10 overflow-y-auto">
         <li v-for="n in items" :key="n.id">
           <button
             type="button"
@@ -132,8 +132,8 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
               <span class="block text-sm" :class="n.read_at ? 'text-ink/70' : 'font-medium text-ink'">
                 <span v-if="!n.read_at" class="sr-only">Unread: </span>{{ n.title }}
               </span>
-              <span v-if="n.body" class="mt-0.5 line-clamp-2 block text-xs text-ink/55">{{ n.body }}</span>
-              <span class="mt-0.5 block font-mono text-[10.5px] text-ink/45">{{ fmtRel(n.created_at) }}</span>
+              <span v-if="n.body" class="mt-0.5 line-clamp-2 block text-xs text-ink/65">{{ n.body }}</span>
+              <span class="mt-0.5 block text-xs text-ink/65">{{ fmtRel(n.created_at) }}</span>
             </span>
           </button>
         </li>

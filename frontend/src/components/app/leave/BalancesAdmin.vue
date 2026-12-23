@@ -70,7 +70,7 @@ async function undo(a: Adjustment) {
     <div class="flex flex-wrap items-end gap-3">
       <div>
         <h2 id="bal-admin" class="text-lg font-medium">Leave balances</h2>
-        <p class="text-sm text-ink/60">Look up anyone's allowance and add or take off days, e.g. carry-over or a day off in lieu.</p>
+        <p class="text-sm text-ink/70">Look up anyone's allowance and add or take off days, e.g. carry-over or a day off in lieu.</p>
       </div>
       <span class="flex-1" />
       <label class="field"><span class="ledger-label">Person</span>
@@ -78,7 +78,7 @@ async function undo(a: Adjustment) {
           <option v-for="p in people" :key="p.id" :value="p.id">{{ p.full_name || p.email }}</option></select></label>
       <label class="field"><span class="ledger-label">Year</span><input v-model.number="year" type="number" min="2000" max="2200" class="input w-24" /></label>
     </div>
-    <p v-if="!who" class="panel p-5 text-sm text-ink/60">Choose a person to see their balances.</p>
+    <p v-if="!who" class="panel p-5 text-sm text-ink/70">Choose a person to see their balances.</p>
     <template v-else>
       <p v-if="isSelf" class="rounded-lg border border-contour/40 bg-contour/10 px-3 py-2 text-sm text-contour-ink">You can see your own balances here, but another HR admin has to adjust them.</p>
       <div class="panel relative overflow-x-auto" :aria-busy="loading">
@@ -86,11 +86,11 @@ async function undo(a: Adjustment) {
           <thead><tr><th>Leave type</th><th class="text-right">Allowance</th><th class="text-right">Adjusted</th><th class="text-right">Used</th><th class="text-right">Pending</th><th class="text-right">Left</th><th><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>
             <tr v-for="b in balances" :key="b.leave_type.id">
-              <td>{{ b.leave_type.name }}<span v-if="!b.leave_type.is_paid" class="ml-1 text-[10px] text-ink/45 uppercase">unpaid</span></td>
+              <td>{{ b.leave_type.name }}<span v-if="!b.leave_type.is_paid" class="ml-1 text-xs text-ink/65">unpaid</span></td>
               <td class="readout text-right">{{ b.remaining === null ? "—" : fmtDays(b.quota) }}</td>
-              <td class="readout text-right" :class="b.adjusted ? (b.adjusted > 0 ? 'text-moss' : 'text-rust') : 'text-ink/40'">{{ b.adjusted ? (b.adjusted > 0 ? "+" : "") + fmtDays(b.adjusted) : "—" }}</td>
+              <td class="readout text-right" :class="b.adjusted ? (b.adjusted > 0 ? 'text-moss' : 'text-rust') : 'text-ink/65'">{{ b.adjusted ? (b.adjusted > 0 ? "+" : "") + fmtDays(b.adjusted) : "—" }}</td>
               <td class="readout text-right">{{ fmtDays(b.used) }}</td>
-              <td class="readout text-right text-ink/60">{{ fmtDays(b.pending) }}</td>
+              <td class="readout text-right text-ink/70">{{ fmtDays(b.pending) }}</td>
               <td class="readout text-right font-medium">{{ b.remaining === null ? "no limit" : fmtDays(b.remaining) }}</td>
               <td class="text-right"><button class="btn-ghost btn-sm" :disabled="isSelf" @click="adjust(b)">Adjust</button></td>
             </tr>
@@ -102,8 +102,8 @@ async function undo(a: Adjustment) {
         <ul class="grid gap-1.5">
           <li v-for="a in adjustments" :key="a.id" class="panel flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
             <span class="readout w-14 font-medium" :class="a.days > 0 ? 'text-moss' : 'text-rust'">{{ a.days > 0 ? "+" : "" }}{{ fmtDays(a.days) }}</span>
-            <span class="min-w-0 flex-1">{{ a.leave_type_name }} · {{ a.reason }}<span class="block text-xs text-ink/50">by {{ a.created_by_name }} · {{ new Date(a.created_at).toLocaleDateString("en-GB") }}</span></span>
-            <button v-if="!isSelf" type="button" class="text-xs text-ink/55 hover:text-rust" @click="undo(a)">Undo</button>
+            <span class="min-w-0 flex-1">{{ a.leave_type_name }} · {{ a.reason }}<span class="block text-xs text-ink/65">by {{ a.created_by_name }} · {{ new Date(a.created_at).toLocaleDateString("en-GB") }}</span></span>
+            <button v-if="!isSelf" type="button" class="text-xs text-ink/65 hover:text-rust" @click="undo(a)">Undo</button>
           </li>
         </ul>
       </div>
@@ -112,9 +112,9 @@ async function undo(a: Adjustment) {
     <Modal :open="form.open" :title="`Adjust ${form.name} · ${year}`" @close="form.open = false">
       <form class="grid gap-4" @submit.prevent="save">
         <div class="flex items-end gap-3">
-          <div class="flex rounded-full border border-ink/15 p-0.5" role="radiogroup" aria-label="Add or take off">
+          <div class="flex rounded-lg border border-ink/15 p-0.5" role="radiogroup" aria-label="Add or take off">
             <button v-for="o in ([[1, 'Add days'], [-1, 'Take off days']] as const)" :key="o[0]" type="button" role="radio" :aria-checked="form.sign === o[0]"
-              class="rounded-full px-3 py-1 text-sm" :class="form.sign === o[0] ? 'bg-ink text-paper' : 'text-ink/60'" @click="form.sign = o[0]">{{ o[1] }}</button>
+              class="rounded-full px-3 py-1 text-sm" :class="form.sign === o[0] ? 'bg-ink text-paper' : 'text-ink/70'" @click="form.sign = o[0]">{{ o[1] }}</button>
           </div>
           <label class="field"><span class="ledger-label">Days</span><input v-model.number="form.days" type="number" min="0.5" max="366" step="0.5" class="input w-24" required /></label>
         </div>

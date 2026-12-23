@@ -79,7 +79,7 @@ async function submit() {
     <p class="rounded-lg border border-moss/30 bg-moss/10 px-3.5 py-3 text-sm text-ink">
       If <strong>{{ form.email.trim() }}</strong> has an account, a reset link is on its way. It works once and expires in a few days.
     </p>
-    <p class="text-sm text-ink/60">Nothing after a few minutes? Check spam, or ask HR to reset it for you.</p>
+    <p class="text-sm text-ink/70">Nothing after a few minutes? Check spam, or ask HR to reset it for you.</p>
     <RouterLink :to="{ name: 'login' }" class="btn-ink h-11 w-full text-[15px]">Back to sign in</RouterLink>
   </div>
 
@@ -123,7 +123,7 @@ async function submit() {
           :aria-describedby="errors.password ? 'reset-pw-err' : 'reset-pw-hint'"
         />
         <p v-if="errors.password" id="reset-pw-err" class="text-xs text-rust">{{ errors.password }}</p>
-        <p v-else id="reset-pw-hint" class="text-xs text-ink/50">At least 8 characters, not too common or all numbers.</p>
+        <p v-else id="reset-pw-hint" class="text-xs text-ink/65">At least 8 characters, not too common or all numbers.</p>
       </div>
       <div class="field">
         <label for="reset-confirm" class="text-sm font-medium text-ink/80">Confirm new password</label>
@@ -143,7 +143,7 @@ async function submit() {
     <button type="submit" class="btn-ink mt-1 h-11 w-full text-[15px]" :disabled="loading" :aria-busy="loading">
       {{ loading ? "Please wait…" : mode === "request" ? "Email me a reset link" : "Set new password" }}
     </button>
-    <p class="text-center text-sm text-ink/60">
+    <p class="text-center text-sm text-ink/70">
       Remembered it?
       <RouterLink :to="{ name: 'login' }" class="font-medium text-river underline-offset-2 hover:text-flag hover:underline">Sign in</RouterLink>
     </p>

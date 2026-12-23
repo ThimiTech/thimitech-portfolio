@@ -100,8 +100,8 @@ async function save() {
       <section class="panel">
         <div class="panel-head">
           <h3 class="font-medium">Story</h3>
-          <div class="flex rounded-full border border-ink/15 p-0.5" role="group" aria-label="Story editor">
-            <button v-for="t in ['write', 'preview'] as const" :key="t" type="button" class="rounded-full px-3 py-0.5 text-xs capitalize" :class="tab === t ? 'bg-ink text-paper' : 'text-ink/60'" :aria-pressed="tab === t" @click="tab = t">{{ t }}</button>
+          <div class="flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Story editor">
+            <button v-for="t in ['write', 'preview'] as const" :key="t" type="button" class="rounded-full px-3 py-0.5 text-xs capitalize" :class="tab === t ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="tab === t" @click="tab = t">{{ t }}</button>
           </div>
         </div>
         <div class="p-5">
@@ -109,7 +109,7 @@ async function save() {
             v-if="tab === 'write'"
             v-model="form.story"
             rows="16"
-            class="input font-mono text-[13px] leading-6"
+            class="input text-[13px] leading-6"
             aria-label="Story (Markdown)"
             placeholder="## The challenge&#10;&#10;## What we built&#10;&#10;## Outcome"
           />
@@ -128,26 +128,26 @@ async function save() {
             class="cursor-pointer rounded-lg border p-3 text-sm capitalize"
             :class="form.visibility === v ? 'border-ink bg-panel/60 font-medium' : 'border-ink/15'"
             ><input v-model="form.visibility" type="radio" :value="v" class="sr-only" />{{ v }}
-            <span class="mt-1 block text-[11px] font-normal normal-case text-ink/55">{{ v === 'private' ? 'Team only' : 'Listed on /work' }}</span></label
+            <span class="mt-1 block text-xs font-normal text-ink/65">{{ v === 'private' ? 'Team only' : 'Listed on /work' }}</span></label
           >
         </div>
         <label class="field mt-4"
           ><span class="ledger-label">Public URL</span>
           <div class="flex items-center rounded-lg border border-ink/15 bg-sheet pl-3 text-sm focus-within:border-river">
-            <span class="shrink-0 text-ink/45">/work/</span>
+            <span class="shrink-0 text-ink/65">/work/</span>
             <input v-model="form.slug" pattern="[a-z0-9-]+" maxlength="80" class="w-full bg-transparent px-1 py-2 outline-none" @blur="form.slug = slugify(form.slug)" />
           </div>
         </label>
-        <a v-if="project.visibility === 'public' && project.slug" :href="`/work/${project.slug}`" target="_blank" rel="noopener" class="mt-2 block truncate text-xs text-river underline">{{ url }} ↗</a>
-        <p v-if="project.published_at" class="mt-2 text-[11px] text-ink/50">First published {{ new Date(project.published_at).toLocaleDateString('en-GB') }}</p>
+        <a v-if="project.visibility === 'public' && project.slug" :href="`/work/${project.slug}`" target="_blank" rel="noopener" class="mt-2 block truncate text-xs text-river underline">{{ url }}</a>
+        <p v-if="project.published_at" class="mt-2 text-xs text-ink/65">First published {{ new Date(project.published_at).toLocaleDateString('en-GB') }}</p>
       </section>
       <section class="panel p-5">
         <h3 class="font-medium">What the public sees</h3>
-        <p class="mt-1 text-xs text-ink/55">Nothing else — tasks, notes, meetings and internal files always stay private.</p>
+        <p class="mt-1 text-xs text-ink/65">Nothing else — tasks, notes, meetings and internal files always stay private.</p>
         <div class="mt-4 grid gap-2.5">
           <label v-for="s in SECTIONS" :key="s.id" class="flex items-start gap-2.5 text-sm">
-            <input v-model="form.public_sections" type="checkbox" :value="s.id" class="mt-1 accent-ink" />
-            <span>{{ s.label }}<span class="block text-[11px] text-ink/50">{{ s.hint }}<template v-if="s.id === 'links'"> · {{ publicLinks }} public</template><template v-if="s.id === 'gallery' || s.id === 'documents'"> · {{ publicDocs }} public files</template></span></span>
+            <input v-model="form.public_sections" type="checkbox" :value="s.id" class="mt-1 accent-flag" />
+            <span>{{ s.label }}<span class="block text-xs text-ink/65">{{ s.hint }}<template v-if="s.id === 'links'"> · {{ publicLinks }} public</template><template v-if="s.id === 'gallery' || s.id === 'documents'"> · {{ publicDocs }} public files</template></span></span>
           </label>
         </div>
       </section>

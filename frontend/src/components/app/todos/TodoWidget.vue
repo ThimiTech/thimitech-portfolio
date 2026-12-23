@@ -90,55 +90,52 @@ async function move(t: Todo, by: -1 | 1) {
 </script>
 
 <template>
-  <section class="rise panel" aria-labelledby="todo-title">
+  <section class="panel" aria-labelledby="todo-title">
     <div class="panel-head">
-      <div>
-        <h2 id="todo-title" class="font-display text-lg">My to-dos</h2>
-        <p class="ledger-label mt-0.5">Only you see these{{ openCount ? ` · ${openCount} open` : "" }}</p>
-      </div>
-      <button type="button" class="font-mono text-[11px] uppercase tracking-[0.12em] text-river hover:text-flag" :aria-expanded="showDone" @click="loadDone">
+      <h2 id="todo-title" class="panel-title">My to-dos</h2>
+      <button type="button" class="panel-link" :aria-expanded="showDone" @click="loadDone">
         {{ showDone ? "Hide done" : "Done" }}
       </button>
     </div>
-    <form class="flex items-center gap-2 border-b border-dashed border-ink/10 px-5 py-3" @submit.prevent="add">
+    <form class="flex items-center gap-2 px-5 pb-3" @submit.prevent="add">
       <label for="todo-new" class="sr-only">New to-do</label>
-      <input id="todo-new" v-model="text" class="input flex-1 !py-1.5 text-sm" maxlength="300" placeholder="Add a to-do and press Enter" autocomplete="off" />
-      <button type="button" class="btn-ghost btn-sm !px-2" :aria-pressed="showDue" title="Add a due date" @click="showDue = !showDue">
+      <input id="todo-new" v-model="text" class="input min-w-0 flex-1" maxlength="300" placeholder="Add a to-do" autocomplete="off" />
+      <button type="button" class="btn-ghost !px-2.5" :aria-pressed="showDue" title="Add a due date" @click="showDue = !showDue">
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
         <span class="sr-only">Due date</span>
       </button>
-      <button class="btn-ink btn-sm" :disabled="busy || !text.trim()">Add</button>
+      <button class="btn-ink" :disabled="busy || !text.trim()">Add</button>
     </form>
-    <div v-if="showDue" class="flex items-center gap-2 border-b border-dashed border-ink/10 px-5 py-2 text-sm">
+    <div v-if="showDue" class="flex items-center gap-2 px-5 pb-3 text-sm">
       <label for="todo-due" class="ledger-label">Due</label>
       <input id="todo-due" v-model="due" type="date" class="input w-auto !py-1 text-sm" />
     </div>
-    <p v-if="!items.length" class="px-5 py-4 text-sm text-ink/55">Nothing on your list. Jot down anything you don't want to forget.</p>
-    <ul v-else class="max-h-80 divide-y divide-dashed divide-ink/10 overflow-y-auto">
+    <p v-if="!items.length" class="px-5 py-4 text-sm text-ink/65">Only you see these.</p>
+    <ul v-else class="max-h-80 overflow-y-auto pb-2">
       <li v-for="t in items" :key="t.id" class="group flex items-start gap-3 px-5 py-2.5"
         @keydown.alt.up.prevent="move(t, -1)" @keydown.alt.down.prevent="move(t, 1)">
-        <input :id="`todo-${t.id}`" type="checkbox" class="mt-1 accent-ink" :checked="t.done" @change="toggle(t)" />
+        <input :id="`todo-${t.id}`" type="checkbox" class="mt-1 accent-flag" :checked="t.done" @change="toggle(t)" />
         <label :for="`todo-${t.id}`" class="min-w-0 flex-1 cursor-pointer text-sm text-ink">
           {{ t.text }}
-          <span v-if="t.due_date" class="ml-1 font-mono text-[10.5px]" :class="overdue(t) ? 'text-rust' : 'text-ink/45'">
+          <span v-if="t.due_date" class="ml-1 text-xs" :class="overdue(t) ? 'text-rust' : 'text-ink/65'">
             {{ overdue(t) ? "Overdue · " : "" }}{{ dueLabel(t.due_date) }}
           </span>
         </label>
-        <button type="button" class="text-ink/35 opacity-0 hover:text-rust focus-visible:opacity-100 group-hover:opacity-100" :aria-label="`Delete ${t.text}`" @click="remove(t)">
+        <button type="button" class="text-ink/60 opacity-0 hover:text-rust [@media(hover:none)]:opacity-100 focus-visible:opacity-100 group-hover:opacity-100" :aria-label="`Delete ${t.text}`" @click="remove(t)">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </li>
     </ul>
-    <div v-if="showDone" class="border-t border-dashed border-ink/10 bg-panel/30">
-      <p v-if="!done.length" class="px-5 py-3 text-xs text-ink/55">Nothing finished yet.</p>
-      <ul v-else class="divide-y divide-dashed divide-ink/10">
+    <div v-if="showDone" class="border-t border-ink/10 bg-panel/30">
+      <p v-if="!done.length" class="px-5 py-3 text-xs text-ink/65">Nothing finished yet.</p>
+      <ul v-else class="divide-y divide-ink/10">
         <li v-for="t in done" :key="t.id" class="flex items-center gap-3 px-5 py-2">
-          <input :id="`todo-done-${t.id}`" type="checkbox" class="accent-ink" checked @change="toggle(t)" />
-          <label :for="`todo-done-${t.id}`" class="min-w-0 flex-1 truncate text-sm text-ink/50 line-through">{{ t.text }}</label>
+          <input :id="`todo-done-${t.id}`" type="checkbox" class="accent-flag" checked @change="toggle(t)" />
+          <label :for="`todo-done-${t.id}`" class="min-w-0 flex-1 truncate text-sm text-ink/65 line-through">{{ t.text }}</label>
         </li>
       </ul>
       <div v-if="done.length" class="px-5 py-2 text-right">
-        <button type="button" class="text-xs text-ink/55 hover:text-rust" @click="clearDone">Clear finished</button>
+        <button type="button" class="text-xs text-ink/65 hover:text-rust" @click="clearDone">Clear finished</button>
       </div>
     </div>
   </section>

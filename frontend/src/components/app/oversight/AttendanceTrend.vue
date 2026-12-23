@@ -54,7 +54,7 @@ const bars = computed(() =>
           :fill="s.color"
         />
       </g>
-      <g fill="currentColor" class="font-mono text-[11px] text-ink/65">
+      <g fill="currentColor" class="text-xs text-ink/70">
         <text x="16" y="179">{{ days[0]?.date }}</text>
         <text x="744" y="179" text-anchor="end">{{ days[days.length - 1]?.date }}</text>
       </g>

@@ -60,7 +60,6 @@ watch(
 <template>
   <div class="space-y-8">
     <PageHeader
-      eyebrow="A2 · Attendance"
       title="Attendance"
       description="Punch in and out, and keep an eye on your month. Times are in Nepal time."
     />
@@ -79,7 +78,7 @@ watch(
           :aria-controls="tab === t.id ? `att-panel-${t.id}` : undefined"
           :tabindex="tab === t.id ? 0 : -1"
           class="-mb-px border-b-2 px-4 py-2.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-          :class="tab === t.id ? 'border-flag font-medium text-ink' : 'border-transparent text-ink/55 hover:text-ink'"
+          :class="tab === t.id ? 'border-flag font-medium text-ink' : 'border-transparent text-ink/65 hover:text-ink'"
           @click="setTab(t.id)"
           @keydown="onTabKey($event, i)"
         >

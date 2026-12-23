@@ -130,14 +130,14 @@ async function submit() {
           <option v-if="!balances.length" value="" disabled>No leave types available</option>
           <option v-for="b in balances" :key="b.leave_type.id" :value="b.leave_type.id">{{ optionLabel(b) }}</option>
         </select>
-        <p v-if="selected" id="lv-type-hint" class="readout text-[11px] text-ink/50">
+        <p v-if="selected" id="lv-type-hint" class="readout text-xs text-ink/65">
           <template v-if="selected.remaining !== null">
             {{ balanceYear }}: {{ fmtDays(selected.remaining) }} remaining · {{ fmtDays(selected.pending) }} pending · {{ fmtDays(selected.quota) }} / yr
           </template>
           <template v-else>No fixed allowance{{ selected.leave_type.is_paid ? "" : " · unpaid" }}</template>
         </p>
-        <p v-else-if="form.leave_type !== '' && yearBalances === undefined" id="lv-type-hint" class="readout text-[11px] text-ink/50">Loading {{ balanceYear }} balance…</p>
-        <p v-else-if="yearBalances === null" id="lv-type-hint" class="readout text-[11px] text-ink/50">Couldn't load the {{ balanceYear }} balance; it is checked on submit.</p>
+        <p v-else-if="form.leave_type !== '' && yearBalances === undefined" id="lv-type-hint" class="readout text-xs text-ink/65">Loading {{ balanceYear }} balance…</p>
+        <p v-else-if="yearBalances === null" id="lv-type-hint" class="readout text-xs text-ink/65">Couldn't load the {{ balanceYear }} balance; it is checked on submit.</p>
         <p v-if="errors.leave_type" id="lv-type-err" class="text-xs text-rust">{{ errors.leave_type }}</p>
       </div>
 
@@ -155,11 +155,11 @@ async function submit() {
       </div>
 
       <div>
-        <label class="flex items-center gap-2 text-sm" :class="singleDay ? 'text-ink' : 'text-ink/40'">
+        <label class="flex items-center gap-2 text-sm" :class="singleDay ? 'text-ink' : 'text-ink/65'">
           <input v-model="form.half_day" type="checkbox" class="h-4 w-4 accent-flag" :disabled="!singleDay" aria-describedby="lv-half-hint" />
           Half day
         </label>
-        <p id="lv-half-hint" class="mt-1 text-[11px] text-ink/45">{{ singleDay ? "Counts as 0.5 days." : "Available when From and To are the same day." }}</p>
+        <p id="lv-half-hint" class="mt-1 text-xs text-ink/65">{{ singleDay ? "Counts as 0.5 days." : "Available when From and To are the same day." }}</p>
         <p v-if="errors.half_day" class="mt-1 text-xs text-rust">{{ errors.half_day }}</p>
       </div>
 
@@ -169,7 +169,7 @@ async function submit() {
         <p v-if="errors.reason" class="text-xs text-rust">{{ errors.reason }}</p>
       </div>
 
-      <div class="flex items-baseline justify-between gap-3 rounded-lg border border-dashed border-ink/20 px-3 py-2.5" aria-live="polite">
+      <div class="flex items-baseline justify-between gap-3 rounded-lg border border-ink/20 px-3 py-2.5" aria-live="polite">
         <span class="ledger-label">Working days (est.)</span>
         <span class="readout text-sm" :class="overBalance ? 'text-rust' : 'text-ink'">
           <template v-if="preview === null">—</template>
@@ -177,7 +177,7 @@ async function submit() {
           <template v-else>{{ plural(preview, "day") }}<template v-if="overBalance"> · exceeds available</template></template>
         </span>
       </div>
-      <p class="-mt-2 text-[11px] text-ink/45">Weekends and public holidays are skipped. The final count is confirmed on submit.</p>
+      <p class="-mt-2 text-xs text-ink/65">Weekends and public holidays are skipped. The final count is confirmed on submit.</p>
     </form>
 
     <template #footer>

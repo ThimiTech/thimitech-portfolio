@@ -35,12 +35,12 @@ async function add(e: Event) {
   <div>
     <ul v-if="files.length" class="grid gap-1.5">
       <li v-for="f in files" :key="f.id" class="flex items-center gap-2 rounded-lg border border-ink/10 px-2.5 py-1.5 text-sm">
-        <span class="rounded bg-ink/[0.06] px-1.5 py-0.5 font-mono text-[10px]">{{ fileBadge(f.extension) }}</span>
+        <span class="rounded bg-ink/[0.06] px-1.5 py-0.5 text-xs">{{ fileBadge(f.extension) }}</span>
         <button type="button" class="min-w-0 flex-1 truncate text-left hover:underline" @click="viewing = asDoc(f)">{{ f.name }}</button>
-        <span class="text-xs text-ink/50">{{ fileSize(f.size) }}</span>
+        <span class="text-xs text-ink/65">{{ fileSize(f.size) }}</span>
       </li>
     </ul>
-    <p v-else class="text-xs text-ink/55">No files attached.</p>
+    <p v-else class="text-xs text-ink/65">No files attached.</p>
     <label v-if="!readonly" class="btn-ghost btn-sm mt-2 inline-flex cursor-pointer">
       {{ busy ? 'Uploading…' : '+ Attach receipt / document' }}
       <input type="file" multiple class="sr-only" :disabled="busy" @change="add" />

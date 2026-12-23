@@ -14,6 +14,7 @@ import { useTheme } from "../components/app/ui/theme";
 import WorldClocks from "../components/app/ui/WorldClocks.vue";
 import ChatWidget from "../components/app/ai/ChatWidget.vue";
 import { ICONS, ME, activeItem, navFor } from "../components/app/nav";
+import BrandMark from "../components/BrandMark.vue";
 import { pageTitle } from "../components/app/ui/crumb";
 import api from "../api/api";
 
@@ -70,6 +71,25 @@ function toggleCollapsed() {
     /* storage blocked */
   }
 }
+// Admin and Me start folded so the sidebar shows the everyday places; the choice is remembered, and the
+// group you are in is always open.
+const FOLD_KEY = "thimi.sidebar.folded";
+const folded = ref<Record<string, boolean>>({ Admin: true, Me: true });
+try {
+  folded.value = { ...folded.value, ...JSON.parse(localStorage.getItem(FOLD_KEY) ?? "{}") };
+} catch {
+  /* storage blocked */
+}
+const groupOpen = (title: string) => !title || collapsed.value || !folded.value[title] || current.value?.group.title === title;
+const groupBadges = (items: { to: string }[]) => items.reduce((n, i) => n + (badges.value[i.to] ?? 0), 0);
+function toggleGroup(title: string) {
+  folded.value = { ...folded.value, [title]: !folded.value[title] };
+  try {
+    localStorage.setItem(FOLD_KEY, JSON.stringify(folded.value));
+  } catch {
+    /* storage blocked */
+  }
+}
 const drawer = ref(false);
 const sidebar = ref<HTMLElement | null>(null);
 watch(drawer, async (open) => {
@@ -91,6 +111,7 @@ const BADGE_LABEL: Record<string, string> = {
   "/app/inventory": "resource requests waiting",
   "/app/hiring": "new job applications",
   "/app/inquiries": "new inquiries",
+  "/app/server": "server problems",
 };
 async function refreshBadges() {
   try {
@@ -182,7 +203,7 @@ try {
 }
 watch(pageTitle, (title) => {
   if (!title) return;
-  document.title = `${title} · Thimitech`;
+  document.title = `${title} · Thimi Tech`;
   recent.value = [{ to: route.path, label: title, icon: current.value?.item.icon ?? "dashboard" }, ...recent.value.filter((r) => r.to !== route.path)].slice(0, 5);
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(recent.value));
@@ -244,67 +265,60 @@ onBeforeUnmount(() => {
     </a>
 
     <!-- Mobile overlay -->
-    <div v-if="drawer" class="fixed inset-0 z-40 bg-scrim/50 backdrop-blur-[2px] lg:hidden" aria-hidden="true" @click="drawer = false" />
+    <div v-if="drawer" class="fixed inset-0 z-40 bg-scrim/50 lg:hidden" aria-hidden="true" @click="drawer = false" />
 
     <!-- Sidebar -->
     <aside
       id="app-sidebar"
       ref="sidebar"
-      class="keep-ink contour-bg fixed inset-y-0 left-0 z-50 flex w-[252px] flex-col bg-ink text-paper transition-[transform,width] duration-200 motion-reduce:transition-none lg:translate-x-0"
-      :class="[drawer ? 'translate-x-0' : '-translate-x-full', collapsed ? 'lg:w-[72px]' : '']"
+      class="fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-ink/10 bg-paper transition-[transform,width] duration-200 motion-reduce:transition-none lg:translate-x-0"
+      :class="[drawer ? 'translate-x-0' : 'invisible -translate-x-full lg:visible', collapsed ? 'lg:w-[68px]' : '']"
       aria-label="Workspace navigation"
     >
-      <!-- Brand -->
-      <div class="flex items-center gap-2 px-4 pt-5 pb-4" :class="collapsed ? 'lg:justify-center lg:px-0' : ''">
-        <RouterLink to="/app" class="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/60" aria-label="Thimitech OS — dashboard">
-          <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0 text-flag" aria-hidden="true">
-            <path fill="currentColor" d="M12 2C8 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
-          </svg>
-          <span :class="collapsed ? 'lg:hidden' : ''" class="font-display text-[19px] font-semibold tracking-tight">Thimitech</span>
-          <span :class="collapsed ? 'lg:hidden' : ''" class="rounded border border-paper/20 px-1.5 py-px font-mono text-[9.5px] tracking-[0.18em] text-paper/60">OS</span>
+      <div class="flex h-14 shrink-0 items-center gap-2 px-4" :class="collapsed ? 'lg:justify-center lg:px-0' : ''">
+        <RouterLink to="/app" class="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50" aria-label="Thimi Tech, dashboard">
+          <BrandMark class="h-6 w-6 shrink-0" />
+          <span :class="collapsed ? 'lg:hidden' : ''" class="text-[17px] font-bold tracking-tight">Thimi Tech</span>
         </RouterLink>
-        <button type="button" class="ml-auto rounded-md p-1.5 text-paper/60 hover:bg-paper/10 hover:text-paper lg:hidden" aria-label="Close navigation" @click="drawer = false">
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        <button type="button" class="ml-auto grid h-10 w-10 place-items-center rounded-md text-ink/70 hover:bg-panel hover:text-ink lg:hidden" aria-label="Close navigation" @click="drawer = false">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
 
-      <div class="mx-4 border-t border-dashed border-paper/15" />
-
-      <!-- Nav -->
-      <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
-        <div v-for="g in groups" :key="g.title" class="mb-5">
-          <p v-if="g.title" class="mb-2 px-2 font-mono text-[10px] tracking-[0.18em] text-paper/40 uppercase" :class="collapsed ? 'lg:sr-only' : ''">{{ g.title }}</p>
-          <ul class="grid gap-0.5">
+      <nav class="flex-1 overflow-y-auto px-3 pt-2 pb-4" aria-label="Main">
+        <div v-for="g in groups" :key="g.title" class="mb-3">
+          <button
+            v-if="g.title"
+            type="button"
+            class="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-semibold text-ink/65 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50"
+            :class="collapsed ? 'lg:hidden' : ''"
+            :aria-expanded="groupOpen(g.title)"
+            @click="toggleGroup(g.title)"
+          >
+            <span class="flex-1">{{ g.title }}</span>
+            <span v-if="!groupOpen(g.title) && groupBadges(g.items)" class="readout rounded-full bg-flag px-1.5 text-xs leading-5 font-semibold text-on-accent" :aria-label="`${groupBadges(g.items)} waiting`">{{ groupBadges(g.items) > 99 ? "99+" : groupBadges(g.items) }}</span>
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform motion-reduce:transition-none" :class="groupOpen(g.title) ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <ul v-show="groupOpen(g.title)" class="grid gap-0.5">
             <li v-for="item in g.items" :key="item.to">
               <RouterLink
                 :to="item.to"
-                class="group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/60"
+                class="group relative flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50 lg:min-h-9"
                 :class="[
-                  isActive(item.to) ? 'bg-paper/[0.08] text-paper' : 'text-paper/65 hover:bg-paper/[0.05] hover:text-paper',
+                  isActive(item.to) ? 'bg-flag/10 font-semibold text-flag' : 'text-ink/80 hover:bg-panel hover:text-ink',
                   collapsed ? 'lg:justify-center lg:px-0' : '',
                 ]"
                 :aria-current="isActive(item.to) ? 'page' : undefined"
                 :title="collapsed ? item.label : undefined"
               >
-                <span v-if="isActive(item.to)" class="absolute top-1/2 -left-3 h-5 w-[3px] -translate-y-1/2 rounded-r bg-flag" aria-hidden="true" />
-                <svg
-                  viewBox="0 0 24 24"
-                  class="h-[18px] w-[18px] shrink-0"
-                  :class="isActive(item.to) ? 'text-flag' : 'text-paper/50 group-hover:text-paper/85'"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
+                <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0" :class="isActive(item.to) ? '' : 'text-ink/60 group-hover:text-ink'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path :d="ICONS[item.icon]" />
                 </svg>
                 <span class="flex-1 truncate" :class="collapsed ? 'lg:sr-only' : ''">{{ item.label }}</span>
                 <span
                   v-if="badges[item.to]"
-                  class="readout min-w-[1.25rem] rounded-full bg-flag px-1.5 py-px text-center text-[10px] font-medium text-on-accent"
-                  :class="collapsed ? 'lg:absolute lg:top-0.5 lg:right-1 lg:min-w-0 lg:px-1' : ''"
+                  class="readout min-w-5 rounded-full bg-flag px-1.5 text-center text-xs leading-5 font-semibold text-on-accent"
+                  :class="collapsed ? 'lg:absolute lg:top-0 lg:right-0.5 lg:min-w-0 lg:px-1 lg:leading-4' : ''"
                   :aria-label="`${badges[item.to]} ${BADGE_LABEL[item.to]}`"
                 >{{ badges[item.to]! > 99 ? "99+" : badges[item.to] }}</span>
               </RouterLink>
@@ -313,45 +327,42 @@ onBeforeUnmount(() => {
         </div>
       </nav>
 
-      <div class="border-t border-dashed border-paper/15 p-3">
-        <button
-          type="button"
-          class="hidden w-full items-center gap-3 rounded-lg px-2.5 py-2 text-[12.5px] text-paper/55 hover:bg-paper/[0.05] hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/60 lg:flex"
-          :class="collapsed ? 'justify-center px-0' : ''"
-          :aria-expanded="!collapsed"
-          aria-controls="app-sidebar"
-          :title="collapsed ? 'Expand sidebar' : undefined"
-          @click="toggleCollapsed"
-        >
-          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0 transition-transform" :class="collapsed ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 3v18M16 15l-3-3 3-3" />
-          </svg>
-          <span :class="collapsed ? 'sr-only' : ''">{{ collapsed ? "Expand sidebar" : "Collapse sidebar" }}</span>
-        </button>
+      <div class="flex items-center gap-1 border-t border-ink/10 p-2" :class="collapsed ? 'lg:flex-col' : ''">
         <RouterLink
           to="/"
-          class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[12.5px] text-paper/55 hover:bg-paper/[0.05] hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/60"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+          class="flex min-h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm text-ink/70 hover:bg-panel hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50"
+          :class="collapsed ? 'lg:w-full lg:justify-center lg:px-0' : ''"
           :title="collapsed ? 'Public website' : undefined"
         >
-          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
-          </svg>
+          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="ICONS.website" /></svg>
           <span :class="collapsed ? 'lg:sr-only' : ''">Public website</span>
         </RouterLink>
+        <button
+          type="button"
+          class="hidden h-10 w-10 shrink-0 place-items-center rounded-lg text-ink/70 hover:bg-panel hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50 lg:grid"
+          :aria-expanded="!collapsed"
+          aria-controls="app-sidebar"
+          :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          @click="toggleCollapsed"
+        >
+          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" :class="collapsed ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 3v18M16 15l-3-3 3-3" />
+          </svg>
+        </button>
       </div>
     </aside>
 
     <!-- Main column -->
-    <div class="transition-[padding] duration-200 motion-reduce:transition-none" :class="collapsed ? 'lg:pl-[72px]' : 'lg:pl-[252px]'">
-      <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ink/10 bg-paper/85 px-3 backdrop-blur sm:gap-3 sm:px-6">
+    <div class="transition-[padding] duration-200 motion-reduce:transition-none" :class="collapsed ? 'lg:pl-[68px]' : 'lg:pl-[248px]'">
+      <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ink/10 bg-paper px-3 sm:gap-3 sm:px-6">
         <!-- Breadcrumb -->
         <nav aria-label="Breadcrumb" class="min-w-0">
           <ol class="flex min-w-0 items-center gap-1.5 text-[13px]">
-            <li class="hidden text-ink/45 sm:block">{{ current?.group.title || (isMe ? "Me" : "Workspace") }}</li>
+            <li class="hidden text-ink/65 sm:block">{{ current?.group.title || (isMe ? "Me" : "Workspace") }}</li>
             <li class="hidden text-ink/25 sm:block" aria-hidden="true">/</li>
             <li v-if="current && route.path !== current.item.to && route.meta.title !== current.item.label" class="hidden min-w-0 items-center gap-1.5 sm:flex">
-              <RouterLink :to="current.item.to" class="truncate text-ink/55 hover:text-ink">{{ current.item.label }}</RouterLink>
+              <RouterLink :to="current.item.to" class="truncate text-ink/65 hover:text-ink">{{ current.item.label }}</RouterLink>
               <span class="text-ink/25" aria-hidden="true">/</span>
             </li>
             <li class="truncate font-medium text-ink" aria-current="page">{{ pageTitle || (route.meta.title ?? current?.item.label ?? "Workspace") }}</li>
@@ -359,17 +370,17 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
-          <WorldClocks v-if="user?.preferences?.clocks !== false" class="hidden lg:flex" />
+          <WorldClocks v-if="user?.preferences?.clocks !== false" class="mr-2 hidden xl:flex" />
           <button
             type="button"
-            class="flex items-center gap-2 rounded-lg border border-ink/12 bg-sheet/60 px-2.5 py-1.5 text-sm text-ink/55 transition hover:border-ink/25 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+            class="flex min-h-10 items-center gap-2 rounded-lg border border-ink/15 bg-sheet px-3 text-sm text-ink/65 transition hover:border-ink/25 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
             aria-label="Search the workspace (Ctrl+K)"
             aria-keyshortcuts="Control+K Meta+K"
             @click="paletteOpen = true"
           >
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <span class="hidden md:inline">Search…</span>
-            <kbd class="hidden rounded border border-ink/15 px-1 font-mono text-[10px] text-ink/45 md:inline">{{ isMac ? "⌘" : "Ctrl" }} K</kbd>
+            <span class="hidden md:inline">Search</span>
+            <kbd class="hidden rounded border border-ink/15 px-1 font-mono text-xs text-ink/65 md:inline">{{ isMac ? "⌘" : "Ctrl" }} K</kbd>
           </button>
 
           <NotificationBell :unread="unreadNotifications" @changed="refreshBadges" />
@@ -386,7 +397,7 @@ onBeforeUnmount(() => {
               @click.stop="openMenu"
             >
               <Avatar :name="user.full_name" :photo="user.photo" :size="30" />
-              <svg viewBox="0 0 24 24" class="hidden h-3.5 w-3.5 text-ink/45 sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              <svg viewBox="0 0 24 24" class="hidden h-3.5 w-3.5 text-ink/65 sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
             <div
               v-if="menuOpen"
@@ -395,16 +406,16 @@ onBeforeUnmount(() => {
               aria-label="Account"
               class="rise absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-ink/10 bg-sheet py-1 shadow-xl"
             >
-              <div class="border-b border-dashed border-ink/15 px-4 py-3" role="presentation">
+              <div class="border-b border-ink/15 px-4 py-3" role="presentation">
                 <p class="truncate text-sm font-medium text-ink">{{ user.full_name }}</p>
-                <p class="truncate text-xs text-ink/55">{{ user.email }}</p>
-                <p class="mt-1 font-mono text-[10px] tracking-[0.12em] text-river uppercase">{{ ROLE_LABEL[user.role] }}</p>
+                <p class="truncate text-xs text-ink/65">{{ user.email }}</p>
+                <p class="mt-1 text-xs text-river">{{ ROLE_LABEL[user.role] }}</p>
               </div>
               <RouterLink v-for="m in ME" :key="m.to" :to="m.to" role="menuitem" class="menu-item" @click="menuOpen = false">{{ m.label }}</RouterLink>
-              <div class="my-1 border-t border-dashed border-ink/15" role="separator" />
+              <div class="my-1 border-t border-ink/15" role="separator" />
               <button v-if="!themeForced" type="button" role="menuitem" class="menu-item" @click="toggleTheme">{{ isDark ? "Light mode" : "Dark mode" }}</button>
               <button type="button" role="menuitem" class="menu-item" @click="changePassword">Change password</button>
-              <div class="my-1 border-t border-dashed border-ink/15" role="separator" />
+              <div class="my-1 border-t border-ink/15" role="separator" />
               <button type="button" role="menuitem" class="menu-item menu-danger" @click="signOut">Sign out</button>
             </div>
           </div>
@@ -419,13 +430,13 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Phone tab bar -->
-    <nav class="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick navigation">
+    <nav class="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink/10 bg-sheet pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Quick navigation">
       <RouterLink
         v-for="t in TABS"
         :key="t.to"
         :to="t.to"
-        class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-flag/40"
-        :class="isActive(t.to) ? 'font-medium text-flag' : 'text-ink/60'"
+        class="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-flag/40"
+        :class="isActive(t.to) ? 'font-semibold text-flag' : 'text-ink/70'"
         :aria-current="isActive(t.to) ? 'page' : undefined"
       >
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="ICONS[t.icon]" /></svg>
@@ -434,7 +445,7 @@ onBeforeUnmount(() => {
       </RouterLink>
       <button
         type="button"
-        class="flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] text-ink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-flag/40"
+        class="flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-xs text-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-flag/40"
         aria-label="More: open navigation"
         aria-controls="app-sidebar"
         :aria-expanded="drawer"

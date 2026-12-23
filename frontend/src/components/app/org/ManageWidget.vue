@@ -14,14 +14,14 @@ const LINKS = [
 </script>
 
 <template>
-  <section class="rise panel" aria-labelledby="mw-title">
+  <section class="panel" aria-labelledby="mw-title">
     <div class="panel-head">
-      <h2 id="mw-title" class="font-display text-lg">Manage company</h2>
-      <RouterLink to="/app/manage" class="font-mono text-[11px] uppercase tracking-[0.12em] text-river hover:text-flag">Everything →</RouterLink>
+      <h2 id="mw-title" class="panel-title">Manage company</h2>
+      <RouterLink to="/app/manage" class="panel-link">Everything</RouterLink>
     </div>
-    <ul class="grid grid-cols-2 gap-px bg-ink/10">
-      <li v-for="l in LINKS" :key="l.to" class="bg-sheet">
-        <RouterLink :to="l.to" class="block px-4 py-3 text-sm text-ink transition-colors hover:bg-panel/50 focus-visible:bg-panel/50 focus-visible:outline-none">{{ l.label }}</RouterLink>
+    <ul class="grid pb-2">
+      <li v-for="l in LINKS" :key="l.to">
+        <RouterLink :to="l.to" class="flex min-h-10 items-center px-5 text-sm text-ink transition-colors hover:bg-panel/50 focus-visible:bg-panel/50 focus-visible:outline-none">{{ l.label }}</RouterLink>
       </li>
     </ul>
   </section>

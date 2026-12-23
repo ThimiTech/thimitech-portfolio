@@ -35,25 +35,25 @@ defineEmits<{ cancel: [req: LeaveRequest] }>();
               <span class="h-2 w-2 rounded-full" :style="{ background: r.leave_type.color || '#7a6a52' }" aria-hidden="true" />
               {{ r.leave_type.name }}
             </span>
-            <span v-if="r.reason" class="mt-0.5 block max-w-[220px] truncate text-[11.5px] text-ink/50" :title="r.reason">{{ r.reason }}</span>
+            <span v-if="r.reason" class="mt-0.5 block max-w-[220px] truncate text-xs text-ink/65" :title="r.reason">{{ r.reason }}</span>
           </td>
           <td class="readout text-[12.5px] whitespace-nowrap">
             {{ fmtRange(r.start_date, r.end_date) }}
-            <span v-if="r.half_day" class="ledger-label ml-1 text-[9.5px]">½ day</span>
+            <span v-if="r.half_day" class="ledger-label ml-1 text-xs">½ day</span>
           </td>
           <td class="readout text-right">{{ fmtDays(r.days) }}</td>
           <td><StatusPill :status="r.status" /></td>
-          <td class="max-w-[260px] text-[12.5px] text-ink/65">
+          <td class="max-w-[260px] text-[12.5px] text-ink/70">
             <template v-if="r.decided_at">
-              <span class="readout block text-[11px] text-ink/45">
+              <span class="readout block text-xs text-ink/65">
                 {{ r.approver?.full_name ?? "—" }} · {{ fmtStamp(r.decided_at) }}
               </span>
               <span v-if="r.decision_note" class="line-clamp-2" :title="r.decision_note">“{{ r.decision_note }}”</span>
             </template>
-            <span v-else-if="r.status === 'pending'" class="text-ink/45">
+            <span v-else-if="r.status === 'pending'" class="text-ink/65">
               Awaiting {{ r.designated_approver?.full_name ?? "HR" }}
             </span>
-            <span v-else class="text-ink/35">—</span>
+            <span v-else class="text-ink/60">—</span>
           </td>
           <td class="text-right">
             <button

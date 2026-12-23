@@ -14,10 +14,10 @@ const when = computed(() => {
   const short = (d: string) => fmtDate(d, { day: "2-digit", month: "short" });
   if (it.kind === "event") {
     const s = npDate(it.start), e = npDate(it.end);
-    if (it.all_day) return s === e ? "All day" : `${short(s)} → ${short(e)} · all day`;
-    return s === e ? `${npTime(it.start)}–${npTime(it.end)}` : `${short(s)} ${npTime(it.start)} → ${short(e)} ${npTime(it.end)}`;
+    if (it.all_day) return s === e ? "All day" : `${short(s)} – ${short(e)} · all day`;
+    return s === e ? `${npTime(it.start)}–${npTime(it.end)}` : `${short(s)} ${npTime(it.start)} – ${short(e)} ${npTime(it.end)}`;
   }
-  if (it.start !== it.end) return `${short(it.start)} → ${short(it.end)}`;
+  if (it.start !== it.end) return `${short(it.start)} – ${short(it.end)}`;
   return "All day";
 });
 
@@ -29,15 +29,15 @@ const person = computed(() => ("user" in props.item.meta ? props.item.meta.user 
     <span class="mt-1 h-2 w-2 shrink-0 rounded-full" :class="k.dot" aria-hidden="true" />
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span class="rounded border px-1 font-mono text-[9.5px] tracking-wider" :class="k.chip">
+        <span class="rounded border px-1 text-xs" :class="k.chip">
           <span aria-hidden="true">{{ k.prefix }}</span><span class="sr-only">{{ k.label }}</span>
         </span>
-        <span class="readout text-[11px] text-ink/55">{{ when }}</span>
+        <span class="readout text-xs text-ink/65">{{ when }}</span>
       </div>
       <h3 class="mt-1 text-[14px] leading-snug font-medium text-ink">{{ item.title }}</h3>
 
       <!-- Kind-specific detail -->
-      <div class="mt-1 space-y-1 text-[12.5px] text-ink/65">
+      <div class="mt-1 space-y-1 text-[12.5px] text-ink/70">
         <template v-if="item.kind === 'holiday'">
           <StatusPill v-if="item.meta.is_optional" status="optional" label="Optional holiday" />
           <StatusPill v-else status="holiday" label="Public holiday" />
@@ -51,7 +51,7 @@ const person = computed(() => ("user" in props.item.meta ? props.item.meta.user 
           </p>
           <p v-if="item.meta.location"><span class="ledger-label mr-1.5">At</span>{{ item.meta.location }}</p>
           <p v-if="item.meta.description" class="whitespace-pre-line">{{ item.meta.description }}</p>
-          <p v-if="item.meta.created_by" class="text-ink/50">
+          <p v-if="item.meta.created_by" class="text-ink/65">
             <span class="ledger-label mr-1.5">By</span>{{ item.meta.created_by.full_name }}
           </p>
         </template>
@@ -62,7 +62,7 @@ const person = computed(() => ("user" in props.item.meta ? props.item.meta.user 
               <span class="h-2 w-2 rounded-full" :style="{ background: item.meta.leave_type.color }" aria-hidden="true" />
               {{ item.meta.leave_type.name }}
             </span>
-            <span class="readout text-ink/50">· {{ item.meta.days }} day{{ item.meta.days === "1.0" ? "" : "s" }}</span>
+            <span class="readout text-ink/65">· {{ item.meta.days }} day{{ item.meta.days === "1.0" ? "" : "s" }}</span>
             <StatusPill v-if="item.meta.half_day" status="info" label="Half day" />
           </p>
         </template>

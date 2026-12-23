@@ -115,7 +115,7 @@ async function send() {
         <span class="ledger-label">Message</span>
         <textarea v-model="form.text" rows="10" class="input font-[inherit]" />
       </label>
-      <p v-if="source && mode !== 'new'" class="text-xs text-ink/55">
+      <p v-if="source && mode !== 'new'" class="text-xs text-ink/65">
         The original message is quoted below what you write{{ mode === "forward" ? ". Its attachments are not forwarded." : "." }}
       </p>
 
@@ -123,8 +123,8 @@ async function send() {
         <ul v-if="files.length" class="mb-2 flex flex-wrap gap-2">
           <li v-for="f in files" :key="f.key" class="flex items-center gap-2 rounded-lg border border-ink/10 bg-panel px-2.5 py-1 text-xs">
             <span class="max-w-48 truncate">{{ f.name }}</span>
-            <span class="text-ink/50">{{ f.error || (f.upload ? fileSize(f.size) : "Uploading…") }}</span>
-            <button type="button" class="text-ink/50 hover:text-flag" :aria-label="`Remove ${f.name}`" @click="removeFile(f.key)">×</button>
+            <span class="text-ink/65">{{ f.error || (f.upload ? fileSize(f.size) : "Uploading…") }}</span>
+            <button type="button" class="text-ink/65 hover:text-flag" :aria-label="`Remove ${f.name}`" @click="removeFile(f.key)">×</button>
           </li>
         </ul>
         <label class="btn-ghost inline-flex cursor-pointer">

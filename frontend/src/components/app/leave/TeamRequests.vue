@@ -91,7 +91,7 @@ async function onCancel(r: LeaveRequest) {
     <p v-if="actionError" class="mx-5 mt-4 text-sm text-rust" role="alert">{{ actionError }}</p>
 
     <div v-if="loading" class="grid gap-2 p-5" aria-busy="true" aria-label="Loading team requests">
-      <div v-for="i in 4" :key="i" class="h-10 rounded-md border border-dashed border-ink/15 motion-safe:animate-pulse" />
+      <div v-for="i in 4" :key="i" class="h-10 rounded-md border border-ink/15 motion-safe:animate-pulse" />
     </div>
     <div v-else-if="error" class="flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
       <p class="text-sm text-rust">{{ error }}</p>

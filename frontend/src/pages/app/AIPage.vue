@@ -162,7 +162,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
 <template>
   <div class="grid gap-6">
-    <PageHeader eyebrow="AI" title="Claude" description="Claude works tickets on AI-enabled projects and answers questions in the workspace, on the company's Claude subscription." />
+    <PageHeader title="Claude" description="Claude works tickets on AI-enabled projects and answers questions in the workspace, on the company's Claude subscription." />
     <TabBar v-model="tab" :tabs="tabs" label="Claude sections" id-prefix="ai" />
 
     <!-- ───────── overview ───────── -->
@@ -176,22 +176,22 @@ onBeforeUnmount(() => window.clearTimeout(timer));
             </span>
             <div class="min-w-0">
               <h2 id="ai-profile" class="font-display text-xl text-ink">{{ overview.agent.name }}</h2>
-              <p class="text-xs text-ink/55">AI engineer · {{ overview.agent.email }}</p>
-              <p class="text-xs text-ink/55">Access level {{ LEVEL_LABEL[overview.agent.clearance as Level] }}</p>
+              <p class="text-xs text-ink/65">AI engineer · {{ overview.agent.email }}</p>
+              <p class="text-xs text-ink/65">Access level {{ LEVEL_LABEL[overview.agent.clearance as Level] }}</p>
             </div>
           </div>
           <dl class="mt-5 grid grid-cols-3 gap-3 text-center">
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Working</dt><dd class="readout text-xl">{{ overview.counts.running }}</dd></div>
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Waiting on you</dt><dd class="readout text-xl">{{ overview.counts.waiting }}</dd></div>
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Today</dt><dd class="readout text-xl">{{ overview.counts.today }}</dd></div>
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Queued</dt><dd class="readout text-xl">{{ overview.counts.queued }}</dd></div>
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Completed</dt><dd class="readout text-xl">{{ overview.counts.completed }}</dd></div>
-            <div class="rounded-xl bg-panel p-3"><dt class="text-[11px] text-ink/55">Failed</dt><dd class="readout text-xl">{{ overview.counts.failed }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Working</dt><dd class="readout text-xl">{{ overview.counts.running }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Waiting on you</dt><dd class="readout text-xl">{{ overview.counts.waiting }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Today</dt><dd class="readout text-xl">{{ overview.counts.today }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Queued</dt><dd class="readout text-xl">{{ overview.counts.queued }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Completed</dt><dd class="readout text-xl">{{ overview.counts.completed }}</dd></div>
+            <div class="rounded-xl bg-panel p-3"><dt class="text-xs text-ink/65">Failed</dt><dd class="readout text-xl">{{ overview.counts.failed }}</dd></div>
           </dl>
           <p class="ledger-label mt-5 mb-2">Member of</p>
           <div class="flex flex-wrap gap-1.5">
             <RouterLink v-for="p in overview.agent.projects" :key="p.id" :to="`/app/projects/${p.id}/work`" class="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs hover:border-river/50">{{ p.name }}</RouterLink>
-            <span v-if="!overview.agent.projects.length" class="text-xs text-ink/50">No projects yet: set one up under Projects.</span>
+            <span v-if="!overview.agent.projects.length" class="text-xs text-ink/65">No projects yet: set one up under Projects.</span>
           </div>
         </section>
 
@@ -201,17 +201,17 @@ onBeforeUnmount(() => window.clearTimeout(timer));
             <StatusPill :status="overview.cli.uses_subscription ? 'active' : 'rejected'" :label="overview.cli.uses_subscription ? 'Connected' : 'Not connected'" />
           </div>
           <dl class="mt-3 grid grid-cols-[8rem_minmax(0,1fr)] gap-y-1.5 text-sm">
-            <dt class="text-ink/55">Plan</dt><dd class="capitalize">{{ overview.cli.subscription || "—" }}</dd>
-            <dt class="text-ink/55">Claude Code</dt><dd>{{ overview.cli.version || "not installed" }}</dd>
+            <dt class="text-ink/65">Plan</dt><dd class="capitalize">{{ overview.cli.subscription || "—" }}</dd>
+            <dt class="text-ink/65">Claude Code</dt><dd>{{ overview.cli.version || "not installed" }}</dd>
             <template v-if="overview.cli.email !== undefined">
-              <dt class="text-ink/55">Signed in as</dt><dd class="truncate">{{ overview.cli.email || "—" }}</dd>
-              <dt class="text-ink/55">Sign-in method</dt><dd>{{ overview.cli.auth_method === "claude.ai" ? "Claude subscription (no API key)" : overview.cli.auth_method || "—" }}</dd>
-              <dt class="text-ink/55">Login renews by</dt><dd>{{ overview.cli.login_expires_at ? new Date(overview.cli.login_expires_at).toLocaleString() : "—" }}</dd>
+              <dt class="text-ink/65">Signed in as</dt><dd class="truncate">{{ overview.cli.email || "—" }}</dd>
+              <dt class="text-ink/65">Sign-in method</dt><dd>{{ overview.cli.auth_method === "claude.ai" ? "Claude subscription (no API key)" : overview.cli.auth_method || "—" }}</dd>
+              <dt class="text-ink/65">Login renews by</dt><dd>{{ overview.cli.login_expires_at ? new Date(overview.cli.login_expires_at).toLocaleString() : "—" }}</dd>
             </template>
-            <dt class="text-ink/55">Models</dt><dd>Chat {{ overview.models.chat }} · Agent {{ overview.models.agent || "plan default" }}</dd>
+            <dt class="text-ink/65">Models</dt><dd>Chat {{ overview.models.chat }} · Agent {{ overview.models.agent || "plan default" }}</dd>
           </dl>
           <p v-if="overview.cli.error" class="mt-2 text-sm text-rust">{{ overview.cli.error }}</p>
-          <p v-if="!overview.cli.uses_subscription && manage" class="mt-2 text-xs text-ink/60">
+          <p v-if="!overview.cli.uses_subscription && manage" class="mt-2 text-xs text-ink/70">
             On the server, as the user the services run as, run <code class="rounded bg-ink/[0.06] px-1">claude auth login</code> and sign in with the company's Claude account.
           </p>
           <p class="ledger-label mt-5 mb-2">Usage limits</p>
@@ -221,11 +221,11 @@ onBeforeUnmount(() => window.clearTimeout(timer));
               <div class="mt-1 h-2 overflow-hidden rounded-full bg-ink/10" role="progressbar" :aria-valuenow="w.pct" aria-valuemin="0" aria-valuemax="100" :aria-label="w.label">
                 <div class="h-full rounded-full" :class="w.pct >= 90 ? 'bg-rust' : w.pct >= 70 ? 'bg-contour' : 'bg-moss'" :style="{ width: `${Math.min(100, w.pct)}%` }" />
               </div>
-              <p v-if="w.resets" class="mt-0.5 text-[11px] text-ink/50">Resets {{ w.resets.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) }}</p>
+              <p v-if="w.resets" class="mt-0.5 text-xs text-ink/65">Resets {{ w.resets.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) }}</p>
             </div>
-            <p class="text-[11px] text-ink/45">As reported by the last session {{ since(overview.usage_at) }}.</p>
+            <p class="text-xs text-ink/65">As reported by the last session {{ since(overview.usage_at) }}.</p>
           </div>
-          <p v-else class="text-sm text-ink/55">Shown after the first chat or session.</p>
+          <p v-else class="text-sm text-ink/65">Shown after the first chat or session.</p>
         </section>
       </div>
 
@@ -239,11 +239,11 @@ onBeforeUnmount(() => window.clearTimeout(timer));
             <RouterLink :to="`/app/ai/sessions/${r.id}`" class="flex items-center gap-3 px-5 py-3 hover:bg-panel">
               <StatusPill :status="STATUS_TONE[r.status]" :label="STATUS_LABEL[r.status]" />
               <span class="min-w-0 flex-1 truncate text-sm"><span v-if="r.task_key" class="font-medium">{{ r.task_key }} · </span>{{ r.title }}</span>
-              <span class="hidden text-xs text-ink/50 sm:block">{{ r.project_name }} · {{ duration(r.started_at, null) }}</span>
+              <span class="hidden text-xs text-ink/65 sm:block">{{ r.project_name }} · {{ duration(r.started_at, null) }}</span>
             </RouterLink>
           </li>
         </ul>
-        <p v-else class="px-5 py-6 text-sm text-ink/55">Nothing running. Assign an issue to Claude on an AI-enabled project's board to start one.</p>
+        <p v-else class="px-5 py-6 text-sm text-ink/65">Nothing running. Assign an issue to Claude on an AI-enabled project's board to start one.</p>
       </section>
     </div>
 
@@ -289,7 +289,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
     <!-- ───────── projects ───────── -->
     <div v-else-if="tab === 'projects'" id="ai-panel-projects" role="tabpanel" aria-labelledby="ai-tab-projects" class="grid gap-4">
-      <p class="text-sm text-ink/60">
+      <p class="text-sm text-ink/70">
         On an enabled project Claude is a member: assign an issue to it on the board (or use <em>Assign to Claude</em> in the issue)
         and it works in the project's checkout on this server, comments, asks when unsure and moves the issue when done.
       </p>
@@ -298,7 +298,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           <thead><tr><th>Project</th><th>Claude</th><th>Server path</th><th>Finishes in</th><th>Active</th><th><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>
             <tr v-for="p in projects ?? []" :key="p.project">
-              <td><RouterLink :to="`/app/projects/${p.project}/work`" class="font-medium hover:underline">{{ p.project_name }}</RouterLink> <span class="text-xs text-ink/50">{{ p.project_key }}</span></td>
+              <td><RouterLink :to="`/app/projects/${p.project}/work`" class="font-medium hover:underline">{{ p.project_name }}</RouterLink> <span class="text-xs text-ink/65">{{ p.project_key }}</span></td>
               <td><StatusPill :status="p.enabled ? 'active' : 'draft'" :label="p.enabled ? (p.auto_start ? 'On · auto-start' : 'On') : 'Off'" /></td>
               <td class="max-w-[16rem] truncate font-mono text-xs">{{ p.repo_path || "—" }}</td>
               <td>{{ p.finish_status === "done" ? "Done" : "In review" }}</td>
@@ -316,7 +316,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
       <section v-if="newRun.project" class="panel p-5" aria-labelledby="ai-new">
         <h2 id="ai-new" class="font-medium">New session on {{ projects?.find((p) => p.project === newRun.project)?.project_name }}</h2>
-        <p class="text-xs text-ink/55">A free-form task in the project's checkout, without a ticket.</p>
+        <p class="text-xs text-ink/65">A free-form task in the project's checkout, without a ticket.</p>
         <label for="ai-new-prompt" class="sr-only">What should Claude do?</label>
         <textarea id="ai-new-prompt" v-model="newRun.prompt" rows="4" class="input mt-3 w-full" placeholder="What should Claude do?" />
         <div class="mt-3 flex gap-2">
@@ -329,13 +329,13 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         <h2 id="ai-edit" class="text-lg font-medium">Claude on {{ editing.project_name }}</h2>
         <div class="mt-4 grid gap-4 md:grid-cols-2">
           <label class="flex items-start gap-3 text-sm md:col-span-2">
-            <input v-model="editing.enabled" type="checkbox" class="mt-1 accent-ink" />
-            <span>Enable Claude on this project<span class="block text-xs text-ink/55">Adds Claude as a project member so issues can be assigned to it.</span></span>
+            <input v-model="editing.enabled" type="checkbox" class="mt-1 accent-flag" />
+            <span>Enable Claude on this project<span class="block text-xs text-ink/65">Adds Claude as a project member so issues can be assigned to it.</span></span>
           </label>
           <div class="field md:col-span-2">
             <label for="ai-path" class="ledger-label">Project path on the server</label>
             <input id="ai-path" v-model="editing.repo_path" class="input font-mono" :disabled="!editing.can_admin" placeholder="/root/webapps/splitup" />
-            <p class="text-xs text-ink/50">{{ editing.can_admin ? "The git checkout Claude works in. Super admin only." : "Set by a super admin." }}</p>
+            <p class="text-xs text-ink/65">{{ editing.can_admin ? "The git checkout Claude works in. Super admin only." : "Set by a super admin." }}</p>
           </div>
           <div class="field">
             <label for="ai-model" class="ledger-label">Model</label>
@@ -351,7 +351,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
             </select>
           </div>
           <label class="flex items-start gap-3 text-sm md:col-span-2">
-            <input v-model="editing.auto_start" type="checkbox" class="mt-1 accent-ink" />
+            <input v-model="editing.auto_start" type="checkbox" class="mt-1 accent-flag" />
             <span>Start automatically when an issue is assigned to Claude</span>
           </label>
           <div class="field md:col-span-2">
@@ -368,7 +368,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           <div class="field">
             <label for="ai-tools" class="ledger-label">Extra allowed commands</label>
             <textarea id="ai-tools" v-model="editing.allowed_tools" rows="3" class="input font-mono text-xs" :disabled="!editing.can_admin" placeholder="Bash(pnpm *)&#10;Bash(gh pr create*)" />
-            <p class="text-xs text-ink/50">One Claude Code rule per line. Git, file edits, tests and builds are allowed by default.</p>
+            <p class="text-xs text-ink/65">One Claude Code rule per line. Git, file edits, tests and builds are allowed by default.</p>
           </div>
         </div>
         <div class="mt-5 flex gap-2">
@@ -380,7 +380,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
     <!-- ───────── access ───────── -->
     <div v-else-if="tab === 'access'" id="ai-panel-access" role="tabpanel" aria-labelledby="ai-tab-access" class="grid gap-4">
-      <p class="text-sm text-ink/60">
+      <p class="text-sm text-ink/70">
         <strong class="font-medium text-ink">Assistant</strong>: the chat bubble; it reads only what that person can already see.
         <strong class="font-medium text-ink">Sessions</strong>: start, watch and talk to Claude on any project they can open (project leads can always do this on their own projects).
       </p>
@@ -391,10 +391,10 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           <thead><tr><th>Person</th><th>Role</th><th>Assistant</th><th>Sessions</th></tr></thead>
           <tbody>
             <tr v-for="r in shownAccess" :key="r.id">
-              <td>{{ r.name }} <span class="block text-xs text-ink/50">{{ r.email }}</span></td>
+              <td>{{ r.name }} <span class="block text-xs text-ink/65">{{ r.email }}</span></td>
               <td>{{ ROLE_LABEL[r.role as Role] ?? r.role }}</td>
-              <td><input type="checkbox" class="accent-ink" :checked="r.chat" :disabled="r.always" :aria-label="`Assistant for ${r.name}`" @change="setAccess(r, 'chat', ($event.target as HTMLInputElement).checked)" /></td>
-              <td><input type="checkbox" class="accent-ink" :checked="r.agent" :disabled="r.always" :aria-label="`Sessions for ${r.name}`" @change="setAccess(r, 'agent', ($event.target as HTMLInputElement).checked)" /></td>
+              <td><input type="checkbox" class="accent-flag" :checked="r.chat" :disabled="r.always" :aria-label="`Assistant for ${r.name}`" @change="setAccess(r, 'chat', ($event.target as HTMLInputElement).checked)" /></td>
+              <td><input type="checkbox" class="accent-flag" :checked="r.agent" :disabled="r.always" :aria-label="`Sessions for ${r.name}`" @change="setAccess(r, 'agent', ($event.target as HTMLInputElement).checked)" /></td>
             </tr>
           </tbody>
         </table>
@@ -418,14 +418,14 @@ onBeforeUnmount(() => window.clearTimeout(timer));
       <div class="field">
         <label for="ai-parallel" class="ledger-label">Sessions at once</label>
         <input id="ai-parallel" v-model.number="settings.max_parallel_runs" type="number" min="1" max="10" class="input w-24" />
-        <p class="text-xs text-ink/50">More run in parallel; the rest queue. Every session draws on the same subscription limits.</p>
+        <p class="text-xs text-ink/65">More run in parallel; the rest queue. Every session draws on the same subscription limits.</p>
       </div>
       <div class="field">
         <label for="ai-clear" class="ledger-label">Claude's access level</label>
         <select id="ai-clear" v-model.number="settings.agent_clearance" class="input">
           <option v-for="(label, level) in LEVEL_LABEL" :key="level" :value="Number(level)">{{ label }}</option>
         </select>
-        <p class="text-xs text-ink/50">The Claude account's clearance on its projects, as for any member.</p>
+        <p class="text-xs text-ink/65">The Claude account's clearance on its projects, as for any member.</p>
       </div>
       <div class="flex gap-2">
         <button type="button" class="btn-ink btn-sm" @click="saveSettings()">Save</button>

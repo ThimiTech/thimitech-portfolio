@@ -54,23 +54,23 @@ async function remove(b: Bill) {
     <div class="mb-3 flex flex-wrap items-end gap-3">
       <div>
         <h2 id="mybills-title" class="text-lg font-medium">VAT bills</h2>
-        <p class="text-sm text-ink/60">Bought something with a VAT bill in the company's name? Send a photo so finance can claim the VAT.</p>
+        <p class="text-sm text-ink/70">Bought something with a VAT bill in the company's name? Send a photo so finance can claim the VAT.</p>
       </div>
       <span class="flex-1" />
       <button class="btn-ink" @click="open(null)">Submit a VAT bill</button>
     </div>
-    <p v-if="!bills.length" class="panel p-5 text-sm text-ink/60">You haven't submitted any bills yet.</p>
+    <p v-if="!bills.length" class="panel p-5 text-sm text-ink/70">You haven't submitted any bills yet.</p>
     <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="b in bills" :key="b.id" class="panel flex flex-col p-4">
         <div class="flex items-start gap-2">
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium text-ink">{{ b.party_name }}</p>
-            <p class="font-mono text-xs text-ink/55">#{{ b.bill_number }} · {{ dateLabel(b.bill_date) }}</p>
+            <p class="text-xs text-ink/65">#{{ b.bill_number }} · {{ dateLabel(b.bill_date) }}</p>
           </div>
           <StatusPill :status="TONE[b.status]" :label="BILL_STATUS_LABEL[b.status]" />
         </div>
-        <p class="readout mt-3 text-lg">{{ amount(b.total) }} <span class="text-xs text-ink/50">incl. VAT {{ amount(b.vat_amount) }}</span></p>
-        <p v-if="b.description" class="mt-1 text-sm text-ink/65">{{ b.description }}</p>
+        <p class="readout mt-3 text-lg">{{ amount(b.total) }} <span class="text-xs text-ink/65">incl. VAT {{ amount(b.vat_amount) }}</span></p>
+        <p v-if="b.description" class="mt-1 text-sm text-ink/70">{{ b.description }}</p>
         <p v-if="b.status === 'rejected' && b.review_note" class="mt-2 rounded-md bg-rust/5 px-2.5 py-1.5 text-xs text-rust">{{ b.review_note }}</p>
         <div class="mt-auto flex flex-wrap gap-2 pt-3 text-xs">
           <button v-if="b.has_file" class="hover:text-river" @click="viewing = b">View picture</button>

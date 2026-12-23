@@ -62,7 +62,6 @@ watch(data, (d) => (pageTitle.value = d ? `${d.user.full_name} · ${fmtMonth(d.m
     <EmptyState v-if="!allowed" title="Not available" hint="Managers, HR and finance can open someone's monthly sheet." />
     <template v-else>
       <PageHeader
-        eyebrow="Attendance & pay"
         :title="data?.user.full_name ?? (notFound ? 'Not found' : 'Loading…')"
         :description="data ? [data.user.designation, data.user.department?.name].filter(Boolean).join(' · ') || data.user.email : undefined"
       >
@@ -78,7 +77,7 @@ watch(data, (d) => (pageTitle.value = d ? `${d.user.full_name} · ${fmtMonth(d.m
         <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
       </div>
       <div v-else-if="loading && !data" class="space-y-2">
-        <div v-for="i in 8" :key="i" class="h-9 animate-pulse rounded border border-dashed border-ink/10 bg-panel/30" />
+        <div v-for="i in 8" :key="i" class="h-9 animate-pulse rounded border border-ink/10 bg-panel/30" />
       </div>
       <div v-else-if="data" class="grid items-start gap-6" :class="showPay ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''">
         <PersonSheet class="min-w-0" :data="data" :loading="loading" @changed="changed" />

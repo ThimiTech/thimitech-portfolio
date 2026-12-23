@@ -36,11 +36,6 @@ onMounted(async () => {
         ease: 'none',
         scrollTrigger: { trigger: '.quote', start: 'top 85%', end: 'bottom 45%', scrub: true },
       })
-      gsap.fromTo('.portrait', { yPercent: 6 }, {
-        yPercent: -6,
-        ease: 'none',
-        scrollTrigger: { trigger: '.note', start: 'top bottom', end: 'bottom top', scrub: true },
-      })
     }, root.value)
   }
   try {
@@ -57,7 +52,7 @@ onBeforeUnmount(() => ctx?.revert())
 
 <template>
   <div ref="root">
-    <section id="mission" class="band note daylight" aria-labelledby="mission-title">
+    <section id="mission" class="band daylight" aria-labelledby="mission-title">
       <div class="wrap letter">
         <figure class="portrait">
           <div class="frame">
@@ -66,12 +61,11 @@ onBeforeUnmount(() => ctx?.revert())
           </div>
           <figcaption>
             <strong>{{ site.founder_name }}</strong>
-            <span>{{ site.founder_title }} · {{ site.name }}</span>
+            <span>{{ site.founder_title }}</span>
           </figcaption>
         </figure>
 
         <div>
-          <p class="kicker">Altitude 30 m · a note from the founder</p>
           <h2 id="mission-title" class="sr-only">A note from {{ site.founder_name }}, {{ site.founder_title }}</h2>
           <blockquote class="quote" :style="{ '--n': words.length }">
             <span v-for="(w, i) in words" :key="i" :style="{ '--i': i }">{{ w + ' ' }}</span>
@@ -79,49 +73,40 @@ onBeforeUnmount(() => ctx?.revert())
           <div class="message">
             <p v-for="p in paragraphs" :key="p">{{ p }}</p>
           </div>
-          <p class="sign">
-            <span class="name">{{ site.founder_name }}</span>
-            <span class="title">{{ site.founder_title }}</span>
-          </p>
         </div>
       </div>
+    </section>
 
+    <section class="band held daylight" aria-labelledby="held-title">
       <div class="wrap">
-        <h3 class="kicker held">What we hold ourselves to</h3>
-        <ol class="values">
-          <li v-for="(v, i) in values" :key="v.title" class="value">
-            <span class="num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <h4>{{ v.title }}</h4>
-            <p>{{ v.text }}</p>
-          </li>
-        </ol>
+        <h2 id="held-title">What we hold ourselves to</h2>
+        <dl class="values">
+          <div v-for="v in values" :key="v.title">
+            <dt>{{ v.title }}</dt>
+            <dd>{{ v.text }}</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
     <section id="hiring" class="band daylight" aria-labelledby="hiring-title">
-      <div class="wrap">
-        <header class="head">
-          <div>
-            <p class="kicker">Altitude 2 m · eye level</p>
-            <h2 id="hiring-title">Walk with us.</h2>
-          </div>
-          <p>We look for people who see maps as tools for meaningful impact, and want to shape how Nepal works with its own data.</p>
-        </header>
+      <div class="wrap roles-grid">
+        <div>
+          <h2 id="hiring-title">Walk with us.</h2>
+          <p class="intro">We look for people who see maps as tools for meaningful impact, and want to shape how Nepal works with its own data.</p>
+        </div>
         <ul v-if="jobs.length" class="roles">
-          <li v-for="(j, i) in jobs" :key="j.id">
+          <li v-for="j in jobs" :key="j.id">
             <RouterLink :to="`/apply/${j.id}`">
-              <span class="num">{{ String(i + 1).padStart(2, '0') }}</span>
-              <span class="role-main">
-                <span class="role-title">{{ j.title }}</span>
-                <span class="role-text">{{ j.description }}</span>
-              </span>
+              <span class="role-title">{{ j.title }}</span>
               <span class="role-type">{{ j.employment_type }}</span>
-              <span class="role-go">Apply <span aria-hidden="true">→</span></span>
+              <span class="role-text">{{ j.description }}</span>
+              <span class="role-go">View and apply</span>
             </RouterLink>
           </li>
         </ul>
-        <p v-else-if="jobsLoaded" class="quiet">
-          No open roles right now. Introduce yourself at <a :href="`mailto:${site.email}`">{{ site.email }}</a>; we keep good people on file.
+        <p v-else-if="jobsLoaded" class="intro">
+          No open roles right now. Introduce yourself at <a class="link" :href="`mailto:${site.email}`">{{ site.email }}</a>; we keep good people on file.
         </p>
       </div>
     </section>
@@ -130,108 +115,65 @@ onBeforeUnmount(() => ctx?.revert())
 
 <style scoped>
 .band {
-  padding-block: clamp(72px, 11vw, 150px);
-}
-.num {
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  color: var(--signal);
+  padding-block: clamp(64px, 8.5vw, 124px);
 }
 
 /* Founder's note */
+#mission {
+  padding-top: clamp(96px, 13vw, 190px);
+}
 .letter {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr);
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.6fr);
   align-items: start;
-  gap: clamp(28px, 6vw, 110px);
+  gap: clamp(28px, 6vw, 96px);
 }
 .portrait {
   margin: 0;
 }
 .frame {
-  position: relative;
   display: grid;
   aspect-ratio: 4 / 5;
   place-items: center;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 39px, var(--line) 39px 40px),
-    repeating-linear-gradient(90deg, transparent 0 39px, var(--line) 39px 40px),
-    color-mix(in oklab, var(--fg) 6%, var(--bg));
-  font-size: clamp(64px, 9vw, 150px);
-  font-weight: 500;
-  letter-spacing: -0.06em;
-  color: var(--fg);
-}
-/* survey corner marks */
-.frame::before,
-.frame::after {
-  content: '';
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--signal);
-}
-.frame::before {
-  top: 12px;
-  left: 12px;
-  border-right: 0;
-  border-bottom: 0;
-}
-.frame::after {
-  right: 12px;
-  bottom: 12px;
-  border-top: 0;
-  border-left: 0;
+  border-radius: 16px;
+  background: #1d4fd7;
+  font-family: var(--font-headline);
+  font-size: clamp(64px, 8vw, 128px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #fff;
 }
 .frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.5s ease;
-}
-.portrait:hover img {
-  filter: none;
 }
 figcaption {
   display: grid;
   gap: 2px;
-  margin-top: 14px;
+  margin-top: 16px;
+  font-size: 16px;
+  color: var(--dim);
 }
 figcaption strong {
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-figcaption span,
-.sign .title {
-  font: 400 11px/1.5 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim);
+  font-size: 19px;
+  color: var(--fg);
 }
 
 .quote {
   --ink: 1;
-  margin: 22px 0 0;
-  font-size: clamp(32px, 4.7vw, 78px);
-  font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: clamp(32px, 4.3vw, 66px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-}
-.quote::before {
-  content: '“';
-  display: block;
-  height: 0.5em;
-  font-size: 1.6em;
-  line-height: 1;
-  color: var(--signal);
 }
 /* word i is fully inked once --ink has passed it; four words are mid-way at any time */
 .quote span {
-  opacity: calc(0.14 + 0.86 * clamp(0, (var(--ink) * (var(--n) + 4) - var(--i)) / 4, 1));
+  opacity: calc(0.18 + 0.82 * clamp(0, (var(--ink) * (var(--n) + 4) - var(--i)) / 4, 1));
 }
 .message {
   max-width: 62ch;
@@ -239,162 +181,115 @@ figcaption span,
 }
 .message p {
   margin: 0 0 1em;
-  font-size: clamp(17px, 1.4vw, 21px);
+  font-size: clamp(17px, 1.3vw, 19px);
   line-height: 1.65;
+  text-wrap: pretty;
   color: var(--dim);
   white-space: pre-line;
 }
-.sign {
-  display: grid;
-  gap: 4px;
-  width: fit-content;
-  margin: clamp(20px, 2.4vw, 36px) 0 0;
-  padding-top: 16px;
-  border-top: 2px solid var(--signal);
-}
-.sign .name {
-  font-size: clamp(22px, 2.2vw, 32px);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-}
 
 .held {
-  margin-top: clamp(64px, 9vw, 130px);
+  background: var(--sheet) !important;
+}
+.held h2,
+.roles-grid h2 {
+  margin: 0;
 }
 .values {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(20px, 3vw, 48px);
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: clamp(28px, 3.4vw, 52px) clamp(24px, 4vw, 64px);
+  margin: clamp(30px, 4vw, 60px) 0 0;
 }
-.value {
-  padding-block: 22px 26px;
-  border-top: 1px solid var(--line);
+.values dt {
+  font-size: 20px;
+  font-weight: 700;
 }
-.value h4 {
-  margin: 14px 0 8px;
-  font-size: clamp(22px, 2vw, 30px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-}
-.value p {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.6;
+.values dd {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
   color: var(--dim);
 }
 
 /* Open roles */
-.head {
+.roles-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 24px 56px;
-  margin-bottom: clamp(36px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 36px clamp(28px, 6vw, 96px);
 }
-.head h2 {
-  margin: 16px 0 0;
-}
-.head > p,
-.quiet {
-  margin: 0;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.6;
-  color: var(--dim);
-}
-.quiet a {
-  color: var(--fg);
+.roles-grid h2 + .intro {
+  max-width: 42ch;
+  margin-top: 18px;
 }
 .roles {
+  display: grid;
+  gap: 14px;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--line);
   list-style: none;
 }
 .roles a {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto auto;
-  align-items: baseline;
-  gap: 8px 32px;
-  padding: clamp(18px, 2.2vw, 30px) 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  padding: clamp(20px, 2.2vw, 30px);
+  border-radius: 14px;
+  background: var(--sheet);
   color: var(--fg);
   text-decoration: none;
-  transition: padding 0.3s ease, background-color 0.3s ease;
+  transition: background-color 0.18s ease;
 }
 .roles a:hover {
-  padding-inline: 16px;
-  background: color-mix(in oklab, var(--fg) 5%, var(--bg));
-}
-.role-main {
-  display: grid;
-  gap: 8px;
+  background: color-mix(in oklab, var(--action) 7%, var(--sheet));
 }
 .role-title {
-  font-size: clamp(24px, 3vw, 46px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  transition: color 0.3s ease;
-}
-.roles a:hover .role-title {
-  color: var(--signal);
-}
-.role-text {
-  max-width: 60ch;
-  font-size: 15.5px;
-  line-height: 1.55;
-  color: var(--dim);
-}
-.role-type,
-.role-go {
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
 }
 .role-type {
+  padding-top: 4px;
   color: var(--dim);
 }
-
-/* Values and roles load or sit below the fold, so their entrance is pure CSS (no measuring). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .value,
-    .roles li {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-  }
+.role-text {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--dim);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(36px);
-  }
+.role-go {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  color: var(--action);
 }
 
 @media (max-width: 860px) {
   .letter,
-  .head {
+  .roles-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .portrait {
-    max-width: 240px;
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+  .frame {
+    font-size: 40px;
+  }
+  figcaption {
+    margin: 0;
   }
   .values {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .roles a {
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-  }
-  .role-type {
-    grid-column: 2;
-    grid-row: 2;
   }
 }
 @media (max-width: 520px) {

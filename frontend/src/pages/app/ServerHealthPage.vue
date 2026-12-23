@@ -129,9 +129,9 @@ const updated = computed(() => {
 
 <template>
   <div>
-    <PageHeader eyebrow="Server access" title="Server health." description="Services, sites, traffic and errors, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
+    <PageHeader title="Server health." description="Services, sites, traffic and errors, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
       <template #actions>
-        <span v-if="updated" class="text-xs text-ink/50" aria-live="off">Updated {{ updated }}</span>
+        <span v-if="updated" class="text-xs text-ink/65" aria-live="off">Updated {{ updated }}</span>
         <button type="button" class="btn-ghost btn-sm" :aria-pressed="paused" @click="paused = !paused; !paused && loadLive()">
           {{ paused ? "Resume live" : "Pause" }}
         </button>
@@ -150,12 +150,12 @@ const updated = computed(() => {
         <p class="min-w-0 flex-1 text-sm font-medium text-ink" role="status">{{ verdict.text }}</p>
         <span v-if="error && live" class="text-xs text-rust">Last refresh failed</span>
       </div>
-      <ul v-if="problems.length" class="divide-y divide-dashed divide-ink/10 border-t border-dashed border-ink/15">
+      <ul v-if="problems.length" class="divide-y divide-ink/10 border-t border-ink/15">
         <li v-for="p in problems" :key="p.text">
           <button type="button" class="flex w-full items-center gap-3 px-5 py-2 text-left text-sm hover:bg-panel/50" @click="tab = p.tab">
-            <span class="shrink-0 rounded-full border px-2 text-[11px] leading-5 font-medium" :class="TONE_CLASS[p.tone]">{{ p.tone === "bad" ? "Act" : "Watch" }}</span>
+            <span class="shrink-0 rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[p.tone]">{{ p.tone === "bad" ? "Act" : "Watch" }}</span>
             <span class="min-w-0 flex-1 break-words text-ink/80">{{ p.text }}</span>
-            <span class="shrink-0 text-xs text-river" aria-hidden="true">→</span>
+            <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
         </li>
       </ul>
@@ -174,7 +174,7 @@ const updated = computed(() => {
         <StorageTab v-else-if="tab === 'storage'" />
         <AccessTab v-else-if="tab === 'access'" :me="user?.id ?? 0" />
       </template>
-      <p v-else-if="!live" class="py-16 text-center text-sm text-ink/50" role="status">Reading the server…</p>
+      <p v-else-if="!live" class="py-16 text-center text-sm text-ink/65" role="status">Reading the server…</p>
     </div>
   </div>
 </template>

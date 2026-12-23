@@ -86,10 +86,10 @@ async function downloadPng() {
         <button v-if="!asTable && !empty" type="button" class="btn-ghost btn-sm" @click="downloadPng">PNG</button>
       </div>
     </figcaption>
-    <p v-if="empty" class="py-10 text-center text-sm text-ink/55">No bank activity recorded in this period yet.</p>
+    <p v-if="empty" class="py-10 text-center text-sm text-ink/65">No bank activity recorded in this period yet.</p>
     <div v-show="!asTable && !empty" ref="box" class="relative bg-sheet" @mouseleave="hover = null">
       <svg ref="svg" :width="width" :height="height" role="img" :aria-label="`${title}. Use the table view for exact values.`" class="block">
-        <g class="text-ink/45" font-size="10" font-family="IBM Plex Mono, monospace">
+        <g class="text-ink/65" font-size="10" font-family="IBM Plex Mono, monospace">
           <template v-for="t in ticks" :key="t">
             <line :x1="pad.left" :x2="width - pad.right" :y1="y(t)" :y2="y(t)" class="stroke-ink/10" :stroke-dasharray="t ? '2 3' : ''" />
             <text :x="pad.left - 6" :y="y(t) + 3" text-anchor="end" class="fill-ink/50">{{ shortAmount(t) }}</text>

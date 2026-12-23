@@ -20,17 +20,17 @@ function share(n: number) {
     <h3 class="panel-head text-sm font-medium">
       <slot name="title">{{ title }}</slot>
     </h3>
-    <ol v-if="shown.length" class="divide-y divide-dashed divide-ink/10">
+    <ol v-if="shown.length" class="divide-y divide-ink/10">
       <li v-for="r in shown" :key="r.key" class="relative px-4 py-1.5" :title="`${r.key}: ${r.count.toLocaleString()}${share(r.count)}`">
         <span class="absolute inset-y-1 left-0 rounded-r-[4px] opacity-15" :style="{ width: `${(r.count / max) * 100}%`, background: color }" aria-hidden="true" />
         <span class="relative flex items-baseline gap-3 text-xs">
           <slot name="key" :row="r">
-            <span class="min-w-0 flex-1 truncate text-ink/80" :class="mono ? 'font-mono' : ''">{{ r.key }}</span>
+            <span class="min-w-0 flex-1 truncate text-ink/80" :class="mono ? '' : ''">{{ r.key }}</span>
           </slot>
           <span class="readout shrink-0 text-ink">{{ fmtCount(r.count) }}</span>
         </span>
       </li>
     </ol>
-    <p v-else class="px-4 py-6 text-center text-xs text-ink/45">{{ empty }}</p>
+    <p v-else class="px-4 py-6 text-center text-xs text-ink/65">{{ empty }}</p>
   </section>
 </template>

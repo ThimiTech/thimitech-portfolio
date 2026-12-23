@@ -68,9 +68,9 @@ async function move(i: number, by: -1 | 1) {
 
 <template>
   <div class="grid gap-8">
-    <PageHeader eyebrow="Administration · Public site" title="Website" description="Edit what visitors see on thimitech.com without touching code.">
+    <PageHeader title="Website" description="Edit what visitors see on thimitech.com without touching code.">
       <template #actions>
-        <a href="/" target="_blank" rel="noopener" class="btn-ghost">View the site ↗</a>
+        <a href="/" target="_blank" rel="noopener" class="btn-ghost">View the site</a>
       </template>
     </PageHeader>
 
@@ -78,19 +78,19 @@ async function move(i: number, by: -1 | 1) {
       <div class="mb-3 flex flex-wrap items-end gap-3">
         <div>
           <h2 id="web-services" class="text-lg font-medium">Services</h2>
-          <p class="text-sm text-ink/60">Shown in the “Services” section, in this order.</p>
+          <p class="text-sm text-ink/70">Shown in the “Services” section, in this order.</p>
         </div>
         <span class="flex-1" />
         <button class="btn-ink" @click="edit(null)">Add service</button>
       </div>
       <div v-if="loading" class="h-32 rounded-xl bg-panel/70 motion-safe:animate-pulse" aria-busy="true" />
-      <p v-else-if="!services.length" class="panel p-5 text-sm text-ink/60">No services yet. The site falls back to its built-in copy until you add some.</p>
+      <p v-else-if="!services.length" class="panel p-5 text-sm text-ink/70">No services yet. The site falls back to its built-in copy until you add some.</p>
       <ol v-else class="grid gap-2">
         <li v-for="(s, i) in services" :key="s.id" class="panel flex items-start gap-3 p-4">
-          <span class="readout mt-0.5 w-6 shrink-0 text-sm text-ink/40">{{ i + 1 }}</span>
+          <span class="readout mt-0.5 w-6 shrink-0 text-sm text-ink/65">{{ i + 1 }}</span>
           <div class="min-w-0 flex-1">
             <p class="font-medium text-ink">{{ s.title }}</p>
-            <p class="mt-1 line-clamp-2 text-sm text-ink/65">{{ s.description }}</p>
+            <p class="mt-1 line-clamp-2 text-sm text-ink/70">{{ s.description }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-1">
             <button type="button" class="btn-ghost btn-sm !px-2" :disabled="i === 0" :aria-label="`Move ${s.title} up`" @click="move(i, -1)">↑</button>
@@ -105,20 +105,20 @@ async function move(i: number, by: -1 | 1) {
     <section aria-labelledby="web-more" class="grid gap-3 sm:grid-cols-2">
       <h2 id="web-more" class="sr-only">Other website content</h2>
       <RouterLink to="/app/organization" class="panel block p-5 hover:border-river/50">
-        <p class="font-medium text-ink">Company profile, socials and founder's note →</p>
-        <p class="mt-1 text-sm text-ink/60">Organization page → Edit. Feeds the hero, the founder's note and the footer.</p>
+        <p class="font-medium text-ink">Company profile, socials and founder's note</p>
+        <p class="mt-1 text-sm text-ink/70">Edit it on the Organization page. Feeds the hero, the founder's note and the footer.</p>
       </RouterLink>
       <RouterLink to="/app/projects" class="panel block p-5 hover:border-river/50">
-        <p class="font-medium text-ink">Case studies →</p>
-        <p class="mt-1 text-sm text-ink/60">Open a project → Profile, and make it public to show it under “Work”.</p>
+        <p class="font-medium text-ink">Case studies</p>
+        <p class="mt-1 text-sm text-ink/70">Open a project’s public profile and publish it to show it under Work.</p>
       </RouterLink>
       <RouterLink to="/app/hiring" class="panel block p-5 hover:border-river/50">
-        <p class="font-medium text-ink">Open roles →</p>
-        <p class="mt-1 text-sm text-ink/60">Job postings on the “We're hiring” section and the apply form.</p>
+        <p class="font-medium text-ink">Open roles</p>
+        <p class="mt-1 text-sm text-ink/70">Job postings on the “We're hiring” section and the apply form.</p>
       </RouterLink>
       <RouterLink to="/app/inquiries" class="panel block p-5 hover:border-river/50">
-        <p class="font-medium text-ink">Contact form messages →</p>
-        <p class="mt-1 text-sm text-ink/60">Everything visitors send from the site.</p>
+        <p class="font-medium text-ink">Contact form messages</p>
+        <p class="mt-1 text-sm text-ink/70">Everything visitors send from the site.</p>
       </RouterLink>
     </section>
 

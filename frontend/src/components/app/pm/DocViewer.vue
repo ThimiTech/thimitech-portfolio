@@ -54,8 +54,8 @@ onBeforeUnmount(clear)
 <template>
   <Modal :open="!!doc" :title="doc?.title || ''" width="max-w-5xl" @close="emit('close')">
     <template v-if="doc">
-      <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink/60">
-        <span class="font-mono uppercase">{{ doc.extension }} · {{ fileSize(doc.size) }}</span>
+      <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink/70">
+        <span class="uppercase">{{ doc.extension }} · {{ fileSize(doc.size) }}</span>
         <span>{{ doc.folder || 'Unfiled' }}</span>
         <span>Uploaded by {{ doc.uploaded_by_name }}</span>
         <span v-if="doc.public" class="text-moss">Public</span>
@@ -82,7 +82,7 @@ onBeforeUnmount(clear)
         </table>
       </div>
       <pre v-else-if="kind === 'text'" class="max-h-[70vh] overflow-auto whitespace-pre-wrap rounded-lg bg-panel/60 p-5 font-mono text-xs">{{ text }}</pre>
-      <div v-else class="grid place-items-center rounded-lg border border-dashed border-ink/20 p-12 text-center text-sm text-ink/60">
+      <div v-else class="grid place-items-center rounded-lg border border-ink/20 p-12 text-center text-sm text-ink/70">
         <div>
           <p>{{ doc.extension.toUpperCase() }} files can't be previewed in the browser.</p>
           <button class="btn-ink mt-4" @click="downloadDoc(doc)">Download {{ doc.file }}</button>

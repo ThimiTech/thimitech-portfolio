@@ -48,7 +48,7 @@ onMounted(load);
   <section v-if="loaded && (tasks.length || canStart)" class="panel" aria-labelledby="onb-title">
     <div class="panel-head">
       <div>
-        <h2 id="onb-title" class="font-display text-lg">Onboarding</h2>
+        <h2 id="onb-title" class="panel-title">Onboarding</h2>
         <p v-if="tasks.length" class="ledger-label mt-0.5">{{ done }} of {{ tasks.length }} done</p>
       </div>
       <button v-if="!tasks.length" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="start">Start checklist</button>
@@ -56,14 +56,14 @@ onMounted(load);
         <rect x="0" y="0" height="6" :width="(100 * done) / tasks.length" class="fill-moss" />
       </svg>
     </div>
-    <p v-if="!tasks.length" class="panel-body text-sm text-ink/55">No checklist yet. Starting one copies the steps from the template under Hiring.</p>
-    <ul v-else class="divide-y divide-dashed divide-ink/10">
+    <p v-if="!tasks.length" class="panel-body text-sm text-ink/65">No checklist yet. Starting one copies the steps from the template under Hiring.</p>
+    <ul v-else class="divide-y divide-ink/10">
       <li v-for="t in tasks" :key="t.id">
         <label class="flex items-start gap-3 px-5 py-3" :class="canTick ? 'cursor-pointer hover:bg-panel/40' : ''">
           <input type="checkbox" class="mt-1 h-4 w-4 accent-[var(--color-moss)]" :checked="t.done" :disabled="!canTick" @change="toggle(t)" />
           <span class="min-w-0">
-            <span class="block text-sm" :class="t.done ? 'text-ink/45 line-through' : 'text-ink'">{{ t.title }}</span>
-            <span v-if="t.description" class="block text-xs text-ink/55">{{ t.description }}</span>
+            <span class="block text-sm" :class="t.done ? 'text-ink/65 line-through' : 'text-ink'">{{ t.title }}</span>
+            <span v-if="t.description" class="block text-xs text-ink/65">{{ t.description }}</span>
           </span>
         </label>
       </li>

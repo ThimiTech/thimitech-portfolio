@@ -1,41 +1,74 @@
-@import '@fontsource-variable/outfit';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import 'tailwindcss';
 
+/* Self-hosted variable fonts (OFL). Anek Latin is the public site's headline face; Hanken Grotesk is everything else. */
+@font-face {
+  font-family: 'Anek Latin';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/anek-latin-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/anek-latin-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/hanken-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* "Orbit to daylight": the public site falls from deep blue space to a snow-white day; the workspace is that day.
+   Token names are historical (every utility in the app reads them); the comments say what each one is for. */
 @theme {
-  --color-ink: #1a1a1a;
-  --color-ink-2: #24221f;       /* raised ink surface (sidebar hover, dark cards) */
-  --color-paper: #f4efe6;
-  --color-sheet: #fbf8f2;       /* lighter paper for panels/inputs on paper */
-  --color-panel: #ece4d6;
-  --color-river: #7a6a52;
-  --color-contour: #b08d5b;
-  --color-flag: #aa4825;
+  --color-ink: #0e1a33;         /* text */
+  --color-ink-2: #1b2a4a;
+  --color-paper: #f4f7fc;       /* page */
+  --color-sheet: #ffffff;       /* panels, inputs */
+  --color-panel: #e7edf7;       /* hover, tracks, quiet fills */
+  --color-river: #36508a;       /* secondary: links, bars */
+  --color-contour: #d29a1c;     /* waiting: fills and borders */
+  --color-contour-ink: #7c5300; /* waiting: text */
+  --color-flag: #1d4fd7;        /* primary action, current selection */
 
-  /* Status inks (earthy, map-legend style) */
-  --color-moss: #5d7a4f;        /* present / approved / success */
-  --color-rust: #b4442a;        /* absent / rejected / danger */
-  --color-sky: #4f6d7a;         /* info / remote / department */
-  --color-contour-ink: #8a6a3c; /* readable text tone of contour (pills, warnings) */
-  --color-scrim: #1a1a1a;       /* modal / drawer backdrop — same in both themes */
-  --color-on-accent: #fbf8f2;   /* text on tinted chips/avatars — same in both themes */
-  /* Finance charts: money in / money out. Validated (dataviz validate_palette.js) on sheet, both modes. */
-  --color-chart-in: #0080a0;
-  --color-chart-out: #c2571f;
+  --color-moss: #17714a;        /* good: present, approved, done */
+  --color-rust: #c01f3f;        /* bad: absent, rejected, overdue */
+  --color-sky: #17688f;         /* information: remote, on leave, holiday */
+  --color-scrim: #0a1330;       /* modal / drawer backdrop, same in both themes */
+  --color-on-accent: #ffffff;   /* text on flag / rust / moss fills */
+  /* Finance charts: money in / money out */
+  --color-chart-in: #1d6fd0;
+  --color-chart-out: #d9682b;
 
-  --font-display: 'Outfit Variable', sans-serif;
-  --font-body: 'Outfit Variable', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: 'Hanken Grotesk', sans-serif;
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --font-headline: 'Anek Latin', 'Hanken Grotesk', sans-serif; /* public site only */
+  --font-mono: 'IBM Plex Mono', monospace; /* code, logs and terminal output only */
 }
 
 html {
   scroll-behavior: smooth;
-  /* the public nav is 94px tall */
-  scroll-padding-top: 6.5rem;
+  scroll-padding-top: 5rem;
 }
 
 body {
   margin: 0;
+}
+::selection {
+  background: color-mix(in oklab, var(--color-flag) 24%, transparent);
 }
 
 /* ── Thimi Tech OS dark theme ──────────────────────────────────────────────
@@ -44,31 +77,25 @@ body {
    them re-themes the whole app, teleported modals included. */
 html.app-dark {
   color-scheme: dark;
-  --color-ink: #ebe5d9;
-  --color-ink-2: #d6cfc1;
-  --color-paper: #151412;
-  --color-sheet: #1d1b18;
-  --color-panel: #2a2722;
-  --color-river: #b9a78b;
-  --color-contour: #c9a46e;
-  --color-contour-ink: #d7b07a;
-  --color-flag: #d4693f;
-  --color-moss: #92b383;
-  --color-rust: #e37f63;
-  --color-sky: #8db3c3;
-  --color-chart-in: #1aa0c0;
-  --color-chart-out: #de7232;
-}
-/* Surfaces that are dark by design (sidebar, auth brand panel) keep light-theme ink/paper. */
-html.app-dark .keep-ink {
-  --color-ink: #1a1a1a;
-  --color-ink-2: #24221f;
-  --color-paper: #f4efe6;
-  --color-flag: #d4693f;
+  --color-ink: #e8eefb;
+  --color-ink-2: #cdd8ee;
+  --color-paper: #0b1228;
+  --color-sheet: #121b36;
+  --color-panel: #1e2a4b;
+  --color-river: #a9bfea;
+  --color-contour: #e0ae45;
+  --color-contour-ink: #f0c56b;
+  --color-flag: #8fb0ff;
+  --color-moss: #6fcf9d;
+  --color-rust: #ff8b9e;
+  --color-sky: #7cc4e8;
+  --color-on-accent: #0b1228; /* accents are light in the dark, so text on them is dark */
+  --color-chart-in: #5b9df0;
+  --color-chart-out: #e8874f;
 }
 
 /* ── Theme templates (Settings → Appearance) ───────────────────────────────
-   AppLayout sets html[data-app-theme] while the workspace is mounted. Light palettes first; the
+   AppLayout sets html[data-app-theme] while the workspace is mounted. `ledger` is the default palette above. Light palettes first; the
    `.app-dark` rules re-tint the dark surfaces and accents for templates that follow dark mode. */
 html[data-app-theme="glacier"] {
   --color-ink: #16202a; --color-ink-2: #1f2b36; --color-paper: #eef2f5; --color-sheet: #f8fafc; --color-panel: #dde5ec;
@@ -76,7 +103,7 @@ html[data-app-theme="glacier"] {
   --color-sky: #3b6f8c; --color-moss: #3d7a5a;
 }
 html[data-app-theme="rhododendron"] {
-  --color-ink: #241417; --color-ink-2: #301b1f; --color-paper: #f8eff0; --color-sheet: #fdf8f8; --color-panel: #f0dfe1;
+  --color-ink: #241417; --color-ink-2: #301b1f; --color-paper: #f8eff0; --color-sheet: #fdf8f8; --color-panel: #f0dfe1; --color-rust: #9a3a0c;
   --color-river: #7d5560; --color-contour: #b57a86; --color-contour-ink: #8f4f5d; --color-flag: #b8264a;
   --color-sky: #5b6d8a;
 }
@@ -87,7 +114,7 @@ html[data-app-theme="terai"] {
 }
 html[data-app-theme="contrast"] {
   --color-ink: #000000; --color-ink-2: #111111; --color-paper: #ffffff; --color-sheet: #ffffff; --color-panel: #e6e6e6;
-  --color-river: #333333; --color-contour: #555555; --color-contour-ink: #4a3500; --color-flag: #b00020;
+  --color-river: #333333; --color-contour: #555555; --color-contour-ink: #4a3500; --color-flag: #0033cc;
   --color-moss: #1b5e20; --color-rust: #b00020; --color-sky: #0b4f6c;
 }
 html.app-dark[data-app-theme="glacier"] {
@@ -96,7 +123,7 @@ html.app-dark[data-app-theme="glacier"] {
 }
 html.app-dark[data-app-theme="rhododendron"] {
   --color-paper: #191214; --color-sheet: #22191c; --color-panel: #33252a; --color-ink: #f1e4e6; --color-ink-2: #dccbce;
-  --color-river: #c9a0aa; --color-contour: #d39aa6; --color-contour-ink: #e0aab5; --color-flag: #e0587a;
+  --color-river: #c9a0aa; --color-contour: #d39aa6; --color-contour-ink: #e0aab5; --color-flag: #f07c98; --color-rust: #ff9d6e;
 }
 html.app-dark[data-app-theme="terai"] {
   --color-paper: #121711; --color-sheet: #1a2119; --color-panel: #273125; --color-ink: #e4ebdf; --color-ink-2: #cbd5c4;
@@ -104,48 +131,53 @@ html.app-dark[data-app-theme="terai"] {
 }
 html.app-dark[data-app-theme="midnight"] {
   --color-paper: #0f1420; --color-sheet: #161d2c; --color-panel: #222b3d; --color-ink: #e3e8f2; --color-ink-2: #c9d2e3;
-  --color-river: #9fb0cc; --color-contour: #c9a46e; --color-contour-ink: #d7b07a; --color-flag: #4a7fe0;
+  --color-river: #9fb0cc; --color-contour: #c9a46e; --color-contour-ink: #d7b07a; --color-flag: #7ea4f5;
   --color-sky: #8db3e0; --color-moss: #8fc29b; --color-rust: #ef8a73;
 }
 
 /* Composable utilities (usable in @apply and in markup) */
 @utility ledger-label {
-  /* Small-caps mono label: section eyebrows, table heads, field labels */
-  @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink/50;
+  /* Small label: table heads, field labels, captions */
+  @apply text-[13px] font-medium text-ink/70;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
 }
 
-/* ───────────── Thimi Tech OS — "Field Survey Ledger" components ───────────── */
+/* ───────────── Thimi Tech OS components ───────────── */
 @layer components {
-  /* Paper sheet card */
   .panel {
-    @apply rounded-xl border border-ink/10 bg-sheet shadow-[0_1px_0_rgba(26,26,26,0.04)];
+    @apply rounded-xl border border-ink/10 bg-sheet;
   }
   .panel-head {
-    @apply flex items-center justify-between gap-3 border-b border-dashed border-ink/15 px-5 py-3.5;
+    @apply flex items-center justify-between gap-3 px-5 pt-4 pb-3;
   }
   .panel-body {
-    @apply p-5;
+    @apply px-5 pt-1 pb-5;
+  }
+  /* Panel title, and the quiet link that sits opposite it */
+  .panel-title {
+    @apply text-base font-semibold text-ink;
+  }
+  .panel-link {
+    @apply shrink-0 rounded text-[13px] font-semibold text-flag underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50;
   }
 
   /* Buttons */
-  .btn-primary {
-    @apply btn bg-flag text-on-accent hover:brightness-110;
-  }
+  /* One primary look. `btn-ink` is the older name for the same button. */
+  .btn-primary,
   .btn-ink {
-    @apply btn bg-ink text-paper hover:bg-river;
+    @apply btn bg-flag text-on-accent hover:bg-flag/88;
   }
   .btn-ghost {
-    @apply btn border border-ink/15 text-ink hover:border-ink/30 hover:bg-panel;
+    @apply btn border border-ink/18 bg-sheet text-ink hover:border-ink/35 hover:bg-panel/60;
   }
   .btn-danger {
-    @apply btn border border-rust/30 text-rust hover:bg-rust hover:text-paper;
+    @apply btn border border-rust/35 bg-sheet text-rust hover:bg-rust hover:text-on-accent;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply min-h-8 px-3 py-1 text-[13px];
   }
 
   /* Form fields */
@@ -153,44 +185,63 @@ html.app-dark[data-app-theme="midnight"] {
     @apply grid gap-1.5;
   }
   .input {
-    @apply w-full rounded-lg border border-ink/15 bg-sheet px-3 py-2 text-sm text-ink placeholder:text-ink/35 outline-none transition focus:border-river focus:ring-2 focus:ring-river/15;
+    @apply min-h-10 w-full rounded-lg border border-ink/20 bg-sheet px-3 py-2 text-sm text-ink placeholder:text-ink/60 outline-none transition focus:border-flag focus:ring-2 focus:ring-flag/20;
   }
 
-  /* Ledger table */
+  /* Tables */
   .ledger-table {
     @apply w-full border-collapse text-sm;
   }
   .ledger-table th {
-    @apply ledger-label border-b border-ink/15 px-3 py-2.5 text-left;
+    @apply ledger-label border-b border-ink/12 px-4 py-2.5 text-left;
   }
   .ledger-table td {
-    @apply border-b border-dashed border-ink/10 px-3 py-3 align-middle;
+    @apply border-b border-ink/8 px-4 py-3 align-middle;
+  }
+  .ledger-table tbody tr:last-child td {
+    @apply border-b-0;
   }
   .ledger-table tbody tr:hover td {
-    @apply bg-panel/40;
+    @apply bg-panel/35;
   }
 
-  /* Numeric / coordinate-style readouts */
+  /* A row of figures on one surface, instead of a card per number. Use on a <dl> of <div><dt/><dd/></div>. */
+  .stat-strip {
+    @apply grid grid-cols-2 rounded-xl border border-ink/10 bg-sheet gap-x-6 gap-y-4 px-5 py-4 sm:flex sm:flex-wrap sm:gap-x-12;
+  }
+  .stat-strip dt {
+    @apply text-[13px] text-ink/70;
+  }
+  .stat-strip dd {
+    @apply mt-0.5 text-xl font-semibold tabular-nums;
+  }
+
+  /* Segmented control: a group of radio-like buttons */
+  .segmented {
+    @apply inline-flex rounded-lg bg-panel p-1;
+  }
+  .segmented > * {
+    @apply cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-ink/70 transition-colors hover:text-ink;
+  }
+  .segmented > .is-on {
+    @apply bg-sheet text-ink shadow-[0_1px_2px_rgb(14_26_51/0.14)];
+  }
+
+  /* Numbers that line up */
   .readout {
-    @apply font-mono tabular-nums tracking-tight;
+    @apply tabular-nums;
   }
 
-  /* Topographic contour texture for dark surfaces */
-  .contour-bg {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%23f4efe6' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M210 60c70 0 140 40 150 110s-40 150-120 160S70 300 60 220 140 60 210 60z'/%3E%3Cpath d='M210 95c55 0 110 32 118 88s-32 118-95 126-129-32-137-95S155 95 210 95z'/%3E%3Cpath d='M212 130c40 0 80 24 86 64s-24 86-69 92-94-24-99-69 42-87 82-87z'/%3E%3Cpath d='M214 165c26 0 52 16 56 42s-16 56-45 60-61-16-64-45 27-57 53-57z'/%3E%3Cpath d='M216 198c13 0 26 8 28 21s-8 28-22 30-31-8-32-22 13-29 26-29z'/%3E%3Cpath d='M-20 380c60-30 120-10 170 20s130 40 190 0 100-50 120-40'/%3E%3Cpath d='M-20 20c50 20 90 0 130-30M300 -10c20 40 70 60 140 50'/%3E%3C/svg%3E");
-    background-size: 420px 420px;
-  }
-
-  /* Staggered page entrance */
+  /* A page or menu settling in: once, short */
   .rise {
-    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: rise 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;

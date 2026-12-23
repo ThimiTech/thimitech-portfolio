@@ -141,12 +141,12 @@ function exportSheet() {
         :to="ws.pathOf(m.task)"
         class="panel min-w-0 p-4 text-left hover:ring-2 hover:ring-river/30"
       >
-        <span class="font-mono text-[10px] text-ink/55">{{ m.task.key }}</span>
+        <span class="text-xs text-ink/65">{{ m.task.key }}</span>
         <span class="mt-1 block truncate text-sm font-medium">{{ m.task.title }}</span>
         <span class="mt-3 block h-1.5 overflow-hidden rounded-full bg-ink/10"
           ><span class="block h-full bg-moss" :style="{ width: pct(m) + '%' }"
         /></span>
-        <span class="mt-2 flex justify-between text-[11px] text-ink/60"
+        <span class="mt-2 flex justify-between text-xs text-ink/70"
           ><span>{{ m.done }}/{{ m.total }} done · {{ pct(m) }}%</span
           ><span :class="overdue(m) ? 'text-rust' : ''">{{ m.due ? dateLabel(m.due) : '' }}</span></span
         >
@@ -167,13 +167,13 @@ function exportSheet() {
           <option :value="3">Everything</option>
         </select></label
       >
-      <label class="flex items-center gap-2 text-xs text-ink/65"
-        ><input v-model="blockedOnly" type="checkbox" class="accent-ink" /> Blocked ({{ stats.blocked }})</label
+      <label class="flex items-center gap-2 text-xs text-ink/70"
+        ><input v-model="blockedOnly" type="checkbox" class="accent-flag" /> Blocked ({{ stats.blocked }})</label
       >
-      <label class="flex items-center gap-2 text-xs text-ink/65"
-        ><input v-model="mine" type="checkbox" class="accent-ink" /> Mine</label
+      <label class="flex items-center gap-2 text-xs text-ink/70"
+        ><input v-model="mine" type="checkbox" class="accent-flag" /> Mine</label
       >
-      <span class="text-xs text-ink/55"
+      <span class="text-xs text-ink/65"
         >{{ stats.overdue }} overdue · {{ stats.unassigned }} unassigned</span
       >
       <div class="ml-auto flex flex-wrap gap-2">
@@ -201,7 +201,7 @@ function exportSheet() {
     </div>
     <div v-else class="relative overflow-x-auto rounded-xl border border-ink/10">
       <table class="w-full min-w-[60rem] table-fixed text-sm">
-        <thead class="bg-panel/50 text-left text-[11px] uppercase tracking-wide text-ink/55">
+        <thead class="bg-panel/50 text-left text-xs text-ink/65">
           <tr>
             <th class="px-3 py-2 font-medium">Work</th>
             <th class="w-32 px-3 py-2 font-medium">Status</th>
@@ -218,7 +218,7 @@ function exportSheet() {
               <div class="flex min-w-0 items-center gap-2" :style="{ paddingLeft: n.depth * 1.25 + 'rem' }">
                 <button
                   v-if="n.children.length"
-                  class="w-4 shrink-0 text-ink/55 hover:text-ink"
+                  class="w-4 shrink-0 text-ink/65 hover:text-ink"
                   :aria-expanded="!collapsed.has(n.task.id) || !!matches"
                   :aria-label="`${collapsed.has(n.task.id) ? 'Expand' : 'Collapse'} ${n.task.title}`"
                   @click="toggle(n.task.id)"
@@ -227,7 +227,7 @@ function exportSheet() {
                 </button>
                 <span v-else class="w-4 shrink-0" />
                 <TypeIcon :type="n.task.type" />
-                <span class="shrink-0 font-mono text-[10px] text-ink/50">{{ n.task.key }}</span>
+                <span class="shrink-0 text-xs text-ink/65">{{ n.task.key }}</span>
                 <button
                   class="min-w-0 truncate text-left hover:text-river"
                   :class="TYPES[n.task.type].rank < 2 ? 'font-medium' : ''"
@@ -244,7 +244,7 @@ function exportSheet() {
                 <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"
                   ><span class="block h-full bg-moss" :style="{ width: pct(n) + '%' }"
                 /></span>
-                <span class="w-12 text-right font-mono text-[10px] text-ink/60">{{ n.done }}/{{ n.total }}</span>
+                <span class="w-12 text-right text-xs text-ink/70">{{ n.done }}/{{ n.total }}</span>
               </div>
             </td>
             <td class="px-3 py-2">
@@ -253,7 +253,7 @@ function exportSheet() {
                 <PersonMenu :value="n.task.assignee" :disabled="!props.project.can_plan" show-name :size="22" @change="(id) => ws.patch(n.task, { assignee: id })" />
               </span>
             </td>
-            <td class="px-3 py-2 text-xs" :class="overdue(n) ? 'text-rust' : 'text-ink/60'">
+            <td class="px-3 py-2 text-xs" :class="overdue(n) ? 'text-rust' : 'text-ink/70'">
               {{ n.due ? dateLabel(n.due) : '—' }}
             </td>
             <td class="px-3 py-2 text-xs">
@@ -264,7 +264,7 @@ function exportSheet() {
                 <button
                   v-for="b in blockers(n.task)"
                   :key="b.id"
-                  class="rounded border border-rust/30 px-1 font-mono text-[10px] text-rust"
+                  class="rounded border border-rust/30 px-1 text-xs text-rust"
                   :title="`Blocked by ${b.title}`"
                   @click="emit('select', b)"
                 >
@@ -275,7 +275,7 @@ function exportSheet() {
             <td v-if="props.project.can_plan" class="px-2 py-2">
               <button
                 v-if="CHILD[n.task.type]"
-                class="rounded px-2 py-1 text-ink/60 hover:bg-paper"
+                class="rounded px-2 py-1 text-ink/70 hover:bg-paper"
                 :aria-label="`Add ${TYPES[CHILD[n.task.type]!].label.toLowerCase()} under ${n.task.title}`"
                 :title="`Add ${TYPES[CHILD[n.task.type]!].label.toLowerCase()}`"
                 @click="emit('create', CHILD[n.task.type]!, n.task.id)"
@@ -285,7 +285,7 @@ function exportSheet() {
             </td>
           </tr>
           <tr v-if="!rows.length">
-            <td colspan="7" class="px-3 py-6 text-center text-sm text-ink/55">Nothing matches these filters.</td>
+            <td colspan="7" class="px-3 py-6 text-center text-sm text-ink/65">Nothing matches these filters.</td>
           </tr>
         </tbody>
       </table>
@@ -295,7 +295,7 @@ function exportSheet() {
       <form class="grid grid-cols-1 gap-4" @submit.prevent="runImport">
         <p class="text-sm text-ink/70">
           Copy rows from Excel or Google Sheets and paste them below, in this column order:
-          <span class="font-mono text-xs"
+          <span class="text-xs"
             >Module · Epic · Story · Task · Description · Status · Blocker · Assignee · Deadline</span
           >. Leave a level blank to keep the one above it, as in an outline. Assignees are matched by name or email, and
           deadlines should be written YYYY-MM-DD. Running the same sheet again updates items instead of duplicating them.
@@ -304,7 +304,7 @@ function exportSheet() {
           ><span class="ledger-label">Rows</span
           ><textarea
             v-model="sheet"
-            class="input font-mono text-xs"
+            class="input text-xs"
             rows="12"
             required
             placeholder="Dashboard&#9;WMS Layer Management&#9;Backend Create Model"

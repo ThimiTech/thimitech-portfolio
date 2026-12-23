@@ -61,12 +61,12 @@ async function remove(c: Category) {
   <div class="grid items-start gap-6 md:grid-cols-2">
     <section class="panel p-5">
       <h2 class="mb-5 text-lg font-medium">Asset categories</h2>
-      <p v-if="!categories.length" class="text-sm text-ink/65">
+      <p v-if="!categories.length" class="text-sm text-ink/70">
         Add a category before registering your first asset.
       </p>
       <article v-for="c in categories" :key="c.id" class="mb-5 border-b border-ink/10 pb-4">
         <h3 class="font-medium">{{ c.name }}</h3>
-        <p v-if="c.description" class="mt-2 text-sm text-ink/65">{{ c.description }}</p>
+        <p v-if="c.description" class="mt-2 text-sm text-ink/70">{{ c.description }}</p>
         <div class="mt-3 flex gap-3">
           <button
             class="btn-ghost btn-sm"

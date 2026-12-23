@@ -8,7 +8,7 @@ defineProps<{ level?: Level | number }>();
 <template>
   <span
     v-if="level && level > 1"
-    class="inline-flex items-center gap-1 rounded-full border px-1.5 py-px font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase"
+    class="inline-flex items-center gap-1 rounded-full border px-1.5 py-px text-xs whitespace-nowrap"
     :class="level >= 3 ? 'border-rust/40 bg-rust/10 text-rust' : 'border-flag/40 bg-flag/10 text-flag'"
     :title="`${LEVEL_LABEL[level as Level]}: ${LEVEL_HINT[level as Level]}`"
   >

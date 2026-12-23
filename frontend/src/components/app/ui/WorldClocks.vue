@@ -24,11 +24,11 @@ const full = (tz: string) =>
 </script>
 
 <template>
-  <ul class="flex items-center gap-1" aria-label="World clocks">
+  <ul class="flex items-center gap-4" aria-label="World clocks">
     <li v-for="z in ZONES" :key="z.id"
-      class="flex items-baseline gap-1.5 rounded-lg border border-ink/10 bg-sheet/50 px-2 py-1"
+      class="flex items-baseline gap-1.5"
       :title="`${z.label}: ${full(z.tz)}`">
-      <span class="font-mono text-[9.5px] tracking-[0.12em] text-ink/45 uppercase">{{ z.label }}</span>
+      <span class="text-xs text-ink/65">{{ z.label }}</span>
       <time class="readout text-[13px] text-ink tabular-nums" :aria-label="`${z.label} time ${time(z.tz)}, ${day(z.tz)}`">{{ time(z.tz) }}</time>
     </li>
   </ul>

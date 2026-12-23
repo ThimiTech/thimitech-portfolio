@@ -1,17 +1,17 @@
 <script setup lang="ts">
 /**
  * Generated cover art for projects without an uploaded image.
- * Four hand-drawn map studies in greyscale — no binary assets required.
+ * Four map studies in the site's colours; no binary assets required.
  */
 import { onMounted, ref } from 'vue'
 
 const props = defineProps<{ variant: number }>()
 
 const PALETTES = [
-  { paper: '#ffffff', soft: '#eceef1', deep: '#0a0a0a', mid: '#7c8288', accent: '#0a0a0a' },
-  { paper: '#fafbfb', soft: '#e6e9ec', deep: '#141618', mid: '#8d9399', accent: '#2b2f33' },
-  { paper: '#ffffff', soft: '#f0f2f4', deep: '#0f1113', mid: '#6f757b', accent: '#0a0a0a' },
-  { paper: '#f7f8f9', soft: '#e2e5e8', deep: '#101214', mid: '#878d93', accent: '#1c1f22' },
+  { paper: '#cfe0fb', soft: '#e2ecfe', deep: '#12307f', mid: '#3f72d8', accent: '#0a1440' },
+  { paper: '#17399a', soft: '#0f2a78', deep: '#e8f0ff', mid: '#8fb0f0', accent: '#ffffff' },
+  { paper: '#cde6d7', soft: '#dff1e5', deep: '#14543a', mid: '#4f9a76', accent: '#0c3a27' },
+  { paper: '#f7e3ab', soft: '#fcefcb', deep: '#5e4200', mid: '#c18c17', accent: '#3f2c00' },
 ]
 
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -30,7 +30,6 @@ onMounted(() => {
   else if (mode === 1) paintNetworkStudy(ctx, p)
   else if (mode === 2) paintLayerStudy(ctx, p)
   else paintGridStudy(ctx, p)
-  paintFrame(ctx, w, h, p)
 })
 
 function paintPaper(
@@ -46,20 +45,6 @@ function paintPaper(
   ctx.fillStyle = wash
   ctx.fillRect(0, 0, w, h)
 
-  ctx.strokeStyle = hexAlpha(p.deep, 0.06)
-  ctx.lineWidth = 1
-  for (let x = 0; x <= w; x += 48) {
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, h)
-    ctx.stroke()
-  }
-  for (let y = 0; y <= h; y += 48) {
-    ctx.beginPath()
-    ctx.moveTo(0, y)
-    ctx.lineTo(w, y)
-    ctx.stroke()
-  }
 }
 
 function paintContourStudy(ctx: CanvasRenderingContext2D, p: (typeof PALETTES)[number]) {
@@ -222,19 +207,6 @@ function paintGridStudy(ctx: CanvasRenderingContext2D, p: (typeof PALETTES)[numb
   ctx.fillStyle = p.paper
   ctx.fillRect(342, 306, 78, 68)
   ctx.restore()
-}
-
-function paintFrame(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: (typeof PALETTES)[number],
-) {
-  ctx.strokeStyle = hexAlpha(p.deep, 0.18)
-  ctx.lineWidth = 2
-  ctx.strokeRect(24, 24, w - 48, h - 48)
-  ctx.fillStyle = p.deep
-  ctx.fillRect(24, 24, 72, 5)
 }
 
 function hexAlpha(hex: string, alpha: number): string {

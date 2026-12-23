@@ -113,7 +113,7 @@ function onCreated(p: Person) {
 
 <template>
   <div>
-    <PageHeader eyebrow="B1 · People" title="People" description="Everyone on the Thimi Tech roster — find a colleague, their team and how to reach them.">
+    <PageHeader title="People" description="Everyone on the Thimi Tech roster — find a colleague, their team and how to reach them.">
       <template v-if="isHR" #actions>
         <button type="button" class="btn-primary" @click="createOpen = true">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -152,12 +152,12 @@ function onCreated(p: Person) {
           </select>
         </div>
       </div>
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-ink/10 pt-3">
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
         <label v-if="isHR" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink/70">
           <input v-model="filters.guests" type="checkbox" class="h-4 w-4 accent-flag" />
           Include applicants (guests) to onboard
         </label>
-        <p class="readout text-xs text-ink/50" aria-live="polite">
+        <p class="readout text-xs text-ink/65" aria-live="polite">
           <template v-if="!loading">{{ String(people.length).padStart(2, "0") }} {{ people.length === 1 ? "person" : "people" }} plotted</template>
           <template v-else>surveying…</template>
         </p>
@@ -176,7 +176,7 @@ function onCreated(p: Person) {
             <div class="h-3 w-1/2 rounded bg-panel/70" />
           </div>
         </div>
-        <div class="mt-6 border-t border-dashed border-ink/10 pt-3"><div class="h-3 w-1/3 rounded bg-panel/70" /></div>
+        <div class="mt-6 border-t border-ink/10 pt-3"><div class="h-3 w-1/3 rounded bg-panel/70" /></div>
       </li>
     </ul>
 

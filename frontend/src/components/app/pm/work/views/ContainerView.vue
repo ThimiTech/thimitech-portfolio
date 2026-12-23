@@ -132,14 +132,14 @@ const line = (list: number, i: number) => target.value?.list === list && target.
   <div v-else class="grid grid-cols-1 gap-6">
     <!-- header -->
     <header class="min-w-0">
-      <nav aria-label="Location" class="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-ink/60">
+      <nav aria-label="Location" class="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-ink/70">
         <RouterLink :to="`${ws.base}/modules`" class="hover:text-ink hover:underline">Modules</RouterLink>
         <template v-for="a in trail" :key="a.id">
           <span aria-hidden="true">/</span>
           <RouterLink :to="ws.pathOf(a)" class="inline-flex max-w-[16rem] min-w-0 items-center gap-1 hover:text-ink hover:underline"><TypeIcon :type="a.type" :size="14" /><span class="truncate">{{ a.title }}</span></RouterLink>
         </template>
         <span aria-hidden="true">/</span>
-        <span class="font-mono">{{ item.key }}</span>
+        <span class="">{{ item.key }}</span>
       </nav>
       <div class="flex flex-wrap items-start gap-3">
         <span class="mt-1.5 h-8 w-1.5 shrink-0 rounded-full" :style="{ background: swatch(item.id) }" aria-hidden="true" />
@@ -151,7 +151,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
               {{ item.title }}
             </button>
           </h2>
-          <p class="mt-1 px-1 text-xs text-ink/55">{{ TYPE_META[item.type].label }} · {{ item.key }}</p>
+          <p class="mt-1 px-1 text-xs text-ink/65">{{ TYPE_META[item.type].label }} · {{ item.key }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <StatusMenu :task="item" size="md" />
@@ -171,14 +171,14 @@ const line = (list: number, i: number) => target.value?.list === list && target.
               <span class="bg-moss" :style="{ width: `${stats.total ? (stats.done / stats.total) * 100 : 0}%` }" />
               <span class="bg-sky" :style="{ width: `${stats.total ? (stats.progress / stats.total) * 100 : 0}%` }" />
             </div>
-            <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/60">
+            <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70">
               <span><strong class="readout text-ink">{{ stats.percent }}%</strong> done</span>
               <span>{{ stats.done }} done · {{ stats.progress }} in progress · {{ stats.total - stats.done - stats.progress }} to do</span>
               <span>{{ stats.donePoints }}/{{ stats.points }} pts</span>
               <span v-if="stats.blocked" class="text-rust">{{ stats.blocked }} blocked</span>
             </p>
           </div>
-          <p class="text-sm" :class="(item.due_date || stats.due) && (item.due_date || stats.due)! < today && stats.done < stats.total ? 'text-rust' : 'text-ink/65'">
+          <p class="text-sm" :class="(item.due_date || stats.due) && (item.due_date || stats.due)! < today && stats.done < stats.total ? 'text-rust' : 'text-ink/70'">
             {{ item.due_date || stats.due ? `Due ${dateLabel(item.due_date || stats.due)}` : 'No due date' }}
           </p>
         </section>
@@ -195,7 +195,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
         <!-- groups (epics in a module, stories in an epic) -->
         <section :aria-labelledby="`grp-${item.id}`" class="grid grid-cols-1 gap-3">
           <h3 :id="`grp-${item.id}`" class="flex items-center gap-2 text-sm font-semibold">
-            {{ cfg.groups }} <span class="font-mono text-xs font-normal text-ink/50">{{ groups.length }}</span>
+            {{ cfg.groups }} <span class="text-xs font-normal text-ink/65">{{ groups.length }}</span>
           </h3>
           <article
             v-for="g in groups"
@@ -206,15 +206,15 @@ const line = (list: number, i: number) => target.value?.list === list && target.
             @drop.prevent="drop(g.id, ws.children.get(g.id) || [])"
           >
             <header class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5" :style="{ boxShadow: `inset 3px 0 0 ${swatch(g.id)}` }">
-              <button type="button" class="shrink-0 rounded p-1 text-ink/50 hover:bg-panel" :aria-expanded="!collapsed.has(g.id)" :aria-label="`${collapsed.has(g.id) ? 'Expand' : 'Collapse'} ${g.title}`" @click="toggle(g.id)">
+              <button type="button" class="shrink-0 rounded p-1 text-ink/65 hover:bg-panel" :aria-expanded="!collapsed.has(g.id)" :aria-label="`${collapsed.has(g.id) ? 'Expand' : 'Collapse'} ${g.title}`" @click="toggle(g.id)">
                 <svg viewBox="0 0 12 12" class="h-3 w-3 transition" :class="collapsed.has(g.id) ? '-rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
               </button>
               <TypeIcon :type="g.type" />
-              <span class="font-mono text-[11px] text-ink/55">{{ g.key }}</span>
+              <span class="text-xs text-ink/65">{{ g.key }}</span>
               <button type="button" class="min-w-0 flex-1 basis-40 truncate text-left font-medium hover:text-river hover:underline" :title="g.title" @click="ws.go(g)">{{ g.title }}</button>
               <span class="flex w-32 items-center gap-2" :title="`${groupStats(g).done}/${groupStats(g).total} done`">
                 <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"><span class="block h-full bg-moss" :style="{ width: `${groupStats(g).percent}%` }" /></span>
-                <span class="font-mono text-[10.5px] text-ink/55">{{ groupStats(g).done }}/{{ groupStats(g).total }}</span>
+                <span class="text-xs text-ink/65">{{ groupStats(g).done }}/{{ groupStats(g).total }}</span>
               </span>
               <StatusMenu :task="g" />
               <PersonMenu :value="g.assignee" :disabled="!ws.canPlan" label="Owner" @change="(id) => ws.patch(g, { assignee: id })" />
@@ -235,14 +235,14 @@ const line = (list: number, i: number) => target.value?.list === list && target.
                   </li>
                 </template>
                 <li v-if="line(g.id, (ws.children.get(g.id) || []).length)" class="h-0.5 bg-river" aria-hidden="true" />
-                <li v-if="!(ws.children.get(g.id) || []).length" class="px-4 py-3 text-sm text-ink/55">Nothing in this {{ TYPE_META[g.type].label.toLowerCase() }} yet.</li>
+                <li v-if="!(ws.children.get(g.id) || []).length" class="px-4 py-3 text-sm text-ink/65">Nothing in this {{ TYPE_META[g.type].label.toLowerCase() }} yet.</li>
               </ul>
               <div class="p-1.5">
                 <InlineCreate :types="cfg.inGroup" :defaults="{ parent: g.id }" :label="`Create issue in ${g.title}`" />
               </div>
             </template>
           </article>
-          <p v-if="!groups.length" class="rounded-xl border-2 border-dashed border-ink/15 px-4 py-6 text-center text-sm text-ink/55">
+          <p v-if="!groups.length" class="rounded-xl border-2 border-dashed border-ink/15 px-4 py-6 text-center text-sm text-ink/65">
             No {{ cfg.groups.toLowerCase() }} yet.{{ ws.canPlan ? ` Create the first ${TYPE_META[cfg.group].label.toLowerCase()} below.` : '' }}
           </p>
           <InlineCreate ref="groupCreate" :types="[cfg.group]" :defaults="{ parent: item.id }" :label="`Create ${TYPE_META[cfg.group].label.toLowerCase()}`" :placeholder="`${TYPE_META[cfg.group].label} name`" />
@@ -257,7 +257,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
           @drop.prevent="drop(item.id, loose)"
         >
           <h3 :id="`loose-${item.id}`" class="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold">
-            {{ cfg.looseLabel }} <span class="font-mono text-xs font-normal text-ink/50">{{ loose.length }}</span>
+            {{ cfg.looseLabel }} <span class="text-xs font-normal text-ink/65">{{ loose.length }}</span>
           </h3>
           <ul class="border-t border-ink/10">
             <template v-for="r in rowsOf(loose)" :key="r.task.id">
@@ -274,7 +274,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
               </li>
             </template>
             <li v-if="line(item.id, loose.length)" class="h-0.5 bg-river" aria-hidden="true" />
-            <li v-if="!loose.length" class="px-4 py-3 text-sm text-ink/55">None. Drag issues here to take them out of their {{ TYPE_META[cfg.group].label.toLowerCase() }}.</li>
+            <li v-if="!loose.length" class="px-4 py-3 text-sm text-ink/65">None. Drag issues here to take them out of their {{ TYPE_META[cfg.group].label.toLowerCase() }}.</li>
           </ul>
           <div class="p-1.5"><InlineCreate :types="cfg.loose" :defaults="{ parent: item.id }" /></div>
         </section>
@@ -284,18 +284,18 @@ const line = (list: number, i: number) => target.value?.list === list && target.
       <aside class="grid grid-cols-1 min-w-0 gap-4 xl:sticky xl:top-4">
         <dl class="panel grid grid-cols-1 gap-3 p-4 text-sm">
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
-            <dt class="text-xs text-ink/55">Owner</dt>
+            <dt class="text-xs text-ink/65">Owner</dt>
             <dd><PersonMenu :value="item.assignee" :disabled="!ws.canPlan" show-name label="Owner" @change="(id) => ws.patch(item!, { assignee: id })" /></dd>
           </div>
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
-            <dt class="text-xs text-ink/55">Start</dt>
+            <dt class="text-xs text-ink/65">Start</dt>
             <dd>
               <input v-if="ws.canPlan" :value="item.start_date || ''" type="date" class="input !py-1 text-sm" aria-label="Start date" @change="ws.patch(item!, { start_date: ($event.target as HTMLInputElement).value || null })" />
               <span v-else>{{ item.start_date ? dateLabel(item.start_date) : '—' }}</span>
             </dd>
           </div>
           <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
-            <dt class="text-xs text-ink/55">Due</dt>
+            <dt class="text-xs text-ink/65">Due</dt>
             <dd>
               <input v-if="ws.canPlan" :value="item.due_date || ''" type="date" :min="item.start_date || undefined" class="input !py-1 text-sm" aria-label="Due date" @change="ws.patch(item!, { due_date: ($event.target as HTMLInputElement).value || null })" />
               <span v-else>{{ item.due_date ? dateLabel(item.due_date) : '—' }}</span>
@@ -306,9 +306,9 @@ const line = (list: number, i: number) => target.value?.list === list && target.
           <h3 id="cv-status" class="mb-3 text-xs font-semibold">Status</h3>
           <ul class="grid grid-cols-1 gap-2 text-sm">
             <li v-for="cat in (['todo', 'progress', 'done'] as const)" :key="cat" class="flex items-center gap-2">
-              <span class="w-20 shrink-0 text-xs text-ink/65">{{ CATEGORY_META[cat].label }}</span>
+              <span class="w-20 shrink-0 text-xs text-ink/70">{{ CATEGORY_META[cat].label }}</span>
               <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"><span class="block h-full" :class="CATEGORY_META[cat].bar" :style="{ width: `${((cat === 'done' ? stats.done : cat === 'progress' ? stats.progress : stats.total - stats.done - stats.progress) / stats.total) * 100}%` }" /></span>
-              <span class="w-6 text-right font-mono text-xs">{{ cat === 'done' ? stats.done : cat === 'progress' ? stats.progress : stats.total - stats.done - stats.progress }}</span>
+              <span class="w-6 text-right text-xs">{{ cat === 'done' ? stats.done : cat === 'progress' ? stats.progress : stats.total - stats.done - stats.progress }}</span>
             </li>
           </ul>
         </section>
@@ -317,7 +317,7 @@ const line = (list: number, i: number) => target.value?.list === list && target.
           <ul class="grid grid-cols-1 gap-2">
             <li v-for="p in team" :key="p.name" class="flex min-w-0 items-center gap-2 text-sm">
               <Avatar :name="p.name" :size="24" /><span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
-              <span class="font-mono text-[11px] text-ink/55" :title="`${p.open} open, ${p.done} done`">{{ p.open }} open</span>
+              <span class="text-xs text-ink/65" :title="`${p.open} open, ${p.done} done`">{{ p.open }} open</span>
             </li>
           </ul>
         </section>

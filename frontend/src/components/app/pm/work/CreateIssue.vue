@@ -130,8 +130,8 @@ async function submit() {
         <span class="ledger-label">Labels (comma separated)</span>
         <input v-model="form.labels" class="input" placeholder="e.g. backend, gis" />
       </label>
-      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-dashed border-ink/15 pt-4">
-        <label class="mr-auto flex items-center gap-2 text-sm text-ink/70"><input v-model="another" type="checkbox" class="accent-ink" /> Create another</label>
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ink/15 pt-4">
+        <label class="mr-auto flex items-center gap-2 text-sm text-ink/70"><input v-model="another" type="checkbox" class="accent-flag" /> Create another</label>
         <button type="button" class="btn-ghost" @click="ws.creating.open = false">Cancel</button>
         <button class="btn-primary" :disabled="busy || !form.title.trim()">{{ busy ? 'Creating…' : 'Create' }}</button>
       </div>

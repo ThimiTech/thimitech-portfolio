@@ -154,7 +154,7 @@ watch(
 
 <template>
   <div>
-    <PageHeader eyebrow="A3 · Leave" title="Leave" description="Your balances, requests and — if you lead a team — the approvals waiting on you.">
+    <PageHeader title="Leave" description="Your balances, requests and — if you lead a team — the approvals waiting on you.">
       <template #actions>
         <label for="leave-year" class="sr-only">Year</label>
         <select id="leave-year" v-model.number="year" class="input readout w-auto py-1.5 text-xs">
@@ -180,12 +180,12 @@ watch(
         :aria-controls="t.id === 'mine' || visited.has(t.id) ? `panel-${t.id}` : undefined"
         :tabindex="active === t.id ? 0 : -1"
         class="-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-        :class="active === t.id ? 'border-flag font-medium text-ink' : 'border-transparent text-ink/55 hover:text-ink'"
+        :class="active === t.id ? 'border-flag font-medium text-ink' : 'border-transparent text-ink/65 hover:text-ink'"
         @click="active = t.id"
         @keydown="onTabKey($event, i)"
       >
         {{ t.label }}
-        <span v-if="t.count" class="readout rounded-full bg-flag px-1.5 text-[10.5px] leading-[18px] text-on-accent" :aria-label="`${t.count} pending`">{{ t.count }}</span>
+        <span v-if="t.count" class="readout rounded-full bg-flag px-1.5 text-xs leading-[18px] text-on-accent" :aria-label="`${t.count} pending`">{{ t.count }}</span>
       </button>
     </div>
 
@@ -197,7 +197,7 @@ watch(
       </div>
       <p v-if="mineState.actionError" class="mx-5 mt-4 text-sm text-rust" role="alert">{{ mineState.actionError }}</p>
       <div v-if="mineState.loading" class="grid gap-2 p-5" aria-busy="true" aria-label="Loading your requests">
-        <div v-for="i in 3" :key="i" class="h-10 rounded-md border border-dashed border-ink/15 motion-safe:animate-pulse" />
+        <div v-for="i in 3" :key="i" class="h-10 rounded-md border border-ink/15 motion-safe:animate-pulse" />
       </div>
       <div v-else-if="mineState.error" class="flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
         <p class="text-sm text-rust">{{ mineState.error }}</p>

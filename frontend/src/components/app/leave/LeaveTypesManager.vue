@@ -111,7 +111,7 @@ async function reactivate(t: LeaveType) {
     <div class="panel-head">
       <div>
         <h2 id="types-heading" class="font-display text-lg font-medium">Leave types</h2>
-        <p class="text-xs text-ink/50">Quota 0 means no fixed allowance — no balance check applies.</p>
+        <p class="text-xs text-ink/65">Quota 0 means no fixed allowance — no balance check applies.</p>
       </div>
       <button class="btn-ink btn-sm" @click="openEditor(null)">New type</button>
     </div>
@@ -119,7 +119,7 @@ async function reactivate(t: LeaveType) {
     <p v-if="actionError" class="mx-5 mt-4 text-sm text-rust" role="alert">{{ actionError }}</p>
 
     <div v-if="loading" class="grid gap-2 p-5" aria-busy="true" aria-label="Loading leave types">
-      <div v-for="i in 4" :key="i" class="h-10 rounded-md border border-dashed border-ink/15 motion-safe:animate-pulse" />
+      <div v-for="i in 4" :key="i" class="h-10 rounded-md border border-ink/15 motion-safe:animate-pulse" />
     </div>
     <div v-else-if="error" class="flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
       <p class="text-sm text-rust">{{ error }}</p>
@@ -141,7 +141,7 @@ async function reactivate(t: LeaveType) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="t in types" :key="t.id" :class="t.is_active ? '' : 'text-ink/45'">
+          <tr v-for="t in types" :key="t.id" :class="t.is_active ? '' : 'text-ink/65'">
             <td>
               <span class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full border border-ink/10" :style="{ background: t.color || '#7a6a52' }" aria-hidden="true" />
@@ -181,14 +181,14 @@ async function reactivate(t: LeaveType) {
           <div class="field">
             <label for="lt-quota" class="ledger-label">Annual quota (days)</label>
             <input id="lt-quota" v-model.number="form.annual_quota" type="number" min="0" step="0.5" class="input readout" aria-describedby="lt-quota-hint" />
-            <p id="lt-quota-hint" class="text-[11px] text-ink/45">0 = no fixed allowance</p>
+            <p id="lt-quota-hint" class="text-xs text-ink/65">0 = no fixed allowance</p>
             <p v-if="errors.annual_quota" class="text-xs text-rust">{{ errors.annual_quota }}</p>
           </div>
           <div class="field">
             <label for="lt-color" class="ledger-label">Colour</label>
             <div class="flex items-center gap-2">
               <input id="lt-color" v-model="form.color" type="color" class="h-9 w-12 cursor-pointer rounded-md border border-ink/15 bg-sheet p-1" />
-              <span class="readout text-xs text-ink/55">{{ form.color }}</span>
+              <span class="readout text-xs text-ink/65">{{ form.color }}</span>
             </div>
             <p v-if="errors.color" class="text-xs text-rust">{{ errors.color }}</p>
           </div>

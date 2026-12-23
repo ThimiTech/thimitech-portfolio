@@ -203,7 +203,7 @@ function onPwKey(e: KeyboardEvent) {
         />
         <button
           type="button"
-          class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/45 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+          class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/65 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
           :aria-label="showPw ? 'Hide password' : 'Show password'"
           :aria-pressed="showPw"
           @click="showPw = !showPw"
@@ -215,7 +215,7 @@ function onPwKey(e: KeyboardEvent) {
         </button>
       </div>
       <p v-if="shown('password')" :id="id('password-err')" class="text-xs text-rust">{{ shown("password") }}</p>
-      <p v-else-if="isSignup" :id="id('password-hint')" class="text-xs text-ink/50">At least 8 characters. Avoid anything you use elsewhere.</p>
+      <p v-else-if="isSignup" :id="id('password-hint')" class="text-xs text-ink/65">At least 8 characters. Avoid anything you use elsewhere.</p>
       <p v-if="capsLock" :id="id('caps')" class="text-xs text-contour-ink">Caps Lock is on.</p>
     </div>
 
@@ -239,7 +239,7 @@ function onPwKey(e: KeyboardEvent) {
       {{ loading ? (isSignup ? "Creating account…" : "Signing in…") : isSignup ? "Create account" : "Sign in" }}
     </button>
 
-    <p class="text-center text-sm text-ink/60">
+    <p class="text-center text-sm text-ink/70">
       {{ isSignup ? "Already have an account?" : "New here? Applicants can" }}
       <button type="button" class="font-medium text-river underline-offset-2 hover:text-flag hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40" @click="emit('switch', isSignup ? 'login' : 'signup')">
         {{ isSignup ? "Sign in" : "create an account" }}

@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="grid gap-6">
-    <RouterLink to="/app/ai?tab=projects" class="w-fit text-sm text-ink/60 hover:text-ink">← Claude projects</RouterLink>
+    <RouterLink to="/app/ai?tab=projects" class="w-fit text-sm text-ink/70 hover:text-ink">Back to Claude projects</RouterLink>
     <p v-if="error && !info" class="text-sm text-rust" role="alert">{{ error }}</p>
 
     <template v-if="info">
@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
         <div class="min-w-0">
           <p class="ledger-label">Production · {{ info.project_key }}</p>
           <h1 class="mt-2 font-display text-2xl leading-tight font-medium text-ink">{{ info.project_name }}</h1>
-          <p class="mt-1 font-mono text-[11px] text-ink/50">{{ info.repo_path }}</p>
+          <p class="mt-1 font-mono text-xs text-ink/65">{{ info.repo_path }}</p>
         </div>
         <div v-if="info.registered" class="flex shrink-0 gap-2">
           <button type="button" class="btn-ghost btn-sm" :disabled="busy || !!active" @click="operate('restart')">Restart</button>
@@ -136,31 +136,31 @@ onBeforeUnmount(() => {
                 <span v-if="b.task_title" class="truncate">{{ b.task_title }}</span>
                 <StatusPill v-if="b.task_status" :status="b.task_status" />
               </p>
-              <p class="mt-0.5 truncate font-mono text-[11px] text-ink/55">
+              <p class="mt-0.5 truncate font-mono text-xs text-ink/65">
                 {{ b.branch }} · {{ b.ahead }} commit{{ b.ahead === 1 ? "" : "s" }} · {{ b.commit }} {{ b.subject }} · {{ since(b.date) }}
               </p>
-              <p v-if="b.behind" class="mt-0.5 text-[11px] text-contour-ink">{{ b.behind }} commit{{ b.behind === 1 ? "" : "s" }} behind the live branch: shipping merges them; a conflict stops it without changing anything.</p>
+              <p v-if="b.behind" class="mt-0.5 text-xs text-contour-ink">{{ b.behind }} commit{{ b.behind === 1 ? "" : "s" }} behind the live branch: shipping merges them; a conflict stops it without changing anything.</p>
             </div>
             <button type="button" class="btn-ink btn-sm shrink-0" :disabled="busy || !!active" @click="ship(b)">Ship to production</button>
           </li>
         </ul>
-        <p v-else class="px-5 py-4 text-sm text-ink/55">Nothing waiting: every branch on the server is already live.</p>
+        <p v-else class="px-5 py-4 text-sm text-ink/65">Nothing waiting: every branch on the server is already live.</p>
       </section>
 
       <section v-if="selected" class="panel" aria-labelledby="srv-log">
         <div class="flex flex-wrap items-center gap-2 border-b border-ink/10 px-5 py-3">
           <h2 id="srv-log" class="font-medium">{{ DEPLOY_KIND[selected.kind] }} {{ selected.task_key ?? selected.branch }}</h2>
           <StatusPill :status="DEPLOY_TONE[selected.status]" :label="DEPLOY_LABEL[selected.status]" />
-          <span class="text-xs text-ink/55">by {{ selected.started_by_name }} · {{ duration(selected.created_at, selected.ended_at) }}</span>
-          <span v-if="selected.commit && selected.status === 'succeeded'" class="font-mono text-xs text-ink/55">live: {{ selected.commit }}</span>
-          <button type="button" class="ml-auto text-xs text-ink/55 hover:text-ink" @click="selected = null; router.replace({ query: {} })">Close</button>
+          <span class="text-xs text-ink/65">by {{ selected.started_by_name }} · {{ duration(selected.created_at, selected.ended_at) }}</span>
+          <span v-if="selected.commit && selected.status === 'succeeded'" class="font-mono text-xs text-ink/65">live: {{ selected.commit }}</span>
+          <button type="button" class="ml-auto text-xs text-ink/65 hover:text-ink" @click="selected = null; router.replace({ query: {} })">Close</button>
         </div>
-        <pre ref="logEl" class="max-h-[28rem] overflow-auto px-5 py-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink/80">{{ selected.output || "Starting…" }}</pre>
+        <pre ref="logEl" class="max-h-[28rem] overflow-auto px-5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink/80">{{ selected.output || "Starting…" }}</pre>
       </section>
 
       <section v-if="info.registered" class="panel" aria-labelledby="srv-state">
         <h2 id="srv-state" class="border-b border-ink/10 px-5 py-3 font-medium">What's live and who's working</h2>
-        <pre class="max-h-96 overflow-auto px-5 py-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink/75">{{ info.status }}</pre>
+        <pre class="max-h-96 overflow-auto px-5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink/75">{{ info.status }}</pre>
       </section>
 
       <section class="panel relative overflow-x-auto" aria-labelledby="srv-history">
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
           <thead><tr><th>What</th><th>Status</th><th>By</th><th>When</th><th>Took</th><th><span class="sr-only">Log</span></th></tr></thead>
           <tbody>
             <tr v-for="d in info.deploys" :key="d.id">
-              <td>{{ DEPLOY_KIND[d.kind] }} <span class="font-mono text-xs text-ink/60">{{ d.task_key ?? d.branch }}</span></td>
+              <td>{{ DEPLOY_KIND[d.kind] }} <span class="font-mono text-xs text-ink/70">{{ d.task_key ?? d.branch }}</span></td>
               <td><StatusPill :status="DEPLOY_TONE[d.status]" :label="DEPLOY_LABEL[d.status]" /></td>
               <td>{{ d.started_by_name }}</td>
               <td>{{ since(d.created_at) }}</td>

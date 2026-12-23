@@ -25,8 +25,8 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
             {{ person.full_name || person.email }}
           </RouterLink>
         </h3>
-        <p class="truncate text-sm text-ink/60">{{ person.designation || (person.role === "guest" ? "Applicant" : "—") }}</p>
-        <p class="mt-0.5 truncate font-mono text-[11px] tracking-wide text-ink/45 uppercase">
+        <p class="truncate text-sm text-ink/70">{{ person.designation || (person.role === "guest" ? "Applicant" : "—") }}</p>
+        <p class="mt-0.5 truncate text-xs text-ink/65">
           <span aria-hidden="true">⌖ </span>{{ person.department?.name ?? "Unassigned" }}
         </p>
       </div>
@@ -35,14 +35,14 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
     <div class="mt-3 flex flex-wrap items-center gap-1.5">
       <RolePill :role="person.role" />
       <StatusPill v-if="!person.is_active" status="inactive" label="Inactive" />
-      <span v-if="isSelf" class="font-mono text-[10.5px] tracking-wide text-flag uppercase">You</span>
+      <span v-if="isSelf" class="text-xs text-flag">You</span>
     </div>
 
     <div class="flex-1" />
-    <div class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-dashed border-ink/10 pt-3">
+    <div class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-ink/10 pt-3">
       <a
         :href="`mailto:${person.email}`"
-        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
         :aria-label="`Email ${person.full_name || person.email}`"
         :title="person.email"
       >
@@ -51,13 +51,13 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
       <a
         v-if="person.phone"
         :href="`tel:${person.phone}`"
-        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
         :aria-label="`Call ${person.full_name} at ${person.phone}`"
         :title="person.phone"
       >
         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
       </a>
-      <span class="readout ml-1 truncate text-[11px] text-ink/45">{{ person.phone || person.email }}</span>
+      <span class="readout ml-1 truncate text-xs text-ink/65">{{ person.phone || person.email }}</span>
 
       <div v-if="manage && !isSelf" class="relative z-10 ml-auto flex gap-1.5">
         <button

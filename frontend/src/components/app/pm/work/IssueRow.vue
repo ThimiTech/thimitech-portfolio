@@ -26,25 +26,25 @@ const done = computed(() => props.task.status === 'done')
     @click="ws.go(task)"
   >
     <TypeIcon :type="task.type" />
-    <span class="shrink-0 font-mono text-[11px] text-ink/55" :class="done ? 'line-through' : ''">{{ task.key }}</span>
+    <span class="shrink-0 text-xs text-ink/65" :class="done ? 'line-through' : ''">{{ task.key }}</span>
     <RouterLink
       :to="ws.linkOf(task)"
       draggable="false"
       class="min-w-0 flex-1 truncate hover:text-river hover:underline focus-visible:underline focus-visible:outline-none"
-      :class="done ? 'text-ink/55' : ''"
+      :class="done ? 'text-ink/65' : ''"
       :title="task.title"
       @click.stop
     >
       {{ task.title }}
     </RouterLink>
-    <span v-if="ws.blocked(task)" class="shrink-0 text-[11px] font-medium text-rust" :title="task.blocker || 'Blocked by another issue'">⚠ Blocked</span>
+    <span v-if="ws.blocked(task)" class="shrink-0 text-xs font-medium text-rust" :title="task.blocker || 'Blocked by another issue'">⚠ Blocked</span>
     <ParentChip v-if="parent" :item="parent" class="hidden sm:inline-flex" />
-    <span v-if="showDue && task.due_date" class="hidden shrink-0 text-[11px] md:inline" :class="isOverdue(task) ? 'text-rust' : 'text-ink/55'">{{ dateLabel(task.due_date) }}</span>
-    <span v-if="(task.comment_count || 0) > 0" class="hidden shrink-0 items-center gap-0.5 text-[11px] text-ink/50 md:inline-flex" :title="`${task.comment_count} comments`">
+    <span v-if="showDue && task.due_date" class="hidden shrink-0 text-xs md:inline" :class="isOverdue(task) ? 'text-rust' : 'text-ink/65'">{{ dateLabel(task.due_date) }}</span>
+    <span v-if="(task.comment_count || 0) > 0" class="hidden shrink-0 items-center gap-0.5 text-xs text-ink/65 md:inline-flex" :title="`${task.comment_count} comments`">
       <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" /></svg>{{ task.comment_count }}
     </span>
     <StatusMenu :task="task" class="shrink-0" />
-    <span class="grid grid-cols-1 h-5 min-w-6 shrink-0 place-items-center rounded-full bg-ink/[0.07] px-1.5 font-mono text-[10.5px] text-ink/70" :title="task.estimate === null ? 'Not estimated' : `${task.estimate} story points`">{{ task.estimate ?? '–' }}</span>
+    <span class="grid grid-cols-1 h-5 min-w-6 shrink-0 place-items-center rounded-full bg-ink/[0.07] px-1.5 text-xs text-ink/70" :title="task.estimate === null ? 'Not estimated' : `${task.estimate} story points`">{{ task.estimate ?? '–' }}</span>
     <PriorityIcon :priority="task.priority" class="hidden sm:block" />
     <PersonMenu :value="task.assignee" :disabled="!ws.canPlan" @change="(id) => ws.patch(task, { assignee: id })" />
   </div>

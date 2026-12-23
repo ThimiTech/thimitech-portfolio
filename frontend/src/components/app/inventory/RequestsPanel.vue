@@ -77,7 +77,7 @@ async function finish() {
     <div class="mb-3 flex flex-wrap items-end gap-3">
       <div>
         <h2 id="req-title" class="text-lg font-medium">Requests from staff</h2>
-        <p class="text-sm text-ink/60">Equipment, furniture and supplies people asked for. Urgent ones are listed first.</p>
+        <p class="text-sm text-ink/70">Equipment, furniture and supplies people asked for. Urgent ones are listed first.</p>
       </div>
       <span class="flex-1" />
       <label class="field"><span class="ledger-label">Show</span>
@@ -95,15 +95,15 @@ async function finish() {
           <tr v-for="r in urgentFirst" :key="r.id">
             <td class="min-w-56">
               <span class="block font-medium text-ink">{{ r.quantity > 1 ? `${r.quantity} × ` : '' }}{{ r.item }}
-                <span v-if="r.urgency === 'high'" class="ml-1 rounded-full bg-rust/10 px-1.5 py-px text-[10px] font-normal text-rust">Urgent</span></span>
-              <span v-if="r.reason" class="block text-xs text-ink/60">{{ r.reason }}</span>
+                <span v-if="r.urgency === 'high'" class="ml-1 rounded-full bg-rust/10 px-1.5 py-px text-xs font-normal text-rust">Urgent</span></span>
+              <span v-if="r.reason" class="block text-xs text-ink/70">{{ r.reason }}</span>
               <span v-if="r.asset" class="block text-xs text-moss">Handed over {{ r.asset.tag }} · {{ r.asset.name }}</span>
             </td>
-            <td>{{ r.requester_name }}<span v-if="r.requester_department" class="block text-xs text-ink/55">{{ r.requester_department }}</span></td>
-            <td class="whitespace-nowrap text-xs text-ink/60">{{ timestamp(r.created_at) }}<span v-if="r.urgency === 'low'" class="block">{{ URGENCY_LABEL.low }}</span></td>
+            <td>{{ r.requester_name }}<span v-if="r.requester_department" class="block text-xs text-ink/65">{{ r.requester_department }}</span></td>
+            <td class="whitespace-nowrap text-xs text-ink/70">{{ timestamp(r.created_at) }}<span v-if="r.urgency === 'low'" class="block">{{ URGENCY_LABEL.low }}</span></td>
             <td>
               <StatusPill :status="REQUEST_TONE[r.status]" :label="REQUEST_STATUS_LABEL[r.status]" />
-              <span v-if="r.decision_note" class="mt-1 block max-w-48 text-[11px] text-ink/55">{{ r.decision_note }}</span>
+              <span v-if="r.decision_note" class="mt-1 block max-w-48 text-xs text-ink/65">{{ r.decision_note }}</span>
             </td>
             <td><div class="flex justify-end gap-2 whitespace-nowrap">
               <button v-if="r.status === 'pending'" class="btn-ghost btn-sm" @click="approve(r)">Approve</button>
@@ -111,7 +111,7 @@ async function finish() {
               <button v-if="r.status === 'pending' || r.status === 'approved'" class="btn-ghost btn-sm text-rust" @click="start(r, 'reject')">Decline</button>
             </div></td>
           </tr>
-          <tr v-if="!loading && !rows.length"><td colspan="5" class="py-8 text-center text-ink/60">{{ filter === 'open' ? 'No open requests. Nothing is waiting on you.' : 'No requests in this view.' }}</td></tr>
+          <tr v-if="!loading && !rows.length"><td colspan="5" class="py-8 text-center text-ink/70">{{ filter === 'open' ? 'No open requests. Nothing is waiting on you.' : 'No requests in this view.' }}</td></tr>
         </tbody>
       </table>
     </div>

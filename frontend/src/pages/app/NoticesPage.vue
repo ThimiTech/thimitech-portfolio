@@ -166,12 +166,11 @@ function showReaders(n: Notice) {
 <template>
   <div>
     <PageHeader
-      eyebrow="A5 · Notice board"
       title="Notice board"
       description="Announcements, policies and field bulletins from across Thimi Tech."
     >
       <template #actions>
-        <span v-if="unread !== null" class="readout mr-1 text-xs text-ink/55" aria-live="polite">
+        <span v-if="unread !== null" class="readout mr-1 text-xs text-ink/65" aria-live="polite">
           <span class="text-flag">{{ unread }}</span> unread
         </span>
         <button type="button" class="btn-ghost btn-sm" :disabled="markingAll || unread === 0" @click="markAllRead">
@@ -199,7 +198,7 @@ function showReaders(n: Notice) {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label for="notice-search" class="sr-only">Search notices</label>
         <div class="relative sm:max-w-xs sm:flex-1">
-          <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
           </svg>
           <input id="notice-search" v-model="search" type="search" class="input pl-9" placeholder="Search title or body" />
@@ -231,8 +230,8 @@ function showReaders(n: Notice) {
             v-for="c in [{ value: '', label: 'All' }, ...CATEGORIES]"
             :key="c.value"
             type="button"
-            class="rounded-full border px-3 py-1 font-mono text-[11px] tracking-wide uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-            :class="category === c.value ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/60 hover:border-ink/30 hover:text-ink'"
+            class="rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+            :class="category === c.value ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/70 hover:border-ink/30 hover:text-ink'"
             :aria-pressed="category === c.value"
             @click="category = c.value as Category | ''"
           >
@@ -245,9 +244,9 @@ function showReaders(n: Notice) {
     <!-- Loading -->
     <div v-if="loading && !notices.length" aria-busy="true" aria-label="Loading notices" class="grid gap-3">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="i in 2" :key="i" class="h-36 rounded-xl border border-dashed border-ink/15 bg-panel/40 motion-safe:animate-pulse" />
+        <div v-for="i in 2" :key="i" class="h-36 rounded-xl border border-ink/15 bg-panel/40 motion-safe:animate-pulse" />
       </div>
-      <div v-for="i in 4" :key="`f${i}`" class="h-24 rounded-xl border border-dashed border-ink/15 bg-panel/30 motion-safe:animate-pulse" />
+      <div v-for="i in 4" :key="`f${i}`" class="h-24 rounded-xl border border-ink/15 bg-panel/30 motion-safe:animate-pulse" />
     </div>
 
     <!-- Error -->
@@ -282,12 +281,12 @@ function showReaders(n: Notice) {
 
       <section v-if="feed.length" aria-labelledby="feed-h" class="rise" style="animation-delay: 60ms">
         <h2 id="feed-h" class="ledger-label mb-3">{{ manage ? "All notices you manage" : "Latest" }} · {{ feed.length }}</h2>
-        <ul class="panel divide-y divide-dashed divide-ink/10 overflow-hidden">
+        <ul class="panel divide-y divide-ink/10 overflow-hidden">
           <li v-for="n in feed" :key="n.id">
             <NoticeCard :notice="n" :manage="manage" :now="now" @open="open(n)" />
           </li>
         </ul>
-        <p v-if="notices.length >= 200" class="mt-3 text-center font-mono text-[11px] text-ink/45">
+        <p v-if="notices.length >= 200" class="mt-3 text-center text-xs text-ink/65">
           Showing the latest 200 · narrow with search or filters
         </p>
       </section>

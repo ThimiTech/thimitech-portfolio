@@ -224,7 +224,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
   <div class="grid gap-4 lg:grid-cols-[240px_1fr]">
     <!-- sidebar -->
     <aside class="panel flex max-h-[75vh] flex-col overflow-hidden">
-      <div class="grid gap-2 border-b border-dashed border-ink/15 p-3">
+      <div class="grid gap-2 border-b border-ink/15 p-3">
         <div class="flex gap-2">
           <button v-if="project.my_role !== 'viewer'" class="btn-primary btn-sm flex-1" @click="create()">New note</button>
           <button class="btn-ghost btn-sm" :aria-pressed="mode === 'graph'" @click="mode = mode === 'graph' ? 'note' : 'graph'">
@@ -235,7 +235,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
         <label class="field"><span class="sr-only">Search notes</span><input v-model="search" type="search" class="input !py-1.5 text-xs" placeholder="Search notes…" /></label>
       </div>
       <nav class="flex-1 overflow-y-auto p-1.5" aria-label="Notes">
-        <p v-if="!list.length" class="p-3 text-xs text-ink/55">{{ search ? 'No matching notes.' : 'No notes yet.' }}</p>
+        <p v-if="!list.length" class="p-3 text-xs text-ink/65">{{ search ? 'No matching notes.' : 'No notes yet.' }}</p>
         <button
           v-for="n in list"
           :key="n.id"
@@ -248,14 +248,14 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
           <AccessBadge :level="n.classification" class="ml-auto" />
         </button>
       </nav>
-      <p class="border-t border-dashed border-ink/15 px-3 py-2 text-[11px] text-ink/50">
+      <p class="border-t border-ink/15 px-3 py-2 text-xs text-ink/65">
         Link with <code class="font-mono">[[Title]]</code> · tag with <code class="font-mono">#tag</code>
       </p>
     </aside>
 
     <!-- main -->
     <NoteGraph v-if="mode === 'graph'" :nodes="graph.nodes" :edges="graph.edges" :active="selected ? `note:${selected.id}` : null" :height="620" @open="open" />
-    <div v-else-if="!selected" class="panel grid place-items-center p-12 text-center text-sm text-ink/60">
+    <div v-else-if="!selected" class="panel grid place-items-center p-12 text-center text-sm text-ink/70">
       <div>
         <p class="font-display text-lg text-ink">A second brain for this project</p>
         <p class="mt-1">Capture decisions, research and specs. Connect them with [[links]] and watch the graph grow.</p>
@@ -270,13 +270,13 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
             ><input v-model="title" maxlength="200" class="w-full bg-transparent font-display text-xl font-medium outline-none" @blur="save"
           /></label>
           <div class="flex items-center gap-2">
-            <span class="text-[11px]" :class="status === 'error' ? 'text-rust' : 'text-ink/50'" role="status">{{ STATUS[status] }}</span>
-            <div class="flex rounded-full border border-ink/15 p-0.5" role="group" aria-label="Editor layout">
+            <span class="text-xs" :class="status === 'error' ? 'text-rust' : 'text-ink/65'" role="status">{{ STATUS[status] }}</span>
+            <div class="flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Editor layout">
               <button
                 v-for="v in ['edit', 'split', 'preview'] as const"
                 :key="v"
                 class="rounded-full px-2.5 py-0.5 text-xs capitalize"
-                :class="view === v ? 'bg-ink text-paper' : 'text-ink/60'"
+                :class="view === v ? 'bg-ink text-paper' : 'text-ink/70'"
                 :aria-pressed="view === v"
                 @click="view = v"
               >
@@ -299,7 +299,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
               id="note-editor"
               ref="editor"
               v-model="body"
-              class="h-full min-h-[420px] w-full resize-none bg-transparent p-5 font-mono text-[13px] leading-6 outline-none"
+              class="h-full min-h-[420px] w-full resize-none bg-transparent p-5 text-[13px] leading-6 outline-none"
               placeholder="Write in Markdown. Type [[ to link a note, document, meeting or task."
               spellcheck="true"
               @input="onInput"
@@ -321,7 +321,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
                 :class="i === suggest.index ? 'bg-panel' : ''"
                 @mousedown.prevent="pick(c.label)"
               >
-                <span class="truncate">{{ c.label }}</span><span class="shrink-0 truncate font-mono text-[10px] text-ink/50">{{ c.hint }}</span>
+                <span class="truncate">{{ c.label }}</span><span class="shrink-0 truncate text-xs text-ink/65">{{ c.hint }}</span>
               </li>
             </ul>
           </div>
@@ -329,7 +329,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
             <MarkdownView :source="body" empty="Start writing — the preview appears here." @wikilink="follow" />
           </div>
         </div>
-        <p class="border-t border-dashed border-ink/15 px-5 py-2 text-[11px] text-ink/50">
+        <p class="border-t border-ink/15 px-5 py-2 text-xs text-ink/65">
           Created by {{ selected.author_name }}<template v-if="selected.updated_by_name"> · last edited by {{ selected.updated_by_name }}</template>
           · {{ new Date(selected.updated_at).toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu' }) }}
         </p>
@@ -338,7 +338,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
         <section class="panel">
           <h3 class="panel-head ledger-label">Backlinks · {{ backlinks.length }}</h3>
           <div class="panel-body grid gap-1.5 !py-3">
-            <p v-if="!backlinks.length" class="text-xs text-ink/55">Nothing links here yet.</p>
+            <p v-if="!backlinks.length" class="text-xs text-ink/65">Nothing links here yet.</p>
             <button v-for="b in backlinks" :key="b.id" class="truncate text-left text-sm text-river hover:underline" @click="open(b)">
               {{ b.kind === 'meeting' ? '◷ ' : '' }}{{ b.label }}
             </button>
@@ -347,16 +347,16 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
         <section class="panel">
           <h3 class="panel-head ledger-label">Links out · {{ outgoing.length }}</h3>
           <div class="panel-body grid gap-1.5 !py-3">
-            <p v-if="!outgoing.length" class="text-xs text-ink/55">Type [[ to link something.</p>
+            <p v-if="!outgoing.length" class="text-xs text-ink/65">Type [[ to link something.</p>
             <button
               v-for="o in outgoing"
               :key="o.id"
               class="flex items-center gap-2 truncate text-left text-sm hover:underline"
-              :class="o.kind === 'ghost' ? 'text-ink/50' : 'text-river'"
+              :class="o.kind === 'ghost' ? 'text-ink/65' : 'text-river'"
               :title="o.kind === 'ghost' ? 'Not written yet — click to create' : o.kind"
               @click="open(o)"
             >
-              <span class="font-mono text-[9px] uppercase text-ink/45">{{ o.kind === 'ghost' ? 'new' : o.kind }}</span>
+              <span class="text-xs text-ink/65">{{ o.kind === 'ghost' ? 'new' : o.kind }}</span>
               <span class="truncate">{{ o.label }}</span>
             </button>
           </div>

@@ -145,7 +145,7 @@ async function save() {
           ><span class="ledger-label">Currency</span
           ><input
             v-model="form.currency"
-            class="input uppercase"
+            class="input"
             pattern="[A-Z]{3}"
             maxlength="3"
             required /></label
@@ -159,7 +159,7 @@ async function save() {
           </select></label
         >
       </div>
-      <p v-if="asset?.status === 'assigned'" class="text-xs text-ink/65">
+      <p v-if="asset?.status === 'assigned'" class="text-xs text-ink/70">
         Return this asset before changing its availability.
       </p>
       <div class="flex items-center gap-4">
@@ -174,7 +174,7 @@ async function save() {
               <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickPhoto" /></label>
             <button v-if="preview || (asset?.photo_url && !removePhoto)" type="button" class="btn-ghost btn-sm text-rust" @click="clearPhoto">Remove</button>
           </div>
-          <span class="text-xs text-ink/50">JPG, PNG or WebP · up to 8 MB. Shows its condition and helps find it.</span>
+          <span class="text-xs text-ink/65">JPG, PNG or WebP · up to 8 MB. Shows its condition and helps find it.</span>
         </div>
       </div>
       <label class="field"

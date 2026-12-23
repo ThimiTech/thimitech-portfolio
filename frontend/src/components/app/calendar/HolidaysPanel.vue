@@ -108,12 +108,12 @@ function onBulkDone() {
         </div>
         <div class="flex items-center gap-2">
           <div class="flex items-center rounded-full border border-ink/15">
-            <button type="button" class="rounded-l-full px-2.5 py-1.5 text-ink/60 hover:bg-panel hover:text-ink" aria-label="Previous year" @click="year--">‹</button>
+            <button type="button" class="rounded-l-full px-2.5 py-1.5 text-ink/70 hover:bg-panel hover:text-ink" aria-label="Previous year" @click="year--">‹</button>
             <label for="hol-year" class="sr-only">Year</label>
             <select id="hol-year" v-model.number="year" class="readout border-x border-ink/15 bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-river/30">
               <option v-for="y in years.includes(year) ? years : [...years, year].sort()" :key="y" :value="y">{{ y }}</option>
             </select>
-            <button type="button" class="rounded-r-full px-2.5 py-1.5 text-ink/60 hover:bg-panel hover:text-ink" aria-label="Next year" @click="year++">›</button>
+            <button type="button" class="rounded-r-full px-2.5 py-1.5 text-ink/70 hover:bg-panel hover:text-ink" aria-label="Next year" @click="year++">›</button>
           </div>
           <button type="button" class="btn-primary btn-sm" @click="openForm()">Add holiday</button>
         </div>
@@ -122,7 +122,7 @@ function onBulkDone() {
       <p v-if="rowError" class="mx-5 mt-4 rounded-lg border border-rust/30 bg-rust/10 px-3 py-2 text-sm text-rust" role="alert">{{ rowError }}</p>
 
       <div v-if="loading" class="space-y-2 p-5" aria-busy="true" aria-label="Loading holidays">
-        <div v-for="n in 6" :key="n" class="h-9 animate-pulse rounded border border-dashed border-ink/10 bg-panel/40" />
+        <div v-for="n in 6" :key="n" class="h-9 animate-pulse rounded border border-ink/10 bg-panel/40" />
       </div>
       <div v-else-if="error" class="panel-body text-sm text-rust" role="alert">
         {{ error }} <button type="button" class="btn-ghost btn-sm ml-2" @click="load">Retry</button>
@@ -140,11 +140,11 @@ function onBulkDone() {
             <tr v-for="h in list" :key="h.id">
               <td class="whitespace-nowrap">
                 <span class="readout text-[12.5px]">{{ h.date }}</span>
-                <span class="ml-2 font-mono text-[10.5px] text-ink/45 uppercase">{{ fmtDate(h.date, { weekday: "short" }) }}</span>
+                <span class="ml-2 text-xs text-ink/65">{{ fmtDate(h.date, { weekday:"short" }) }}</span>
               </td>
               <td>
                 <p class="font-medium">{{ h.name }}</p>
-                <p v-if="h.description" class="max-w-md truncate text-xs text-ink/50" :title="h.description">{{ h.description }}</p>
+                <p v-if="h.description" class="max-w-md truncate text-xs text-ink/65" :title="h.description">{{ h.description }}</p>
               </td>
               <td><StatusPill :status="h.is_optional ? 'optional' : 'holiday'" :label="h.is_optional ? 'Optional' : 'Public'" /></td>
               <td class="text-right whitespace-nowrap">
@@ -186,12 +186,12 @@ function onBulkDone() {
           <p v-if="fieldErr.date" class="text-xs text-rust">{{ fieldErr.date }}</p>
         </div>
         <div class="field">
-          <label for="hol-desc" class="ledger-label">Description <span class="normal-case tracking-normal text-ink/35">(optional)</span></label>
+          <label for="hol-desc" class="ledger-label">Description <span class="text-ink/60">(optional)</span></label>
           <textarea id="hol-desc" v-model="form.description" rows="2" class="input" />
         </div>
         <label class="flex items-center gap-2 text-sm">
           <input v-model="form.is_optional" type="checkbox" class="h-4 w-4 accent-flag" />
-          Optional holiday <span class="text-ink/45">(still a working day)</span>
+          Optional holiday <span class="text-ink/65">(still a working day)</span>
         </label>
       </form>
       <template #footer>

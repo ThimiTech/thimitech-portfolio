@@ -83,7 +83,7 @@ const waiting = computed(() => AREAS.flatMap((a) => a.tasks).filter((t) => t.cou
 
 <template>
   <div class="grid gap-8">
-    <PageHeader eyebrow="Administration" title="Manage company" description="Everything you can change about the company, in one place. Each card opens the screen that does it." />
+    <PageHeader title="Manage company" description="Everything you can change about the company, in one place. Each card opens the screen that does it." />
 
     <section v-if="waiting.length" class="panel px-5 py-4" aria-labelledby="mg-wait">
       <h2 id="mg-wait" class="ledger-label mb-3">Waiting on you</h2>
@@ -106,10 +106,10 @@ const waiting = computed(() => AREAS.flatMap((a) => a.tasks).filter((t) => t.cou
           <RouterLink :to="t.to" class="panel flex h-full items-start gap-3 p-4 transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40">
             <span class="min-w-0 flex-1">
               <span class="block font-medium text-ink">{{ t.label }}</span>
-              <span class="mt-0.5 block text-sm text-ink/60">{{ t.hint }}</span>
+              <span class="mt-0.5 block text-sm text-ink/70">{{ t.hint }}</span>
             </span>
             <span v-if="t.count && counts[t.count]" class="readout shrink-0 rounded-full bg-flag px-2 text-xs leading-6 text-on-accent" :aria-label="`${counts[t.count]} waiting`">{{ counts[t.count] }}</span>
-            <span v-else class="shrink-0 text-ink/30" aria-hidden="true">→</span>
+            <svg v-else viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-ink/30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </RouterLink>
         </li>
       </ul>

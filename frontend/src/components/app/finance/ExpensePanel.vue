@@ -80,7 +80,7 @@ async function save() {
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-lg font-medium">Staff claims</h2>
-        <p class="text-sm text-ink/60">Company costs paid from someone's own pocket. Approved = the company owes them; paid = reimbursed.</p>
+        <p class="text-sm text-ink/70">Company costs paid from someone's own pocket. Approved = the company owes them; paid = reimbursed.</p>
       </div>
       <button class="btn-ink" @click="edit()">+ Record claim</button>
     </div>
@@ -109,10 +109,10 @@ async function save() {
           </template>
       <template #cell-description="{ row }">
         <span class="font-medium text-ink">{{ row.description }}</span>
-        <span class="block text-xs text-ink/55">{{ row.category_name || 'No category' }}{{ row.project_name ? ' · ' + row.project_name : '' }}{{ row.files.length ? ' · ' + row.files.length + ' receipt' + (row.files.length > 1 ? 's' : '') : '' }}</span>
-        <p v-if="row.notes" class="mt-1 text-xs whitespace-pre-wrap text-ink/60">{{ row.notes }}</p>
-        <p v-if="row.decision_note" class="mt-1 text-xs text-ink/60">Decision: {{ row.decision_note }}</p>
-        <p v-if="row.payment_reference" class="mt-1 text-xs text-ink/60">Payment: {{ row.payment_reference }}</p>
+        <span class="block text-xs text-ink/65">{{ row.category_name || 'No category' }}{{ row.project_name ? ' · ' + row.project_name : '' }}{{ row.files.length ? ' · ' + row.files.length + ' receipt' + (row.files.length > 1 ? 's' : '') : '' }}</span>
+        <p v-if="row.notes" class="mt-1 text-xs whitespace-pre-wrap text-ink/70">{{ row.notes }}</p>
+        <p v-if="row.decision_note" class="mt-1 text-xs text-ink/70">Decision: {{ row.decision_note }}</p>
+        <p v-if="row.payment_reference" class="mt-1 text-xs text-ink/70">Payment: {{ row.payment_reference }}</p>
       </template>
       <template #cell-amount="{ row }"><span class="readout">{{ money(row.amount, row.currency) }}</span></template>
       <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
@@ -169,7 +169,7 @@ async function save() {
             ><span class="ledger-label">Currency</span
             ><input
               v-model="form.currency"
-              class="input uppercase"
+              class="input"
               pattern="[A-Z]{3}"
               maxlength="3"
               required

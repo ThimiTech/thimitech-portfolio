@@ -46,7 +46,7 @@ const pct = computed(() =>
 <template>
   <Modal :open="!!notice" :title="`Readers · ${notice?.title ?? ''}`" @close="emit('close')">
     <div v-if="loading" class="grid gap-3" aria-busy="true" aria-label="Loading readers">
-      <div v-for="i in 4" :key="i" class="h-9 rounded-lg border border-dashed border-ink/15 bg-panel/40 motion-safe:animate-pulse" />
+      <div v-for="i in 4" :key="i" class="h-9 rounded-lg border border-ink/15 bg-panel/40 motion-safe:animate-pulse" />
     </div>
 
     <div v-else-if="error" class="py-6 text-center">
@@ -58,7 +58,7 @@ const pct = computed(() =>
       <div>
         <p class="ledger-label">Reach</p>
         <p class="mt-1 font-display text-3xl text-ink">
-          {{ data.read_count }}<span class="text-lg text-ink/40"> / {{ data.audience_count }}</span>
+          {{ data.read_count }}<span class="text-lg text-ink/65"> / {{ data.audience_count }}</span>
         </p>
         <div
           class="mt-2 h-1.5 overflow-hidden rounded-full bg-panel"
@@ -72,15 +72,15 @@ const pct = computed(() =>
         </div>
       </div>
 
-      <div class="flex gap-1 border-b border-dashed border-ink/15" role="tablist" aria-label="Reader lists">
+      <div class="flex gap-1 border-b border-ink/15" role="tablist" aria-label="Reader lists">
         <button
           v-for="t in (['read', 'unread'] as const)"
           :key="t"
           type="button"
           role="tab"
           :aria-selected="tab === t"
-          class="-mb-px border-b-2 px-3 py-2 font-mono text-[11px] tracking-wide uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-          :class="tab === t ? 'border-flag text-ink' : 'border-transparent text-ink/50 hover:text-ink'"
+          class="-mb-px border-b-2 px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+          :class="tab === t ? 'border-flag text-ink' : 'border-transparent text-ink/65 hover:text-ink'"
           @click="tab = t"
         >
           {{ t === "read" ? "Read" : "Not read" }} · {{ data[t].length }}
@@ -88,13 +88,13 @@ const pct = computed(() =>
       </div>
 
       <ul v-if="rows.length" class="grid max-h-[50vh] gap-0 overflow-y-auto" role="tabpanel">
-        <li v-for="r in rows" :key="r.id" class="flex items-center gap-3 border-b border-dashed border-ink/10 py-2.5 last:border-0">
+        <li v-for="r in rows" :key="r.id" class="flex items-center gap-3 border-b border-ink/10 py-2.5 last:border-0">
           <Avatar :name="r.full_name" :photo="r.photo" :size="28" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm text-ink">{{ r.full_name }}</p>
-            <p class="truncate text-xs text-ink/50">{{ r.department?.name ?? "No department" }}</p>
+            <p class="truncate text-xs text-ink/65">{{ r.department?.name ?? "No department" }}</p>
           </div>
-          <time v-if="r.read_at" :datetime="r.read_at" class="readout shrink-0 text-[11px] text-ink/50">{{ fmtAbs(r.read_at) }}</time>
+          <time v-if="r.read_at" :datetime="r.read_at" class="readout shrink-0 text-xs text-ink/65">{{ fmtAbs(r.read_at) }}</time>
         </li>
       </ul>
       <EmptyState v-else :title="tab === 'read' ? 'No one has read it yet' : 'Everyone has read it'" />

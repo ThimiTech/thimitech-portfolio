@@ -227,7 +227,7 @@ onMounted(loadStatus);
 
 <template>
   <div>
-    <PageHeader eyebrow="Work · Mail" title="Mail" :description="status?.connected ? `Your Zoho mailbox: ${status.email}` : 'Read and send your company email without leaving the workspace.'">
+    <PageHeader title="Mail" :description="status?.connected ? `Your Zoho mailbox: ${status.email}` : 'Read and send your company email without leaving the workspace.'">
       <template v-if="status?.connected" #actions>
         <button type="button" class="btn-ghost" @click="disconnect">Disconnect</button>
         <button type="button" class="btn-primary" @click="startCompose('new')">New message</button>
@@ -270,12 +270,12 @@ onMounted(loadStatus);
 
       <!-- Message list -->
       <section class="panel flex min-h-[60vh] flex-col overflow-hidden" :class="{ 'hidden lg:flex': open || reading }" aria-label="Messages">
-        <form class="flex gap-2 border-b border-dashed border-ink/15 p-3" role="search" @submit.prevent="runSearch">
+        <form class="flex gap-2 border-b border-ink/15 p-3" role="search" @submit.prevent="runSearch">
           <label class="sr-only" for="mail-search">Search mail</label>
           <input id="mail-search" v-model="search" type="search" class="input min-w-0 flex-1" placeholder="Search all mail…" />
           <button type="submit" class="btn-ghost">Search</button>
         </form>
-        <div class="flex items-center justify-between px-3 py-2 text-xs text-ink/60">
+        <div class="flex items-center justify-between px-3 py-2 text-xs text-ink/70">
           <span v-if="activeSearch">Results for “{{ activeSearch }}” · <button type="button" class="text-river hover:text-flag" @click="search = ''; runSearch()">clear</button></span>
           <span v-else>{{ folder ? folderLabel(folder) : "" }}</span>
           <label v-if="!activeSearch" class="flex items-center gap-1.5"><input v-model="unreadOnly" type="checkbox" /> Unread only</label>
@@ -284,7 +284,7 @@ onMounted(loadStatus);
         <LoadError v-if="listError" :message="listError" :busy="listLoading" @retry="loadList()" />
         <div v-else-if="listLoading && !rows.length" class="p-3"><SkeletonBlock :rows="6" height="h-14" /></div>
         <EmptyState v-else-if="!rows.length" :title="activeSearch ? 'Nothing matches' : 'No messages here'" />
-        <ul v-else class="flex-1 divide-y divide-dashed divide-ink/10 overflow-y-auto">
+        <ul v-else class="flex-1 divide-y divide-ink/10 overflow-y-auto">
           <li v-for="m in rows" :key="`${m.folder}:${m.id}`">
             <button
               type="button"
@@ -297,11 +297,11 @@ onMounted(loadStatus);
                 <span class="min-w-0 flex-1 truncate text-sm" :class="m.unread ? 'font-semibold text-ink' : 'text-ink/80'">
                   {{ folder?.type === "Sent" || folder?.type === "Drafts" ? displayName(m.to, "(no recipient)") : m.sender || displayName(m.from) }}
                 </span>
-                <span v-if="m.has_attachments" class="text-ink/45" aria-label="Has attachments">📎</span>
-                <span class="readout shrink-0 text-[11px] text-ink/50">{{ shortDate(m.received) }}</span>
+                <span v-if="m.has_attachments" class="text-ink/65" aria-label="Has attachments">📎</span>
+                <span class="readout shrink-0 text-xs text-ink/65">{{ shortDate(m.received) }}</span>
               </span>
               <span class="block truncate text-sm" :class="m.unread ? 'text-ink' : 'text-ink/70'">{{ m.subject || "(no subject)" }}</span>
-              <span class="block truncate text-xs text-ink/50">{{ m.summary }}</span>
+              <span class="block truncate text-xs text-ink/65">{{ m.summary }}</span>
             </button>
           </li>
           <li v-if="next" class="p-3 text-center">
@@ -315,13 +315,13 @@ onMounted(loadStatus);
         <SkeletonBlock v-if="reading" :rows="5" height="h-8" label="Opening message" />
         <EmptyState v-else-if="!open" title="No message selected" hint="Pick a message from the list to read it here." />
         <template v-else>
-          <button type="button" class="mb-3 text-sm text-river hover:text-flag lg:hidden" @click="closeReader">← Back to {{ folder ? folderLabel(folder) : "messages" }}</button>
+          <button type="button" class="mb-3 text-sm text-river hover:text-flag lg:hidden" @click="closeReader">Back to {{ folder ? folderLabel(folder) : "messages" }}</button>
           <h2 class="font-display text-xl leading-snug font-medium break-words text-ink">{{ open.subject || "(no subject)" }}</h2>
           <dl class="mt-3 grid gap-1 text-sm">
-            <div class="flex gap-2"><dt class="w-10 shrink-0 text-ink/50">From</dt><dd class="min-w-0 break-words">{{ open.from }}</dd></div>
-            <div v-if="open.to" class="flex gap-2"><dt class="w-10 shrink-0 text-ink/50">To</dt><dd class="min-w-0 break-words">{{ open.to }}</dd></div>
-            <div v-if="open.cc" class="flex gap-2"><dt class="w-10 shrink-0 text-ink/50">Cc</dt><dd class="min-w-0 break-words">{{ open.cc }}</dd></div>
-            <div class="flex gap-2"><dt class="w-10 shrink-0 text-ink/50">Date</dt><dd class="readout">{{ longDate(open.received) }}</dd></div>
+            <div class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">From</dt><dd class="min-w-0 break-words">{{ open.from }}</dd></div>
+            <div v-if="open.to" class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">To</dt><dd class="min-w-0 break-words">{{ open.to }}</dd></div>
+            <div v-if="open.cc" class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">Cc</dt><dd class="min-w-0 break-words">{{ open.cc }}</dd></div>
+            <div class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">Date</dt><dd class="readout">{{ longDate(open.received) }}</dd></div>
           </dl>
 
           <div class="mt-4 flex flex-wrap gap-2">
@@ -335,7 +335,7 @@ onMounted(loadStatus);
           <ul v-if="open.attachments.length" class="mt-4 flex flex-wrap gap-2">
             <li v-for="a in open.attachments" :key="a.id">
               <button type="button" class="flex items-center gap-2 rounded-lg border border-ink/10 bg-panel px-3 py-1.5 text-xs hover:border-river" @click="download(a)">
-                <span class="max-w-56 truncate">📎 {{ a.name }}</span><span class="text-ink/50">{{ fileSize(a.size) }}</span>
+                <span class="max-w-56 truncate">📎 {{ a.name }}</span><span class="text-ink/65">{{ fileSize(a.size) }}</span>
               </button>
             </li>
           </ul>
@@ -344,7 +344,7 @@ onMounted(loadStatus);
             Images from the internet are hidden to protect your privacy.
             <button type="button" class="text-river hover:text-flag" @click="showImages = true">Show images</button>
           </p>
-          <div class="mt-4 border-t border-dashed border-ink/15 pt-4">
+          <div class="mt-4 border-t border-ink/15 pt-4">
             <MailBody :html="open.content" :images="showImages" />
           </div>
         </template>

@@ -132,7 +132,7 @@ function submitNote() {
       "
       @close="actionDialog = ''"
       ><form class="grid gap-4" @submit.prevent="submitNote">
-        <p v-if="actionDialog === 'mark-paid'" class="text-sm text-ink/65">
+        <p v-if="actionDialog === 'mark-paid'" class="text-sm text-ink/70">
           Record a payment already completed outside this workspace.
         </p>
         <label class="field"

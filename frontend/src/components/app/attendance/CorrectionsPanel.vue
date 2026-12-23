@@ -111,7 +111,7 @@ const columns: Column<Correction>[] = [
             <p class="readout text-sm">{{ fmtDay(c.date) }}</p>
           </div>
           <div class="panel-body grid flex-1 gap-3">
-            <p class="readout text-sm">{{ hhmm(c.check_in) }} → {{ hhmm(c.check_out) }}</p>
+            <p class="readout text-sm">{{ hhmm(c.check_in) }} – {{ hhmm(c.check_out) }}</p>
             <p class="text-sm text-ink/75">“{{ c.reason }}”</p>
             <label class="field">
               <span class="ledger-label">Decision note</span>
@@ -119,7 +119,7 @@ const columns: Column<Correction>[] = [
             </label>
             <p v-if="cardError[c.id]" class="text-xs text-rust" role="alert">{{ cardError[c.id] }}</p>
           </div>
-          <div class="flex justify-end gap-2 border-t border-dashed border-ink/15 px-5 py-3">
+          <div class="flex justify-end gap-2 border-t border-ink/15 px-5 py-3">
             <button class="btn-danger btn-sm" :aria-label="`Reject ${c.user_name}'s correction`" @click="decide(c, 'reject')">Reject</button>
             <button class="btn-primary btn-sm" :aria-label="`Approve ${c.user_name}'s correction`" @click="decide(c, 'approve')">Approve</button>
           </div>
@@ -142,7 +142,7 @@ const columns: Column<Correction>[] = [
         empty-hint="Missed a punch? Request a correction for any of the last 30 days."
       >
         <template #cell-date="{ row }"><span class="readout">{{ fmtDay(row.date) }}</span></template>
-        <template #cell-times="{ row }"><span class="readout">{{ hhmm(row.check_in) }} → {{ hhmm(row.check_out) }}</span></template>
+        <template #cell-times="{ row }"><span class="readout">{{ hhmm(row.check_in) }} – {{ hhmm(row.check_out) }}</span></template>
         <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
         <template #cell-decision_note="{ row }">
           <span v-if="row.approver_name" class="text-sm">{{ row.approver_name }}<template v-if="row.decision_note">: {{ row.decision_note }}</template></span>
@@ -153,7 +153,7 @@ const columns: Column<Correction>[] = [
 
     <Modal :open="open" title="Request an attendance correction" @close="open = false">
       <form class="grid gap-4" @submit.prevent="submit">
-        <p class="text-sm text-ink/65">Times are Nepal time. Your manager (or HR) approves it, and the day's record is updated.</p>
+        <p class="text-sm text-ink/70">Times are Nepal time. Your manager (or HR) approves it, and the day's record is updated.</p>
         <label class="field">
           <span class="ledger-label">Day</span>
           <input v-model="form.date" type="date" class="input" :min="minDate" :max="maxDate" required />

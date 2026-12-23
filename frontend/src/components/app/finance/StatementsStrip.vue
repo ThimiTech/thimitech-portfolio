@@ -48,7 +48,7 @@ async function save() {
       :class="s.reconciliation.reconciled ? 'border-moss/30 bg-moss/10 text-moss' : 'border-rust/30 bg-rust/10 text-rust'" @click="viewing = s">
       {{ dateLabel(s.start) }} – {{ dateLabel(s.end) }} · {{ s.reconciliation.reconciled ? 'matches bank' : 'off by ' + amount(s.reconciliation.difference) }}
     </button>
-    <span v-if="!list.length" class="text-xs text-ink/55">None yet. Add the statement's closing balance to check the books against the bank.</span>
+    <span v-if="!list.length" class="text-xs text-ink/65">None yet. Add the statement's closing balance to check the books against the bank.</span>
     <button type="button" class="btn-ghost btn-sm ml-auto" @click="add">+ Statement</button>
   </div>
 

@@ -131,7 +131,7 @@ const showSearch = computed(() => !!props.searchText || server.value);
     <div v-if="showSearch || $slots.toolbar" class="mb-4 flex flex-wrap items-center gap-3">
       <label v-if="showSearch" class="relative min-w-0 flex-1 sm:max-w-xs">
         <span class="sr-only">Search {{ caption }}</span>
-        <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input v-model="typed" type="search" class="input pl-9" :placeholder="searchPlaceholder" />
       </label>
       <slot name="toolbar" />
@@ -179,11 +179,11 @@ const showSearch = computed(() => !!props.searchText || server.value);
     </div>
 
     <nav v-if="pages > 1" class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm" :aria-label="`${caption} pages`">
-      <p class="readout text-xs text-ink/55">{{ from }}–{{ to }} of {{ count }}</p>
+      <p class="readout text-xs text-ink/65">{{ from }}–{{ to }} of {{ count }}</p>
       <div class="flex items-center gap-2">
-        <button type="button" class="btn-ghost btn-sm" :disabled="page === 1 || loading" @click="page--">← Prev</button>
-        <span class="readout text-xs text-ink/60" aria-live="polite">Page {{ page }} / {{ pages }}</span>
-        <button type="button" class="btn-ghost btn-sm" :disabled="page === pages || loading" @click="page++">Next →</button>
+        <button type="button" class="btn-ghost btn-sm" :disabled="page === 1 || loading" @click="page--">Previous</button>
+        <span class="readout text-xs text-ink/70" aria-live="polite">Page {{ page }} / {{ pages }}</span>
+        <button type="button" class="btn-ghost btn-sm" :disabled="page === pages || loading" @click="page++">Next</button>
       </div>
     </nav>
   </div>

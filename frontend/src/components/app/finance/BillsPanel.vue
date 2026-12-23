@@ -108,7 +108,7 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
       <div class="mb-3 flex flex-wrap items-end gap-3">
         <div>
           <h2 id="vat-title" class="text-lg font-medium">VAT position · FY {{ fy }}</h2>
-          <p class="text-sm text-ink/60">From accepted bills. File the VAT return by the 25th of the next Nepali month.</p>
+          <p class="text-sm text-ink/70">From accepted bills. File the VAT return by the 25th of the next Nepali month.</p>
         </div>
         <span class="flex-1" />
         <button type="button" class="btn-ghost btn-sm" :aria-expanded="showMonths" :disabled="!activeMonths.length" @click="showMonths = !showMonths">
@@ -119,17 +119,17 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
         <div class="panel p-4">
           <p class="ledger-label">Sales VAT collected</p>
           <p class="readout mt-2 text-xl">{{ amount(register.totals.sales.vat) }}</p>
-          <p class="mt-1 text-xs text-ink/55">{{ register.totals.sales.count }} sales bills · taxable {{ amount(register.totals.sales.taxable, 0) }}</p>
+          <p class="mt-1 text-xs text-ink/65">{{ register.totals.sales.count }} sales bills · taxable {{ amount(register.totals.sales.taxable, 0) }}</p>
         </div>
         <div class="panel p-4">
           <p class="ledger-label">Purchase VAT to claim</p>
           <p class="readout mt-2 text-xl">{{ amount(register.totals.purchase.vat) }}</p>
-          <p class="mt-1 text-xs text-ink/55">{{ register.totals.purchase.count }} purchase bills · taxable {{ amount(register.totals.purchase.taxable, 0) }}</p>
+          <p class="mt-1 text-xs text-ink/65">{{ register.totals.purchase.count }} purchase bills · taxable {{ amount(register.totals.purchase.taxable, 0) }}</p>
         </div>
         <div class="panel p-4">
           <p class="ledger-label">{{ Number(register.totals.vat_payable) >= 0 ? 'Net VAT payable' : 'VAT credit carried' }}</p>
           <p class="readout mt-2 text-xl" :class="Number(register.totals.vat_payable) > 0 ? 'text-rust' : 'text-moss'">{{ amount(Math.abs(Number(register.totals.vat_payable))) }}</p>
-          <p class="mt-1 text-xs text-ink/55">Sales VAT minus purchase VAT</p>
+          <p class="mt-1 text-xs text-ink/65">Sales VAT minus purchase VAT</p>
         </div>
       </div>
       <div v-if="showMonths" class="panel relative mt-3 overflow-x-auto">
@@ -168,22 +168,22 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
             <tr v-for="b in shown" :key="b.id">
               <td class="whitespace-nowrap">
                 <button type="button" class="flex items-center gap-2 text-left hover:text-river" :disabled="!b.has_file" :title="b.has_file ? 'View picture' : 'No picture'" @click="viewing = b">
-                  <span class="rounded px-1.5 py-0.5 font-mono text-[10px]" :class="b.kind === 'sales' ? 'bg-moss/12 text-moss' : 'bg-river/12 text-river'">{{ b.kind === 'sales' ? 'SALE' : 'BUY' }}</span>
-                  <span><span class="block font-mono font-medium text-ink">{{ b.bill_number }}</span><span class="block text-xs text-ink/55">{{ dateLabel(b.bill_date) }}</span></span>
-                  <svg v-if="b.has_file" viewBox="0 0 24 24" class="h-3.5 w-3.5 text-ink/45" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-8 8" /></svg>
+                  <span class="rounded px-1.5 py-0.5 text-xs" :class="b.kind === 'sales' ? 'bg-moss/12 text-moss' : 'bg-river/12 text-river'">{{ b.kind === 'sales' ? 'SALE' : 'BUY' }}</span>
+                  <span><span class="block font-medium text-ink">{{ b.bill_number }}</span><span class="block text-xs text-ink/65">{{ dateLabel(b.bill_date) }}</span></span>
+                  <svg v-if="b.has_file" viewBox="0 0 24 24" class="h-3.5 w-3.5 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-8 8" /></svg>
                 </button>
               </td>
               <td class="min-w-40">
                 <span class="block text-ink">{{ b.party_name }}</span>
-                <span class="block text-xs text-ink/55">{{ b.party_pan ? `PAN ${b.party_pan}` : 'No PAN' }}{{ b.description ? ` · ${b.description}` : '' }}</span>
+                <span class="block text-xs text-ink/65">{{ b.party_pan ? `PAN ${b.party_pan}` : 'No PAN' }}{{ b.description ? ` · ${b.description}` : '' }}</span>
               </td>
               <td class="readout text-right">{{ amount(b.taxable_amount) }}</td>
               <td class="readout text-right">{{ amount(b.vat_amount) }}</td>
               <td class="readout text-right font-medium text-ink">{{ amount(b.total) }}</td>
-              <td class="text-xs text-ink/60">{{ b.submitted_by_name || 'Finance' }}<span v-if="!b.in_company_name" class="block text-rust">Not in company name</span></td>
+              <td class="text-xs text-ink/70">{{ b.submitted_by_name || 'Finance' }}<span v-if="!b.in_company_name" class="block text-rust">Not in company name</span></td>
               <td>
                 <StatusPill :status="TONE[b.status]" :label="BILL_STATUS_LABEL[b.status]" />
-                <span v-if="b.status === 'rejected' && b.review_note" class="mt-1 block max-w-48 text-[11px] text-ink/55">{{ b.review_note }}</span>
+                <span v-if="b.status === 'rejected' && b.review_note" class="mt-1 block max-w-48 text-xs text-ink/65">{{ b.review_note }}</span>
               </td>
               <td><div class="flex justify-end gap-2 whitespace-nowrap">
                 <template v-if="b.status === 'submitted'">
@@ -194,7 +194,7 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
                 <button class="btn-ghost btn-sm text-rust" @click="remove(b)">Delete</button>
               </div></td>
             </tr>
-            <tr v-if="!loading && !shown.length"><td colspan="8" class="py-8 text-center text-ink/60">No bills{{ status !== 'all' || kind !== 'all' || search ? ' match these filters' : ` in FY ${fy} yet. Add one, or ask staff to submit theirs from My pay → Bills` }}.</td></tr>
+            <tr v-if="!loading && !shown.length"><td colspan="8" class="py-8 text-center text-ink/70">No bills{{ status !== 'all' || kind !== 'all' || search ? ' match these filters' : ` in FY ${fy} yet. Add one, or ask staff to submit theirs from My pay, under VAT bills` }}.</td></tr>
           </tbody>
         </table>
       </div>

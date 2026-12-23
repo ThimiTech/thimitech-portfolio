@@ -91,11 +91,11 @@ async function onKey(e: KeyboardEvent, index: number) {
         :tabindex="c.date === focusDate ? 0 : -1"
         :aria-label="c.label"
         :aria-pressed="c.date === selected"
-        class="group relative flex min-h-[64px] min-w-0 flex-col items-stretch gap-1 border-b border-r border-dashed border-ink/10 p-1 text-left transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-river/50 sm:min-h-[112px] sm:p-1.5 [&:nth-child(7n)]:border-r-0"
+        class="group relative flex min-h-[64px] min-w-0 flex-col items-stretch gap-1 border-b border-r border-ink/10 p-1 text-left transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-river/50 sm:min-h-[112px] sm:p-1.5 [&:nth-child(7n)]:border-r-0"
         :class="[
           c.weekend ? 'bg-panel/55' : 'bg-transparent',
           c.date === selected ? '!bg-flag/[0.07]' : 'hover:bg-panel/40',
-          c.inMonth ? '' : 'text-ink/35',
+          c.inMonth ? '' : 'text-ink/60',
         ]"
         @click="emit('select', c.date)"
         @keydown="onKey($event, i)"
@@ -110,7 +110,7 @@ async function onKey(e: KeyboardEvent, index: number) {
           >
             {{ c.day }}
           </span>
-          <span v-if="c.date === today" class="hidden font-mono text-[9px] tracking-[0.12em] text-flag uppercase lg:inline">
+          <span v-if="c.date === today" class="hidden text-xs text-flag lg:inline">
             Today
           </span>
         </span>
@@ -119,11 +119,11 @@ async function onKey(e: KeyboardEvent, index: number) {
         <span
           v-for="h in c.holidays"
           :key="itemKey(h)"
-          class="-mx-1 block truncate border-l-2 px-1.5 py-0.5 text-[10.5px] leading-tight text-rust sm:-mx-1.5"
-          :class="h.meta.is_optional ? 'border-dashed border-rust/60 bg-rust/[0.05]' : 'border-rust bg-rust/10'"
+          class="-mx-1 block truncate border-l-2 px-1.5 py-0.5 text-xs leading-tight text-rust sm:-mx-1.5"
+          :class="h.meta.is_optional ? 'border-rust/60 bg-rust/[0.05]' : 'border-rust bg-rust/10'"
           :title="h.title"
         >
-          <span class="font-mono text-[9px] tracking-wider">{{ h.meta.is_optional ? "OPT" : "HOL" }}</span>
+          <span class="text-xs">{{ h.meta.is_optional ?"OPT" :"HOL" }}</span>
           <span class="hidden sm:inline"> {{ h.title }}</span>
         </span>
 
@@ -132,14 +132,14 @@ async function onKey(e: KeyboardEvent, index: number) {
           <span
             v-for="it in c.others.slice(0, MAX_CHIPS)"
             :key="itemKey(it)"
-            class="block truncate rounded border px-1 py-px text-[10.5px] leading-tight"
+            class="block truncate rounded border px-1 py-px text-xs leading-tight"
             :class="KIND[it.kind].chip"
             :title="it.title"
           >
-            <span class="font-mono text-[9px] tracking-wider opacity-80">{{ KIND[it.kind].prefix }}</span>
+            <span class="text-xs opacity-80">{{ KIND[it.kind].prefix }}</span>
             {{ it.title }}
           </span>
-          <span v-if="c.others.length > MAX_CHIPS" class="font-mono text-[10px] text-ink/50">
+          <span v-if="c.others.length > MAX_CHIPS" class="text-xs text-ink/65">
             +{{ c.others.length - MAX_CHIPS }} more
           </span>
         </span>

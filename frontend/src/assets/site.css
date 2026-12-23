@@ -1,0 +1,192 @@
+/* The public site ("orbit to daylight"). Every public page sits in `.descent`: the landing page scrolls
+   `--day` from 0 (space) to 1 (snow), every other page is `.is-day` from the start, the footer is always `.night`. */
+.descent,
+.descent .daylight,
+.descent .night {
+  --night: #0a1440;
+  --snow: #f4f7fc;
+  --bg: color-mix(in oklab, var(--snow) calc(var(--day) * 100%), var(--night));
+  --fg: color-mix(in oklab, #0e1a33 calc(var(--day) * 100%), #f2f6ff);
+  --dim: color-mix(in oklab, var(--fg) 76%, var(--bg));
+  --line: color-mix(in oklab, var(--fg) 15%, var(--bg));
+  --line-strong: color-mix(in oklab, var(--fg) 36%, var(--bg));
+  --sheet: color-mix(in oklab, #ffffff calc(var(--day) * 100%), #14205a);
+  /* What you can press: white in space, blue by day. */
+  --action: color-mix(in oklab, #1d4fd7 calc(var(--day) * 100%), #ffffff);
+  --on-action: color-mix(in oklab, #ffffff calc(var(--day) * 100%), #0a1440);
+  /* Crimson means Nepal: the pin on the map, and nothing you can press. */
+  --home: color-mix(in oklab, #d81e48 calc(var(--day) * 100%), #ff5a7a);
+  --error: #c01f3f;
+}
+.descent {
+  --day: 0;
+  --wrap: min(100vw - 40px, 1240px);
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+.descent.is-day,
+.descent.is-static .daylight {
+  --day: 1;
+}
+.descent .night {
+  --day: 0;
+}
+.descent section,
+.descent .foot {
+  background: var(--bg);
+  color: var(--fg);
+}
+.descent .wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+/* Wide screens: keep the text clear of the altimeter on the right edge. */
+@media (min-width: 1101px) {
+  .descent.has-hud {
+    --wrap: min(100vw - 260px, 1240px);
+  }
+}
+
+.descent h1,
+.descent h2,
+.descent h3 {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.descent h2 {
+  font-size: clamp(36px, 4.8vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.descent .page-title {
+  margin: 0;
+  font-size: clamp(40px, 5.6vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.descent .intro {
+  max-width: 56ch;
+  margin: 0;
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--dim);
+}
+
+.descent .btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: none;
+  font: 600 16px/1.2 var(--font-body);
+  color: var(--fg);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.descent .btn:hover {
+  border-color: var(--fg);
+  background: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+.descent .btn-solid {
+  border-color: transparent;
+  background: var(--action);
+  color: var(--on-action);
+}
+.descent .btn-solid:hover {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--action) 86%, var(--fg));
+}
+.descent .btn-small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+.descent .btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.descent .link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--action);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.descent .link:hover {
+  text-decoration-thickness: 2px;
+}
+.descent :focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+}
+
+/* Form fields, shared by the contact form and the application form */
+.descent .f {
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.descent .f i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--dim);
+}
+.descent .f input,
+.descent .f textarea,
+.descent .f select {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  font: 400 17px/1.4 var(--font-body);
+  color: var(--fg);
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.descent .f :is(input, textarea, select):focus {
+  border-color: var(--action);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 22%, transparent);
+}
+
+.descent .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.descent .skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--action);
+  color: var(--on-action);
+  transform: translateY(-200%);
+}
+.descent .skip:focus {
+  transform: none;
+}

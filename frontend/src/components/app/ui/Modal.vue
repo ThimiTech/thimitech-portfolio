@@ -92,7 +92,7 @@ onBeforeUnmount(() => { document.removeEventListener("keydown", onKey); if (prop
           <h2 class="font-display text-lg font-medium">{{ title }}</h2>
           <button
             data-close
-            class="rounded-md p-1 text-ink/50 hover:bg-panel hover:text-ink"
+            class="rounded-md p-1 text-ink/65 hover:bg-panel hover:text-ink"
             aria-label="Close"
             @click="requestClose('button')"
           >
@@ -102,7 +102,7 @@ onBeforeUnmount(() => { document.removeEventListener("keydown", onKey); if (prop
         <div class="p-5">
           <slot />
         </div>
-        <div v-if="$slots.footer" class="flex justify-end gap-2 border-t border-dashed border-ink/15 px-5 py-3.5">
+        <div v-if="$slots.footer" class="flex justify-end gap-2 border-t border-ink/15 px-5 py-3.5">
           <slot name="footer" />
         </div>
       </div>

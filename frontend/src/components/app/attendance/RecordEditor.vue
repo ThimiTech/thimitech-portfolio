@@ -102,12 +102,12 @@ async function save() {
         </div>
         <div class="field">
           <label for="rec-in" class="ledger-label">Check-in (NPT)</label>
-          <input id="rec-in" v-model="form.check_in" type="time" class="input font-mono" :aria-invalid="!!errors.check_in" aria-describedby="rec-in-err" />
+          <input id="rec-in" v-model="form.check_in" type="time" class="input" :aria-invalid="!!errors.check_in" aria-describedby="rec-in-err" />
           <p v-if="errors.check_in" id="rec-in-err" class="text-xs text-rust">{{ errors.check_in }}</p>
         </div>
         <div class="field">
           <label for="rec-out" class="ledger-label">Check-out (NPT)</label>
-          <input id="rec-out" v-model="form.check_out" type="time" class="input font-mono" :aria-invalid="!!errors.check_out" aria-describedby="rec-out-err" />
+          <input id="rec-out" v-model="form.check_out" type="time" class="input" :aria-invalid="!!errors.check_out" aria-describedby="rec-out-err" />
           <p v-if="errors.check_out" id="rec-out-err" class="text-xs text-rust">{{ errors.check_out }}</p>
         </div>
       </div>
@@ -116,7 +116,7 @@ async function save() {
         <input id="rec-note" v-model="form.note" maxlength="255" class="input" placeholder="Reason for the correction" />
         <p v-if="errors.note" class="text-xs text-rust">{{ errors.note }}</p>
       </div>
-      <p v-if="record?.check_in_ip" class="font-mono text-[11px] text-ink/45">IP in {{ record.check_in_ip }}<template v-if="record.check_out_ip"> · out {{ record.check_out_ip }}</template></p>
+      <p v-if="record?.check_in_ip" class="text-xs text-ink/65">IP in {{ record.check_in_ip }}<template v-if="record.check_out_ip"> · out {{ record.check_out_ip }}</template></p>
       <p v-if="formError" class="rounded-md border border-rust/30 bg-rust/10 px-3 py-2 text-sm text-rust" role="alert">{{ formError }}</p>
     </form>
     <template #footer>

@@ -133,7 +133,7 @@ async function removePayment(p: SalaryPayment) {
     <div class="panel-head">
       <div>
         <h2 id="pay-title" class="font-display text-base">Salary · {{ monthLabel(period) }}</h2>
-        <p class="mt-0.5 text-xs text-ink/50">
+        <p class="mt-0.5 text-xs text-ink/65">
           {{ slip ? 'From the payslip' : 'Worked out live from attendance and leave' }}. Late days are shown, never deducted.
         </p>
       </div>
@@ -156,12 +156,12 @@ async function removePayment(p: SalaryPayment) {
 
     <div v-else-if="data && fig" class="space-y-5 p-5" :class="loading ? 'opacity-60' : ''">
       <!-- days -->
-      <div v-if="days" class="rounded-lg border border-dashed border-ink/15 p-3 text-sm">
+      <div v-if="days" class="rounded-lg border border-ink/15 p-3 text-sm">
         <p class="flex items-baseline justify-between gap-2">
-          <span class="text-ink/65">Paid days</span>
+          <span class="text-ink/70">Paid days</span>
           <span class="readout text-base font-medium text-ink">{{ fmtD(days.days_worked) }} / {{ days.working_days }}</span>
         </p>
-        <ul class="mt-1.5 space-y-0.5 text-xs text-ink/60">
+        <ul class="mt-1.5 space-y-0.5 text-xs text-ink/70">
           <li v-if="days.absent" class="text-rust">− {{ fmtD(days.absent) }} absent</li>
           <li v-if="days.unpaid_leave" class="text-rust">− {{ fmtD(days.unpaid_leave) }} unpaid leave</li>
           <li v-if="days.before_joining">− {{ days.before_joining }} before joining</li>
@@ -170,20 +170,20 @@ async function removePayment(p: SalaryPayment) {
           <li v-if="!days.absent && !days.unpaid_leave && !days.before_joining">Full attendance</li>
         </ul>
       </div>
-      <p v-else class="text-xs text-ink/55">This payslip's days were entered by hand, not from attendance.</p>
+      <p v-else class="text-xs text-ink/65">This payslip's days were entered by hand, not from attendance.</p>
 
       <!-- money -->
       <dl class="space-y-1.5 text-sm">
-        <div class="flex justify-between gap-3"><dt class="text-ink/60">Basic + allowances (full month)</dt><dd class="readout">{{ amount(Number(fig.basic) + Number(fig.allowances)) }}</dd></div>
-        <div class="flex justify-between gap-3"><dt class="text-ink/60">Earned for the days</dt><dd class="readout">{{ amount(fig.earned) }}</dd></div>
-        <div v-if="slip && Number(slip.bonus)" class="flex justify-between gap-3"><dt class="text-ink/60">Bonus</dt><dd class="readout">{{ amount(slip.bonus) }}</dd></div>
-        <div v-if="Number(fig.ssf_employee)" class="flex justify-between gap-3"><dt class="text-ink/60">SSF 11%</dt><dd class="readout text-rust">− {{ amount(fig.ssf_employee) }}</dd></div>
-        <div v-if="Number(fig.tds)" class="flex justify-between gap-3"><dt class="text-ink/60">{{ ssf ? 'TDS' : 'SST 1%' }}</dt><dd class="readout text-rust">− {{ amount(fig.tds) }}</dd></div>
-        <div v-if="Number(fig.deductions)" class="flex justify-between gap-3"><dt class="text-ink/60">Other deductions</dt><dd class="readout text-rust">− {{ amount(fig.deductions) }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-ink/70">Basic + allowances (full month)</dt><dd class="readout">{{ amount(Number(fig.basic) + Number(fig.allowances)) }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-ink/70">Earned for the days</dt><dd class="readout">{{ amount(fig.earned) }}</dd></div>
+        <div v-if="slip && Number(slip.bonus)" class="flex justify-between gap-3"><dt class="text-ink/70">Bonus</dt><dd class="readout">{{ amount(slip.bonus) }}</dd></div>
+        <div v-if="Number(fig.ssf_employee)" class="flex justify-between gap-3"><dt class="text-ink/70">SSF 11%</dt><dd class="readout text-rust">− {{ amount(fig.ssf_employee) }}</dd></div>
+        <div v-if="Number(fig.tds)" class="flex justify-between gap-3"><dt class="text-ink/70">{{ ssf ? 'TDS' : 'SST 1%' }}</dt><dd class="readout text-rust">− {{ amount(fig.tds) }}</dd></div>
+        <div v-if="Number(fig.deductions)" class="flex justify-between gap-3"><dt class="text-ink/70">Other deductions</dt><dd class="readout text-rust">− {{ amount(fig.deductions) }}</dd></div>
         <div class="flex items-baseline justify-between gap-3 border-t border-ink/15 pt-2">
           <dt class="font-medium text-ink">Net pay</dt><dd class="readout text-xl font-medium text-ink">{{ amount(fig.net) }}</dd>
         </div>
-        <div v-if="Number(fig.ssf_employer)" class="flex justify-between gap-3 text-xs"><dt class="text-ink/50">Company SSF 20% (on top)</dt><dd class="readout text-ink/50">{{ amount(fig.ssf_employer) }}</dd></div>
+        <div v-if="Number(fig.ssf_employer)" class="flex justify-between gap-3 text-xs"><dt class="text-ink/65">Company SSF 20% (on top)</dt><dd class="readout text-ink/65">{{ amount(fig.ssf_employer) }}</dd></div>
       </dl>
 
       <!-- payslip state -->
@@ -192,14 +192,14 @@ async function removePayment(p: SalaryPayment) {
         <div v-if="data.can_manage" class="mt-2">
           <button v-if="slip!.status === 'draft'" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="recalc">Recalculate from attendance</button>
           <button v-else-if="slip!.status === 'issued' && !slip!.payments.length" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="reopen">Reopen to correct</button>
-          <p v-else class="text-xs text-ink/55">Money has been paid against it. To change it, remove the payments, or adjust next month.</p>
+          <p v-else class="text-xs text-ink/65">Money has been paid against it. To change it, remove the payments, or adjust next month.</p>
         </div>
       </div>
 
-      <p v-if="!data.can_manage" class="text-xs text-ink/55">This is your own pay: another admin creates, issues and pays it.</p>
+      <p v-if="!data.can_manage" class="text-xs text-ink/65">This is your own pay: another admin creates, issues and pays it.</p>
       <div v-else-if="!slip" class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-ink btn-sm" :disabled="busy || !data.salary_effective" @click="generate">Create payslip</button>
-        <span class="text-xs text-ink/55">Saves these figures as a draft. Nothing is sent yet.</span>
+        <span class="text-xs text-ink/65">Saves these figures as a draft. Nothing is sent yet.</span>
       </div>
       <div v-else-if="slip.status === 'draft'" class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-ink btn-sm" :disabled="busy" @click="issue">Issue payslip</button>
@@ -210,23 +210,23 @@ async function removePayment(p: SalaryPayment) {
       <div v-if="slip && slip.status !== 'void'" class="space-y-3 border-t border-ink/10 pt-4">
         <div class="flex items-baseline justify-between gap-2">
           <h3 class="ledger-label">Payments</h3>
-          <p class="text-xs text-ink/60">Paid <span class="readout text-ink">{{ amount(slip.paid_amount) }}</span> · left <span class="readout" :class="Number(slip.balance) > 0 ? 'text-rust' : 'text-moss'">{{ amount(slip.balance) }}</span></p>
+          <p class="text-xs text-ink/70">Paid <span class="readout text-ink">{{ amount(slip.paid_amount) }}</span> · left <span class="readout" :class="Number(slip.balance) > 0 ? 'text-rust' : 'text-moss'">{{ amount(slip.balance) }}</span></p>
         </div>
         <div class="h-1.5 overflow-hidden rounded-full bg-panel" role="progressbar" :aria-valuenow="Math.round(paidPct)" aria-valuemin="0" aria-valuemax="100" :aria-label="`${Math.round(paidPct)}% paid`">
           <div class="h-full bg-moss transition-[width]" :style="{ width: `${paidPct}%` }" />
         </div>
-        <ul v-if="slip.payments.length" class="divide-y divide-dashed divide-ink/10 text-sm">
+        <ul v-if="slip.payments.length" class="divide-y divide-ink/10 text-sm">
           <li v-for="p in slip.payments" :key="p.id" class="flex items-start justify-between gap-3 py-2">
             <div class="min-w-0">
-              <p><span class="readout font-medium">{{ amount(p.amount) }}</span> <span class="text-ink/60">· {{ p.method_label }}</span></p>
-              <p class="text-xs text-ink/50">{{ dateLabel(p.paid_on) }}<template v-if="p.reference"> · {{ p.reference }}</template><template v-if="p.transaction"> · bank line linked</template></p>
-              <p v-if="p.note" class="text-xs text-ink/50">{{ p.note }}</p>
-              <p class="text-[11px] text-ink/35">Logged by {{ p.created_by_name || 'someone' }}</p>
+              <p><span class="readout font-medium">{{ amount(p.amount) }}</span> <span class="text-ink/70">· {{ p.method_label }}</span></p>
+              <p class="text-xs text-ink/65">{{ dateLabel(p.paid_on) }}<template v-if="p.reference"> · {{ p.reference }}</template><template v-if="p.transaction"> · bank line linked</template></p>
+              <p v-if="p.note" class="text-xs text-ink/65">{{ p.note }}</p>
+              <p class="text-xs text-ink/60">Logged by {{ p.created_by_name || 'someone' }}</p>
             </div>
             <button v-if="data.can_manage" type="button" class="btn-ghost btn-sm shrink-0" :disabled="busy" :aria-label="`Remove the ${amount(p.amount)} payment of ${dateLabel(p.paid_on)}`" @click="removePayment(p)">Remove</button>
           </li>
         </ul>
-        <p v-else class="text-xs text-ink/50">Nothing paid yet.</p>
+        <p v-else class="text-xs text-ink/65">Nothing paid yet.</p>
 
         <form v-if="canPay" class="grid gap-3 rounded-lg border border-ink/10 bg-panel/30 p-3" @submit.prevent="pay">
           <p class="text-sm font-medium">Record money paid to {{ name }}</p>
@@ -241,7 +241,7 @@ async function removePayment(p: SalaryPayment) {
           <label class="field"><span class="ledger-label">Note</span><input v-model="form.note" maxlength="500" class="input" placeholder="e.g. advance for Tihar" /></label>
           <p v-if="formError" class="text-sm text-rust" role="alert">{{ formError }}</p>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs text-ink/50">Pay part now and the rest later: the payslip is marked paid when the full {{ amount(slip.net) }} is in.</span>
+            <span class="text-xs text-ink/65">Pay part now and the rest later: the payslip is marked paid when the full {{ amount(slip.net) }} is in.</span>
             <button class="btn-ink btn-sm shrink-0" :disabled="busy">Record payment</button>
           </div>
         </form>

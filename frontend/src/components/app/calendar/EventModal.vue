@@ -179,7 +179,7 @@ const fid = (n: string) => `evt-${n}`;
 <template>
   <Modal :open="open" :title="eventId == null ? 'New event' : 'Edit event'" width="max-w-xl" @close="emit('close')">
     <div v-if="loading" class="space-y-3" aria-busy="true" aria-label="Loading event">
-      <div v-for="n in 4" :key="n" class="h-10 animate-pulse rounded-lg border border-dashed border-ink/15 bg-panel/40" />
+      <div v-for="n in 4" :key="n" class="h-10 animate-pulse rounded-lg border border-ink/15 bg-panel/40" />
     </div>
     <div v-else-if="loadError" class="text-sm text-rust" role="alert">
       {{ loadError }}
@@ -219,16 +219,16 @@ const fid = (n: string) => `evt-${n}`;
           <p v-if="errors.end" class="text-xs text-rust">{{ errors.end }}</p>
         </div>
       </fieldset>
-      <p class="-mt-2 font-mono text-[10.5px] text-ink/45">Times are Nepal time (UTC+05:45).</p>
+      <p class="-mt-2 text-xs text-ink/65">Times are Nepal time (UTC+05:45).</p>
 
       <div class="field">
-        <label :for="fid('loc')" class="ledger-label">Location <span class="normal-case tracking-normal text-ink/35">(optional)</span></label>
+        <label :for="fid('loc')" class="ledger-label">Location <span class="text-ink/60">(optional)</span></label>
         <input :id="fid('loc')" v-model="form.location" class="input" maxlength="200" />
         <p v-if="errors.location" class="text-xs text-rust">{{ errors.location }}</p>
       </div>
 
       <div class="field">
-        <label :for="fid('desc')" class="ledger-label">Notes <span class="normal-case tracking-normal text-ink/35">(optional)</span></label>
+        <label :for="fid('desc')" class="ledger-label">Notes <span class="text-ink/60">(optional)</span></label>
         <textarea :id="fid('desc')" v-model="form.description" class="input min-h-20" rows="3" />
       </div>
 
@@ -239,7 +239,7 @@ const fid = (n: string) => `evt-${n}`;
             <option v-for="a in audienceOptions" :key="a" :value="a">{{ AUDIENCE_LABEL[a] }}</option>
           </select>
           <p v-if="errors.audience" class="text-xs text-rust">{{ errors.audience }}</p>
-          <p v-else-if="audienceOptions.length === 1" class="text-xs text-ink/45">Private events are visible to you and your attendees.</p>
+          <p v-else-if="audienceOptions.length === 1" class="text-xs text-ink/65">Private events are visible to you and your attendees.</p>
         </div>
         <div v-if="form.audience === 'department'" class="field">
           <label :for="fid('dept')" class="ledger-label">Department</label>
@@ -252,7 +252,7 @@ const fid = (n: string) => `evt-${n}`;
       </div>
 
       <fieldset class="field">
-        <legend class="ledger-label mb-1.5">Attendees <span class="normal-case tracking-normal text-ink/35">({{ form.attendees.length }} selected)</span></legend>
+        <legend class="ledger-label mb-1.5">Attendees <span class="text-ink/60">({{ form.attendees.length }} selected)</span></legend>
         <ul v-if="form.attendees.length" class="flex flex-wrap gap-1.5" aria-label="Selected attendees">
           <li v-for="id in form.attendees" :key="id">
             <button type="button" class="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-panel/60 px-2 py-0.5 text-xs hover:border-rust/40 hover:text-rust" :aria-label="`Remove ${nameOf(id)}`" @click="toggle(id)">
@@ -260,16 +260,16 @@ const fid = (n: string) => `evt-${n}`;
             </button>
           </li>
         </ul>
-        <p v-if="peopleError" class="text-xs text-ink/50">The staff directory isn't available right now — attendees can be added later.</p>
+        <p v-if="peopleError" class="text-xs text-ink/65">The staff directory isn't available right now — attendees can be added later.</p>
         <template v-else>
           <input v-model="search" type="search" class="input" placeholder="Search people or departments" aria-label="Search attendees" />
-          <div class="max-h-44 overflow-y-auto rounded-lg border border-dashed border-ink/15">
+          <div class="max-h-44 overflow-y-auto rounded-lg border border-ink/15">
             <label v-for="p in filteredPeople" :key="p.id" class="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-panel/50">
               <input type="checkbox" class="h-4 w-4 accent-flag" :checked="form.attendees.includes(p.id)" @change="toggle(p.id)" />
               <span class="min-w-0 flex-1 truncate">{{ p.full_name }}</span>
-              <span v-if="p.department" class="truncate font-mono text-[10.5px] text-ink/45">{{ p.department.name }}</span>
+              <span v-if="p.department" class="truncate text-xs text-ink/65">{{ p.department.name }}</span>
             </label>
-            <p v-if="!filteredPeople.length" class="px-3 py-3 text-xs text-ink/50">{{ people.length ? "No matches." : "Loading people…" }}</p>
+            <p v-if="!filteredPeople.length" class="px-3 py-3 text-xs text-ink/65">{{ people.length ? "No matches." : "Loading people…" }}</p>
           </div>
         </template>
         <p v-if="errors.attendees" class="text-xs text-rust">{{ errors.attendees }}</p>

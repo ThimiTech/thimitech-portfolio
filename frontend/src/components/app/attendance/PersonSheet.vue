@@ -76,17 +76,17 @@ const quickClass: Record<string, string> = {
     <div class="panel-head flex-wrap gap-3">
       <div>
         <h2 id="sheet-title" class="font-display text-base">Attendance sheet</h2>
-        <p class="mt-0.5 text-xs text-ink/50">
+        <p class="mt-0.5 text-xs text-ink/65">
           <template v-if="data.can_edit">Click Present, Late or Absent to set a day. The pencil edits times and notes.</template>
           <template v-else>Read-only. HR admins can change days.</template>
         </p>
       </div>
       <dl class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <div class="flex gap-1.5"><dt class="text-ink/55">Present</dt><dd class="readout text-moss">{{ s.present }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-ink/55">Late</dt><dd class="readout text-contour-ink">{{ s.late }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-ink/55">Absent</dt><dd class="readout text-rust">{{ s.absent }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-ink/55">On leave</dt><dd class="readout text-sky">{{ s.on_leave }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-ink/55">Hours</dt><dd class="readout">{{ fmtMinutes(s.worked_minutes_total) }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-ink/65">Present</dt><dd class="readout text-moss">{{ s.present }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-ink/65">Late</dt><dd class="readout text-contour-ink">{{ s.late }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-ink/65">Absent</dt><dd class="readout text-rust">{{ s.absent }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-ink/65">On leave</dt><dd class="readout text-sky">{{ s.on_leave }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-ink/65">Hours</dt><dd class="readout">{{ fmtMinutes(s.worked_minutes_total) }}</dd></div>
       </dl>
     </div>
 
@@ -106,20 +106,20 @@ const quickClass: Record<string, string> = {
           <tr
             v-for="d in data.days"
             :key="d.date"
-            class="border-b border-dashed border-ink/10"
+            class="border-b border-ink/10"
             :class="[d.kind !== 'working' && 'bg-panel/40', d.date === today && 'bg-flag/[0.04]']"
           >
             <th scope="row" class="py-1.5 pr-2 pl-4 text-left font-normal whitespace-nowrap">
-              <span class="readout" :class="d.kind !== 'working' ? 'text-ink/45' : 'text-ink'">{{ fmtDay(d.date) }}</span>
-              <span v-if="d.holiday_name" class="block max-w-[11rem] truncate text-[11px] text-sky" :title="d.holiday_name">{{ d.holiday_name }}</span>
+              <span class="readout" :class="d.kind !== 'working' ? 'text-ink/65' : 'text-ink'">{{ fmtDay(d.date) }}</span>
+              <span v-if="d.holiday_name" class="block max-w-[11rem] truncate text-xs text-sky" :title="d.holiday_name">{{ d.holiday_name }}</span>
             </th>
             <td class="px-2 py-1.5 whitespace-nowrap">
               <span v-if="d.status" class="inline-flex items-center gap-1.5">
-                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded px-1 font-mono text-[10px] font-medium" :class="STATUS_META[d.status].cell" aria-hidden="true">{{ STATUS_META[d.status].letter }}</span>
+                <span class="inline-flex h-6 min-w-6 items-center justify-center rounded px-1 text-xs font-medium" :class="STATUS_META[d.status].cell" aria-hidden="true">{{ STATUS_META[d.status].letter }}</span>
                 <span class="text-ink/75">{{ STATUS_META[d.status].label }}</span>
               </span>
               <span v-else class="text-ink/30">{{ d.date > today ? "upcoming" : "not employed yet" }}</span>
-              <span v-if="byDate.get(d.date)?.source === 'hr'" class="ml-1.5 text-[10.5px] text-ink/40" title="Set or corrected by HR">HR</span>
+              <span v-if="byDate.get(d.date)?.source === 'hr'" class="ml-1.5 text-xs text-ink/65" title="Set or corrected by HR">HR</span>
             </td>
             <td class="readout hidden px-2 py-1.5 whitespace-nowrap text-ink/70 md:table-cell">
               <template v-if="byDate.get(d.date)?.check_in">{{ fmtTime(byDate.get(d.date)!.check_in) }}–{{ fmtTime(byDate.get(d.date)!.check_out).replace("—", "") }}</template>
@@ -132,8 +132,8 @@ const quickClass: Record<string, string> = {
                     v-for="q in QUICK"
                     :key="q"
                     type="button"
-                    class="border-l border-ink/10 px-2 py-1 text-[11.5px] first:border-l-0 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none disabled:cursor-wait"
-                    :class="byDate.get(d.date)?.status === q ? quickClass[q] : 'text-ink/60 hover:bg-panel hover:text-ink'"
+                    class="border-l border-ink/10 px-2 py-1 text-xs first:border-l-0 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none disabled:cursor-wait"
+                    :class="byDate.get(d.date)?.status === q ? quickClass[q] : 'text-ink/70 hover:bg-panel hover:text-ink'"
                     :aria-pressed="byDate.get(d.date)?.status === q"
                     :disabled="busy === d.date"
                     @click="setStatus(d, q)"
@@ -141,7 +141,7 @@ const quickClass: Record<string, string> = {
                 </div>
                 <button
                   type="button"
-                  class="rounded p-1.5 text-ink/50 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
+                  class="rounded p-1.5 text-ink/65 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
                   :aria-label="`Edit times and note for ${fmtDay(d.date)}`"
                   title="Times, work mode, note"
                   @click="editing = { date: d.date, record: byDate.get(d.date) ?? null }"
@@ -151,7 +151,7 @@ const quickClass: Record<string, string> = {
                 <button
                   v-if="byDate.get(d.date)"
                   type="button"
-                  class="rounded p-1.5 text-ink/50 hover:bg-panel hover:text-rust focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
+                  class="rounded p-1.5 text-ink/65 hover:bg-panel hover:text-rust focus-visible:ring-2 focus-visible:ring-flag focus-visible:outline-none"
                   :aria-label="`Reset ${fmtDay(d.date)} to automatic`"
                   title="Reset to automatic"
                   :disabled="busy === d.date"
@@ -160,7 +160,7 @@ const quickClass: Record<string, string> = {
                   <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg>
                 </button>
               </div>
-              <p v-else-if="byDate.get(d.date)?.note" class="max-w-[16rem] truncate text-right text-xs text-ink/50" :title="byDate.get(d.date)!.note">{{ byDate.get(d.date)!.note }}</p>
+              <p v-else-if="byDate.get(d.date)?.note" class="max-w-[16rem] truncate text-right text-xs text-ink/65" :title="byDate.get(d.date)!.note">{{ byDate.get(d.date)!.note }}</p>
             </td>
           </tr>
         </tbody>

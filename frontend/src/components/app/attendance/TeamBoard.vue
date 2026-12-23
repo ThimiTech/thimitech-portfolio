@@ -53,7 +53,7 @@ const members = computed(() =>
           <button type="button" class="btn-ghost btn-sm !px-2" aria-label="Previous day" @click="date = shiftDate(date, -1)">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
           </button>
-          <input id="team-date" v-model="date" type="date" class="input !w-auto font-mono" required />
+          <input id="team-date" v-model="date" type="date" class="input !w-auto" required />
           <button type="button" class="btn-ghost btn-sm !px-2" aria-label="Next day" @click="date = shiftDate(date, 1)">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
@@ -72,7 +72,7 @@ const members = computed(() =>
     <div v-if="error" class="panel flex flex-col items-start gap-3 border-rust/25 p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
       <div>
         <p class="font-display text-base">Couldn't read the team board</p>
-        <p class="mt-0.5 text-sm text-ink/60">{{ error }}</p>
+        <p class="mt-0.5 text-sm text-ink/70">{{ error }}</p>
       </div>
       <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
     </div>
@@ -87,15 +87,15 @@ const members = computed(() =>
         </div>
         <ul v-if="counts.length" class="flex flex-wrap gap-2" aria-label="Status counts">
           <li v-for="c in counts" :key="c.s" class="flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper px-2.5 py-1 text-xs">
-            <span class="inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 font-mono text-[8.5px]" :class="STATUS_META[c.s].cell" aria-hidden="true">{{ STATUS_META[c.s].letter }}</span>
+            <span class="inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 text-xs" :class="STATUS_META[c.s].cell" aria-hidden="true">{{ STATUS_META[c.s].letter }}</span>
             <span class="readout font-medium">{{ c.n }}</span>
-            <span class="text-ink/55">{{ STATUS_META[c.s].label }}</span>
+            <span class="text-ink/65">{{ STATUS_META[c.s].label }}</span>
           </li>
         </ul>
       </div>
 
       <div v-if="loading && !data" class="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
-        <div v-for="i in 6" :key="i" class="h-[92px] animate-pulse rounded-lg border border-dashed border-ink/15 bg-panel/30" />
+        <div v-for="i in 6" :key="i" class="h-[92px] animate-pulse rounded-lg border border-ink/15 bg-panel/30" />
       </div>
       <EmptyState v-else-if="!members.length" title="No one on this sheet" hint="There are no team members to show for this date or department." />
       <ul v-else class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3" :class="loading ? 'opacity-60' : ''">
@@ -106,15 +106,15 @@ const members = computed(() =>
               <RouterLink :to="{ name: 'app-person', params: { id: m.user.id } }" class="block truncate font-medium text-ink hover:text-flag focus-visible:text-flag focus-visible:outline-none">
                 {{ m.user.full_name }}
               </RouterLink>
-              <p class="truncate text-xs text-ink/50">{{ m.user.designation || m.user.department?.name || m.user.email }}</p>
+              <p class="truncate text-xs text-ink/65">{{ m.user.designation || m.user.department?.name || m.user.email }}</p>
             </div>
             <StatusPill :status="m.status" :label="STATUS_META[m.status]?.label" />
           </div>
-          <dl class="mt-3 grid grid-cols-4 gap-2 border-t border-dashed border-ink/10 pt-3 text-xs">
-            <div><dt class="ledger-label !text-[9px]">In</dt><dd class="readout mt-0.5">{{ fmtTime(m.record?.check_in) }}</dd></div>
-            <div><dt class="ledger-label !text-[9px]">Out</dt><dd class="readout mt-0.5">{{ fmtTime(m.record?.check_out) }}</dd></div>
-            <div><dt class="ledger-label !text-[9px]">Worked</dt><dd class="readout mt-0.5">{{ fmtMinutes(m.record?.worked_minutes) }}</dd></div>
-            <div><dt class="ledger-label !text-[9px]">Mode</dt><dd class="mt-0.5 capitalize">{{ m.record?.work_mode ?? "—" }}</dd></div>
+          <dl class="mt-3 grid grid-cols-4 gap-2 border-t border-ink/10 pt-3 text-xs">
+            <div><dt class="ledger-label !text-xs">In</dt><dd class="readout mt-0.5">{{ fmtTime(m.record?.check_in) }}</dd></div>
+            <div><dt class="ledger-label !text-xs">Out</dt><dd class="readout mt-0.5">{{ fmtTime(m.record?.check_out) }}</dd></div>
+            <div><dt class="ledger-label !text-xs">Worked</dt><dd class="readout mt-0.5">{{ fmtMinutes(m.record?.worked_minutes) }}</dd></div>
+            <div><dt class="ledger-label !text-xs">Mode</dt><dd class="mt-0.5 capitalize">{{ m.record?.work_mode ?? "—" }}</dd></div>
           </dl>
         </li>
       </ul>

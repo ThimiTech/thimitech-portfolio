@@ -36,11 +36,11 @@ const MODES: { id: ThemeMode; label: string }[] = [{ id: "light", label: "Light"
 
 <template>
   <div class="grid gap-8">
-    <PageHeader eyebrow="Self-service" title="Settings" description="How the workspace looks and what your dashboard shows. Saved to your account on every device." />
+    <PageHeader title="Settings" description="How the workspace looks and what your dashboard shows. Saved to your account on every device." />
 
     <section aria-labelledby="set-theme">
       <h2 id="set-theme" class="text-lg font-medium">Theme</h2>
-      <p class="mb-4 text-sm text-ink/60">Changes the colours of every page in the workspace.</p>
+      <p class="mb-4 text-sm text-ink/70">Changes the colours of every page in the workspace.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Theme template">
         <button v-for="t in TEMPLATES" :key="t.id" type="button" role="radio" :aria-checked="template === t.id"
           class="panel flex items-start gap-3 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
@@ -51,16 +51,16 @@ const MODES: { id: ThemeMode; label: string }[] = [{ id: "light", label: "Light"
           <span class="min-w-0">
             <span class="flex items-center gap-2 font-medium text-ink">{{ t.name }}
               <svg v-if="template === t.id" viewBox="0 0 24 24" class="h-4 w-4 text-flag" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></span>
-            <span class="block text-xs text-ink/60">{{ t.hint }}</span>
+            <span class="block text-xs text-ink/70">{{ t.hint }}</span>
           </span>
         </button>
       </div>
       <div class="mt-5">
         <p class="ledger-label mb-2">Mode</p>
-        <p v-if="forced" class="text-sm text-ink/60">This template is always {{ forced }}.</p>
-        <div v-else class="flex w-fit rounded-full border border-ink/15 p-0.5" role="radiogroup" aria-label="Light or dark mode">
+        <p v-if="forced" class="text-sm text-ink/70">This template is always {{ forced }}.</p>
+        <div v-else class="flex w-fit rounded-lg border border-ink/15 p-0.5" role="radiogroup" aria-label="Light or dark mode">
           <button v-for="m in MODES" :key="m.id" type="button" role="radio" :aria-checked="mode === m.id"
-            class="rounded-full px-3.5 py-1 text-sm" :class="mode === m.id ? 'bg-ink text-paper' : 'text-ink/60 hover:text-ink'" @click="pickMode(m.id)">{{ m.label }}</button>
+            class="rounded-full px-3.5 py-1 text-sm" :class="mode === m.id ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'" @click="pickMode(m.id)">{{ m.label }}</button>
         </div>
       </div>
     </section>
@@ -68,14 +68,14 @@ const MODES: { id: ThemeMode; label: string }[] = [{ id: "light", label: "Light"
     <section aria-labelledby="set-bar" class="panel p-5">
       <h2 id="set-bar" class="text-lg font-medium">Top bar</h2>
       <label class="mt-3 flex items-start gap-3 text-sm">
-        <input type="checkbox" class="mt-1 accent-ink" :checked="clocks" @change="toggleClocks" />
-        <span>Show world clocks (Nepal, Dubai, Bhutan)<span class="block text-xs text-ink/55">Shown on wider screens. Hover a clock for the full date and UTC offset.</span></span>
+        <input type="checkbox" class="mt-1 accent-flag" :checked="clocks" @change="toggleClocks" />
+        <span>Show world clocks (Nepal, Dubai, Bhutan)<span class="block text-xs text-ink/65">Shown on wider screens. Hover a clock for the full date and UTC offset.</span></span>
       </label>
     </section>
 
     <section aria-labelledby="set-dash" class="panel p-5">
       <h2 id="set-dash" class="text-lg font-medium">Dashboard</h2>
-      <p class="mt-1 text-sm text-ink/60">Use <strong class="font-medium text-ink">Customise</strong> on the dashboard to drag panels around, resize or hide them.</p>
+      <p class="mt-1 text-sm text-ink/70">Use <strong class="font-medium text-ink">Customise</strong> on the dashboard to drag panels around, resize or hide them.</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <RouterLink to="/app?customise=1" class="btn-ink btn-sm">Customise dashboard</RouterLink>
         <button type="button" class="btn-ghost btn-sm" :disabled="!customised" @click="resetDashboard">Reset to default</button>

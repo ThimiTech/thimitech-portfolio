@@ -81,7 +81,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <PageHeader eyebrow="Admin · Inquiries" title="Inquiries" description="Messages sent from the contact form on the public site. Give each one an owner and close it when it is answered." />
+    <PageHeader title="Inquiries" description="Messages sent from the contact form on the public site. Give each one an owner and close it when it is answered." />
 
     <LoadError v-if="table.error.value" :message="table.error.value" :busy="table.loading.value" @retry="table.load()" />
     <DataTable
@@ -108,13 +108,13 @@ onMounted(async () => {
       </template>
       <template #cell-name="{ row }">
         <button type="button" class="text-left font-medium text-ink hover:text-flag focus-visible:outline-none focus-visible:underline" @click="open(row)">{{ row.name }}</button>
-        <span class="block text-xs text-ink/55">{{ row.company || row.email }}</span>
+        <span class="block text-xs text-ink/65">{{ row.company || row.email }}</span>
       </template>
       <template #cell-message="{ row }"><span class="line-clamp-2 text-ink/75">{{ row.message }}</span></template>
       <template #cell-status="{ row }"><StatusPill :status="row.status" :label="STATUS[row.status]" /></template>
       <template #cell-assignee="{ row }">
         <template v-if="row.assignee_detail">{{ row.assignee_detail.full_name }}</template>
-        <span v-else class="text-ink/40">Unassigned</span>
+        <span v-else class="text-ink/65">Unassigned</span>
       </template>
       <template #cell-created_at="{ row }"><span class="readout text-xs">{{ when(row.created_at) }}</span></template>
     </DataTable>
@@ -129,7 +129,7 @@ onMounted(async () => {
         <p class="ledger-label mt-4">Message · {{ when(current.created_at) }}</p>
         <p class="mt-1 max-h-60 overflow-y-auto text-sm leading-relaxed whitespace-pre-line text-ink/85">{{ current.message }}</p>
 
-        <div class="mt-5 grid gap-4 border-t border-dashed border-ink/15 pt-5 sm:grid-cols-2">
+        <div class="mt-5 grid gap-4 border-t border-ink/15 pt-5 sm:grid-cols-2">
           <label class="field">
             <span class="ledger-label">Status</span>
             <select v-model="draft.status" class="input">

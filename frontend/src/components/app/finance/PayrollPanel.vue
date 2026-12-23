@@ -139,12 +139,12 @@ const salaryChanged = () => loadAll().catch(() => {})
       <div class="mb-4 flex flex-wrap items-end gap-3">
         <div>
           <h2 class="text-lg font-medium">Salary sheet</h2>
-          <p class="text-sm text-ink/60">{{ monthLabel(period) }} · SSF members: 11% from pay + 20% by company, no SST. Others: 1% SST.</p>
+          <p class="text-sm text-ink/70">{{ monthLabel(period) }} · SSF members: 11% from pay + 20% by company, no SST. Others: 1% SST.</p>
         </div>
         <span class="flex-1" />
         <label class="field"><span class="ledger-label">Month</span><input v-model="month" type="month" class="input w-auto" /></label>
         <label class="flex items-center gap-2 self-center text-sm" title="Absent days and unpaid leave reduce pay; paid leave, weekends and holidays don't; late days are shown, not deducted.">
-          <input v-model="fromAttendance" type="checkbox" class="accent-ink" /> From attendance &amp; leave
+          <input v-model="fromAttendance" type="checkbox" class="accent-flag" /> From attendance &amp; leave
         </label>
         <label v-if="!fromAttendance" class="field"><span class="ledger-label">Working days</span><input v-model.number="workingDays" type="number" min="1" max="31" class="input w-24" placeholder="full" /></label>
         <button v-if="fromAttendance" class="btn-ghost" :disabled="busy" @click="showPreview">Preview days</button>
@@ -166,33 +166,33 @@ const salaryChanged = () => loadAll().catch(() => {})
             <tr v-for="s in slips" :key="s.id" :class="s.status === 'void' && 'opacity-50'">
               <td class="min-w-48">
                 <RouterLink :to="{ name: 'app-person-month', params: { id: s.employee }, query: { month } }" class="block font-medium text-ink underline-offset-2 hover:underline" title="Attendance, pay and payments for this month">{{ s.employee_name }}</RouterLink>
-                <span v-if="s.status === 'issued' && Number(s.paid_amount)" class="block text-[11px] text-contour-ink">{{ amount(s.paid_amount, 0) }} paid · {{ amount(s.balance, 0) }} left</span>
-                <span class="block text-xs text-ink/55">{{ [s.employee_meta.designation, s.employee_meta.bank_name, s.employee_meta.bank_account].filter(Boolean).join(' · ') || '—' }}</span>
-                <span v-if="s.employee_meta.pan" class="block text-xs text-ink/55">PAN {{ s.employee_meta.pan }}</span>
+                <span v-if="s.status === 'issued' && Number(s.paid_amount)" class="block text-xs text-contour-ink">{{ amount(s.paid_amount, 0) }} paid · {{ amount(s.balance, 0) }} left</span>
+                <span class="block text-xs text-ink/65">{{ [s.employee_meta.designation, s.employee_meta.bank_name, s.employee_meta.bank_account].filter(Boolean).join(' · ') || '—' }}</span>
+                <span v-if="s.employee_meta.pan" class="block text-xs text-ink/65">PAN {{ s.employee_meta.pan }}</span>
               </td>
               <td class="readout text-right">{{ amount(s.basic, 0) }}</td>
               <td class="readout text-right">{{ amount(s.allowances, 0) }}</td>
               <td class="readout text-right">{{ Number(s.bonus) ? amount(s.bonus, 0) : '' }}</td>
               <td class="readout text-right whitespace-nowrap">
                 <span v-if="s.working_days" :title="att(s) ? breakdown(att(s)!) : 'Entered by hand'">{{ fmtD(Number(s.days_worked)) }}/{{ s.working_days }}</span>
-                <span v-if="att(s)" class="block text-[10.5px] text-ink/50">{{ att(s)!.absent || att(s)!.unpaid_leave ? `−${fmtD(att(s)!.absent + att(s)!.unpaid_leave)} unpaid` : 'full' }}{{ att(s)!.late ? ` · ${att(s)!.late} late` : '' }}</span>
+                <span v-if="att(s)" class="block text-xs text-ink/65">{{ att(s)!.absent || att(s)!.unpaid_leave ? `−${fmtD(att(s)!.absent + att(s)!.unpaid_leave)} unpaid` : 'full' }}{{ att(s)!.late ? ` · ${att(s)!.late} late` : '' }}</span>
               </td>
               <td class="readout text-right">{{ amount(s.gross) }}</td>
               <td class="readout text-right">{{ Number(s.ssf_employee) ? amount(s.ssf_employee) : '' }}</td>
               <td class="readout text-right">{{ Number(s.tds) ? amount(s.tds) : '' }}</td>
               <td class="readout text-right">{{ Number(s.deductions) ? amount(s.deductions) : '' }}</td>
               <td class="readout text-right font-medium text-ink">{{ amount(s.net) }}</td>
-              <td class="readout text-right text-ink/60">{{ Number(s.ssf_employer) ? amount(s.ssf_employer) : '' }}</td>
+              <td class="readout text-right text-ink/70">{{ Number(s.ssf_employer) ? amount(s.ssf_employer) : '' }}</td>
               <td>
                 <StatusPill :status="s.status" />
-                <span v-if="s.transaction_ids.length" class="mt-1 block text-[11px] text-moss">bank line linked</span>
+                <span v-if="s.transaction_ids.length" class="mt-1 block text-xs text-moss">bank line linked</span>
               </td>
               <td><div class="flex justify-end gap-2">
                 <button v-if="s.status === 'draft'" class="btn-ghost btn-sm" @click="edit(s)">Edit</button>
                 <RecordActions resource="payslips" :id="s.id" :status="s.status" @changed="loadSlips" />
               </div></td>
             </tr>
-            <tr v-if="!slips.length"><td colspan="13" class="py-8 text-center text-ink/60">No payslips for {{ monthLabel(period) }}. Generate drafts from the salary structures below.</td></tr>
+            <tr v-if="!slips.length"><td colspan="13" class="py-8 text-center text-ink/70">No payslips for {{ monthLabel(period) }}. Generate drafts from the salary structures below.</td></tr>
           </tbody>
           <tfoot v-if="slips.length" class="font-medium">
             <tr>
@@ -208,12 +208,12 @@ const salaryChanged = () => loadAll().catch(() => {})
 
     <section v-if="dues">
       <h2 class="text-lg font-medium">TDS and SSF dues · FY {{ fy }}</h2>
-      <p class="mb-4 text-sm text-ink/60">Deposit TDS to IRD by the 25th and SSF by the 15th of the next Nepali month. Record each deposit in Bank &amp; cash under "TDS deposit" or "SSF contribution".</p>
+      <p class="mb-4 text-sm text-ink/70">Deposit TDS to IRD by the 25th and SSF by the 15th of the next Nepali month. Record each deposit in Bank &amp; cash under "TDS deposit" or "SSF contribution".</p>
       <div class="mb-4 grid gap-3 sm:grid-cols-2">
         <div v-for="k in (['tds', 'ssf'] as const)" :key="k" class="panel p-4">
           <p class="ledger-label">{{ k === 'tds' ? 'TDS (IRD)' : 'SSF (11% + 20%)' }}</p>
           <p class="readout mt-2 text-xl" :class="Number(dues.totals[k].outstanding) > 0 ? 'text-rust' : 'text-moss'">{{ amount(dues.totals[k].outstanding) }} outstanding</p>
-          <p class="mt-1 text-xs text-ink/55">Withheld {{ amount(dues.totals[k].accrued) }} · deposited {{ amount(dues.totals[k].deposited) }}</p>
+          <p class="mt-1 text-xs text-ink/65">Withheld {{ amount(dues.totals[k].accrued) }} · deposited {{ amount(dues.totals[k].deposited) }}</p>
         </div>
       </div>
       <div v-if="dues.months.length" class="panel relative overflow-x-auto">
@@ -234,23 +234,23 @@ const salaryChanged = () => loadAll().catch(() => {})
     <SalaryPanel :salaries="salaries" :staff="lookups.staff" @changed="salaryChanged" />
 
     <Modal :open="!!preview" :title="`Paid days from attendance · ${monthLabel(period)}`" width="max-w-4xl" @close="preview = null">
-      <p class="mb-3 text-sm text-ink/65">Absent days (no check-in, no approved leave) and unpaid leave reduce pay. Paid leave, weekends and holidays are paid. Late check-ins are listed but not deducted. Days still ahead in the month count as worked, so generate after month end for final figures.</p>
+      <p class="mb-3 text-sm text-ink/70">Absent days (no check-in, no approved leave) and unpaid leave reduce pay. Paid leave, weekends and holidays are paid. Late check-ins are listed but not deducted. Days still ahead in the month count as worked, so generate after month end for final figures.</p>
       <div class="relative max-h-[60vh] overflow-auto rounded-lg border border-ink/10">
         <table class="ledger-table text-[13px]">
           <thead><tr><th>Employee</th><th class="text-right">Working</th><th class="text-right">Absent</th><th class="text-right">Unpaid leave</th><th class="text-right">Paid leave</th><th class="text-right">Late</th><th class="text-right">Paid days</th><th class="text-right">Earned</th><th class="text-right">Net</th></tr></thead>
           <tbody>
             <tr v-for="r in preview" :key="r.employee">
-              <td>{{ r.employee_name }}<span v-if="r.before_joining" class="block text-[11px] text-ink/50">joined mid-month ({{ r.before_joining }} days before)</span></td>
+              <td>{{ r.employee_name }}<span v-if="r.before_joining" class="block text-xs text-ink/65">joined mid-month ({{ r.before_joining }} days before)</span></td>
               <td class="readout text-right">{{ r.working_days }}</td>
               <td class="readout text-right" :class="{ 'text-rust': r.absent }">{{ fmtD(r.absent) }}</td>
               <td class="readout text-right" :class="{ 'text-rust': r.unpaid_leave }">{{ fmtD(r.unpaid_leave) }}</td>
               <td class="readout text-right">{{ fmtD(r.paid_leave) }}</td>
-              <td class="readout text-right text-ink/60">{{ r.late }}</td>
+              <td class="readout text-right text-ink/70">{{ r.late }}</td>
               <td class="readout text-right font-medium">{{ fmtD(r.days_worked) }}</td>
               <td class="readout text-right">{{ amount(r.earned) }}</td>
               <td class="readout text-right font-medium">{{ amount(r.net) }}</td>
             </tr>
-            <tr v-if="preview && !preview.length"><td colspan="9" class="py-6 text-center text-ink/60">No active salary structures for this month.</td></tr>
+            <tr v-if="preview && !preview.length"><td colspan="9" class="py-6 text-center text-ink/70">No active salary structures for this month.</td></tr>
           </tbody>
         </table>
       </div>
@@ -266,11 +266,11 @@ const salaryChanged = () => loadAll().catch(() => {})
           <label class="field"><span class="ledger-label">Days paid</span><input v-model.number="form.days_worked" type="number" min="0" max="31" step="0.5" class="input" /></label>
           <label class="field"><span class="ledger-label">Other deductions</span><input v-model="form.deductions" type="number" step="0.01" min="0" class="input readout" /></label>
         </div>
-        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-ink/15 px-3 py-2 text-sm">
-          <span class="min-w-0 flex-1 text-ink/65">{{ editing && att(editing) ? breakdown(att(editing)!) : 'Days were not worked out from attendance.' }}</span>
+        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-ink/15 px-3 py-2 text-sm">
+          <span class="min-w-0 flex-1 text-ink/70">{{ editing && att(editing) ? breakdown(att(editing)!) : 'Days were not worked out from attendance.' }}</span>
           <button type="button" class="btn-ghost btn-sm" @click="recalc">Recalculate from attendance</button>
         </div>
-        <label class="flex items-center gap-2 text-sm"><input v-model="form.auto" type="checkbox" class="accent-ink" /> Work out SSF and TDS automatically</label>
+        <label class="flex items-center gap-2 text-sm"><input v-model="form.auto" type="checkbox" class="accent-flag" /> Work out SSF and TDS automatically</label>
         <div v-if="!form.auto" class="grid grid-cols-3 gap-3">
           <label class="field"><span class="ledger-label">SSF employee</span><input v-model="form.ssf_employee" type="number" step="0.01" min="0" class="input readout" /></label>
           <label class="field"><span class="ledger-label">SSF company</span><input v-model="form.ssf_employer" type="number" step="0.01" min="0" class="input readout" /></label>

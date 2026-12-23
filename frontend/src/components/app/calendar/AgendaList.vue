@@ -20,7 +20,7 @@ const groups = computed(() => {
 
 <template>
   <EmptyState v-if="!groups.length" title="A clear horizon" hint="Nothing scheduled in the next 30 days." />
-  <ol v-else class="divide-y divide-dashed divide-ink/15">
+  <ol v-else class="divide-y divide-ink/15">
     <li v-for="g in groups" :key="g.date" class="grid grid-cols-[64px_minmax(0,1fr)] gap-3 px-4 py-2 sm:grid-cols-[96px_minmax(0,1fr)] sm:px-5">
       <div class="pt-3">
         <p class="font-display text-[28px] leading-none" :class="g.date === today ? 'text-flag' : 'text-ink'">
@@ -29,9 +29,9 @@ const groups = computed(() => {
         <p class="ledger-label mt-1" :class="weekend.includes(weekdayOf(g.date)) ? '!text-rust/70' : ''">
           {{ fmtDate(g.date, { weekday: "short", month: "short" }) }}
         </p>
-        <p v-if="g.date === today" class="mt-1 font-mono text-[9.5px] tracking-[0.12em] text-flag uppercase">Today</p>
+        <p v-if="g.date === today" class="mt-1 text-xs text-flag">Today</p>
       </div>
-      <div class="divide-y divide-dashed divide-ink/10">
+      <div class="divide-y divide-ink/10">
         <ItemRow v-for="it in g.items" :key="itemKey(it)" :item="it" @edit="emit('edit', $event)" @delete="emit('delete', $event)" />
       </div>
     </li>

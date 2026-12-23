@@ -97,16 +97,16 @@ const latest = computed(() => props.series.map((s) => [...s.values].reverse().fi
   <figure class="min-w-0 overflow-hidden">
     <figcaption class="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <span class="text-sm font-medium text-ink">{{ title }}</span>
-      <span v-if="series.length > 1" class="flex flex-wrap gap-3 text-xs text-ink/60">
+      <span v-if="series.length > 1" class="flex flex-wrap gap-3 text-xs text-ink/70">
         <span v-for="(s, i) in series" :key="s.label" class="flex items-center gap-1.5">
           <span class="inline-block h-2.5 w-3 rounded-[2px]" :style="{ background: s.color, opacity: i === 0 ? 0.35 : 1 }" aria-hidden="true" />
           {{ s.label }} <span class="readout text-ink">{{ latest[i] == null ? "—" : format(latest[i]!) }}</span>
         </span>
       </span>
-      <span v-else-if="latest[0] != null" class="readout text-xs text-ink/60">now {{ format(latest[0]!) }}</span>
+      <span v-else-if="latest[0] != null" class="readout text-xs text-ink/70">now {{ format(latest[0]!) }}</span>
     </figcaption>
     <div ref="box" class="relative w-full min-w-0">
-      <p v-if="n < 2" class="grid place-items-center rounded-lg border border-dashed border-ink/15 text-xs text-ink/50" :style="{ height: `${H}px` }">
+      <p v-if="n < 2" class="grid place-items-center rounded-lg border border-ink/15 text-xs text-ink/65" :style="{ height: `${H}px` }">
         Collecting samples (one every 5 minutes)…
       </p>
       <svg
@@ -127,8 +127,8 @@ const latest = computed(() => props.series.map((s) => [...s.values].reverse().fi
         <g class="text-ink" aria-hidden="true">
           <line v-for="g in grid" :key="g.y" :x1="PAD.left" :x2="width - PAD.right" :y1="g.y" :y2="g.y" stroke="currentColor" stroke-opacity="0.08" />
           <line :x1="PAD.left" :x2="width - PAD.right" :y1="base" :y2="base" stroke="currentColor" stroke-opacity="0.2" />
-          <text v-for="g in grid" :key="`l${g.y}`" :x="width - PAD.right" :y="g.y - 3" text-anchor="end" class="fill-current font-mono text-[10px]" fill-opacity="0.45">{{ g.label }}</text>
-          <text v-for="(t, i) in ticks" :key="t.x" :x="t.x" :y="H - 5" :text-anchor="i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'" class="fill-current font-mono text-[10px]" fill-opacity="0.45">{{ t.label }}</text>
+          <text v-for="g in grid" :key="`l${g.y}`" :x="width - PAD.right" :y="g.y - 3" text-anchor="end" class="fill-current text-xs" fill-opacity="0.45">{{ g.label }}</text>
+          <text v-for="(t, i) in ticks" :key="t.x" :x="t.x" :y="H - 5" :text-anchor="i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'" class="fill-current text-xs" fill-opacity="0.45">{{ t.label }}</text>
         </g>
         <path v-if="series[0]" :d="area(series[0].values)" :fill="series[0].color" fill-opacity="0.16" />
         <path v-for="s in series" :key="s.label" :d="line(s.values)" fill="none" :stroke="s.color" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
@@ -145,15 +145,15 @@ const latest = computed(() => props.series.map((s) => [...s.values].reverse().fi
         :style="tip.flip ? { right: `${width - tip.left + 10}px` } : { left: `${tip.left + 10}px` }"
         role="status"
       >
-        <p class="mb-1 text-ink/55">{{ tip.when }}</p>
+        <p class="mb-1 text-ink/65">{{ tip.when }}</p>
         <p v-for="r in tip.rows" :key="r.label" class="flex items-center gap-2">
           <span class="inline-block h-0.5 w-3 rounded" :style="{ background: r.color }" aria-hidden="true" />
           <span class="readout font-semibold text-ink">{{ r.value }}</span>
-          <span class="text-ink/55">{{ r.label }}</span>
+          <span class="text-ink/65">{{ r.label }}</span>
         </p>
       </div>
     </div>
-    <details v-if="n >= 2" class="mt-1 text-xs text-ink/55">
+    <details v-if="n >= 2" class="mt-1 text-xs text-ink/65">
       <summary class="w-fit cursor-pointer hover:text-ink">Table</summary>
       <div class="relative mt-1 max-h-56 overflow-auto rounded-lg border border-ink/10">
         <table class="ledger-table">

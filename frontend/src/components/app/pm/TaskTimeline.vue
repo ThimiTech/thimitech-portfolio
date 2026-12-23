@@ -183,10 +183,10 @@ const barTone = (t: Task) =>
     <div class="panel-head flex-wrap">
       <div>
         <h2 class="font-medium">Delivery timeline</h2>
-        <span class="text-xs text-ink/60">{{ undated }} work item{{ undated === 1 ? '' : 's' }} without dates</span>
+        <span class="text-xs text-ink/70">{{ undated }} work item{{ undated === 1 ? '' : 's' }} without dates</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="flex items-center gap-2 text-xs text-ink/60"
+        <label class="flex items-center gap-2 text-xs text-ink/70"
           >Group
           <select v-model="groupBy" class="input !w-auto !py-1 text-xs">
             <option value="none">None</option>
@@ -195,13 +195,13 @@ const barTone = (t: Task) =>
             <option value="assignee">Assignee</option>
           </select></label
         >
-        <div class="flex rounded-full border border-ink/15 p-0.5" role="group" aria-label="Zoom">
+        <div class="flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Zoom">
           <button
             v-for="z in Object.keys(ZOOM) as (keyof typeof ZOOM)[]"
             :key="z"
             type="button"
             class="rounded-full px-3 py-1 text-xs"
-            :class="zoom === z ? 'bg-ink text-paper' : 'text-ink/60 hover:text-ink'"
+            :class="zoom === z ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'"
             :aria-pressed="zoom === z"
             @click="zoom = z"
           >
@@ -210,14 +210,14 @@ const barTone = (t: Task) =>
         </div>
       </div>
     </div>
-    <div v-if="!dated.length && !milestones.length" class="p-10 text-center text-sm text-ink/60">
+    <div v-if="!dated.length && !milestones.length" class="p-10 text-center text-sm text-ink/70">
       Add dates to tasks or a milestone to start your timeline.
     </div>
     <div v-else class="flex max-h-[70vh] overflow-auto" @pointermove="onMove">
       <!-- left: labels -->
       <div class="sticky left-0 z-20 w-44 shrink-0 border-r border-ink/10 bg-sheet sm:w-56">
         <div class="sticky top-0 z-10 h-14 border-b border-ink/10 bg-sheet px-3 pt-8 ledger-label">Work item</div>
-        <div v-if="sprints.length" class="flex h-8 items-center border-b border-dashed border-ink/10 px-3 text-xs text-ink/60">Sprints</div>
+        <div v-if="sprints.length" class="flex h-8 items-center border-b border-ink/10 px-3 text-xs text-ink/70">Sprints</div>
         <template v-for="g in groups" :key="g.key">
           <button
             v-if="g.epic"
@@ -226,7 +226,7 @@ const barTone = (t: Task) =>
             @click="emit('select', g.epic)"
           >
             <span class="truncate">{{ g.label }}</span>
-            <span class="ml-auto shrink-0 font-mono text-[10px] font-normal text-ink/55">{{ g.done }}/{{ g.total }}</span>
+            <span class="ml-auto shrink-0 text-xs font-normal text-ink/65">{{ g.done }}/{{ g.total }}</span>
           </button>
           <div v-else-if="g.label" class="flex h-8 items-center bg-panel/50 px-3 text-xs font-medium">{{ g.label }}</div>
           <button
@@ -235,17 +235,17 @@ const barTone = (t: Task) =>
             class="flex h-10 w-full items-center gap-2 border-b border-ink/5 px-3 text-left text-sm hover:text-river"
             @click="emit('select', t)"
           >
-            <span class="shrink-0 font-mono text-[10px] text-ink/50">{{ t.key }}</span>
+            <span class="shrink-0 text-xs text-ink/65">{{ t.key }}</span>
             <span class="truncate">{{ t.title }}</span>
           </button>
         </template>
         <div
           v-for="m in milestones"
           :key="`ml${m.id}`"
-          class="flex h-9 items-center gap-2 border-b border-dashed border-ink/10 px-3 text-sm"
+          class="flex h-9 items-center gap-2 border-b border-ink/10 px-3 text-sm"
         >
           <span class="text-flag" aria-hidden="true">{{ m.completed ? '✓' : '◆' }}</span>
-          <span class="truncate" :class="m.completed ? 'text-ink/50 line-through' : ''">{{ m.title }}</span>
+          <span class="truncate" :class="m.completed ? 'text-ink/65 line-through' : ''">{{ m.title }}</span>
         </div>
       </div>
       <!-- right: chart -->
@@ -262,7 +262,7 @@ const barTone = (t: Task) =>
           <span
             v-for="t in ticks"
             :key="t.left"
-            class="absolute bottom-1 font-mono text-[10px] text-ink/50"
+            class="absolute bottom-1 text-xs text-ink/65"
             :style="{ left: `${t.left + 2}px` }"
             >{{ t.label }}</span
           >
@@ -278,15 +278,15 @@ const barTone = (t: Task) =>
             />
           </template>
           <div v-if="today !== null" class="absolute inset-y-0 z-10 w-px bg-flag" :style="{ left: `${today}px` }">
-            <span class="absolute -left-4 -top-0 rounded bg-flag px-1 font-mono text-[9px] text-on-accent">today</span>
+            <span class="absolute -left-4 -top-0 rounded bg-flag px-1 text-xs text-on-accent">today</span>
           </div>
         </div>
-        <div v-if="sprints.length" class="relative h-8 border-b border-dashed border-ink/10">
+        <div v-if="sprints.length" class="relative h-8 border-b border-ink/10">
           <div
             v-for="s in sprints"
             :key="s.id"
-            class="absolute top-1.5 h-5 truncate rounded border px-1.5 text-[10px] leading-[18px]"
-            :class="s.status === 'active' ? 'border-flag/40 bg-flag/10 text-flag' : s.status === 'completed' ? 'border-moss/30 bg-moss/10 text-moss' : 'border-ink/15 bg-panel text-ink/60'"
+            class="absolute top-1.5 h-5 truncate rounded border px-1.5 text-xs leading-[18px]"
+            :class="s.status === 'active' ? 'border-flag/40 bg-flag/10 text-flag' : s.status === 'completed' ? 'border-moss/30 bg-moss/10 text-moss' : 'border-ink/15 bg-panel text-ink/70'"
             :style="{ left: `${x(s.start_date)}px`, width: `${(dayNum(s.end_date) - dayNum(s.start_date) + 1) * px}px` }"
             :title="`${s.name}: ${dateLabel(s.start_date)} – ${dateLabel(s.end_date)}`"
           >
@@ -309,7 +309,7 @@ const barTone = (t: Task) =>
           </div>
           <div v-for="t in g.tasks" :key="t.id" class="relative h-10 border-b border-ink/5">
             <button
-              class="group absolute top-2 flex h-6 items-center overflow-hidden rounded-md px-2 text-left text-[10px] text-on-accent shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50"
+              class="group absolute top-2 flex h-6 items-center overflow-hidden rounded-md px-2 text-left text-xs text-on-accent shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50"
               :class="[barTone(t), canManage ? 'cursor-grab touch-none active:cursor-grabbing' : '', drag?.id === t.id ? 'opacity-80 ring-2 ring-ink/30' : '']"
               :style="barStyle(t)"
               :aria-label="`${t.key} ${t.title}: ${dateLabel(t.start_date)} to ${dateLabel(t.due_date)}${canManage ? '. Arrow keys move by a day; Shift+Arrow changes the end date.' : ''}`"
@@ -328,7 +328,7 @@ const barTone = (t: Task) =>
             </button>
           </div>
         </template>
-        <div v-for="m in milestones" :key="`m${m.id}`" class="relative h-9 border-b border-dashed border-ink/10">
+        <div v-for="m in milestones" :key="`m${m.id}`" class="relative h-9 border-b border-ink/10">
           <span
             class="absolute top-1.5 -ml-2 text-base"
             :class="m.completed ? 'text-moss' : 'text-flag'"
@@ -340,7 +340,7 @@ const barTone = (t: Task) =>
         </div>
       </div>
     </div>
-    <div class="flex flex-wrap gap-4 border-t border-dashed border-ink/15 px-5 py-2.5 text-[11px] text-ink/60">
+    <div class="flex flex-wrap gap-4 border-t border-ink/15 px-5 py-2.5 text-xs text-ink/70">
       <span v-for="[c, l] in [['bg-river', 'Backlog'], ['bg-flag', 'In progress'], ['bg-contour', 'Review'], ['bg-moss', 'Done'], ['bg-rust', 'Overdue']]" :key="l" class="flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm" :class="c" />{{ l }}</span>
       <span v-if="groupBy === 'epic'" class="flex items-center gap-1.5"><span class="h-2 w-3 rounded-sm border border-contour/60 bg-contour/15" />Epic span (fill = done)</span>
       <span v-if="canManage" class="ml-auto">Drag a bar to reschedule · drag its right edge to change the end</span>

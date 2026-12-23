@@ -4,7 +4,7 @@ import { label } from './oversight'
 defineProps<{ projects: ProjectHealth[] }>()
 </script>
 <template>
-  <p v-if="!projects.length" class="py-8 text-sm text-ink/65">
+  <p v-if="!projects.length" class="py-8 text-sm text-ink/70">
     No active projects. Delivery health will appear when projects are created.
   </p>
   <div v-else class="overflow-x-auto">
@@ -28,11 +28,11 @@ defineProps<{ projects: ProjectHealth[] }>()
               :to="`/app/projects/${p.id}`"
               class="font-medium underline decoration-ink/25 underline-offset-4 hover:decoration-flag"
               >{{ p.name }}</RouterLink
-            ><span class="mt-1 block font-mono text-[10px] text-ink/60">{{ p.key }}</span>
+            ><span class="mt-1 block text-xs text-ink/70">{{ p.key }}</span>
           </td>
           <td>
             <span
-              class="whitespace-nowrap border px-2 py-1 font-mono text-[10px] uppercase"
+              class="whitespace-nowrap border px-2 py-1 text-xs"
               :class="
                 p.health === 'at_risk'
                   ? 'border-rust/25 bg-rust/5 text-rust'
@@ -45,7 +45,7 @@ defineProps<{ projects: ProjectHealth[] }>()
             <div class="h-1 bg-ink/10" aria-hidden="true">
               <div class="h-full bg-ink/70" :style="{ width: `${p.percent}%` }" />
             </div>
-            <p class="mt-2 text-xs text-ink/65">
+            <p class="mt-2 text-xs text-ink/70">
               {{ p.done }}/{{ p.total }} tasks · {{ p.percent }}%
             </p>
           </td>

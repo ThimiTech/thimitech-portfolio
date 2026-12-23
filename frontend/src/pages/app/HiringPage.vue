@@ -219,7 +219,7 @@ async function removeStep(s: Step) {
 
 <template>
   <div>
-    <PageHeader eyebrow="Admin · Hiring" title="Hiring" description="Postings on the public site, the applicants they bring in, and the checklist a new hire starts with.">
+    <PageHeader title="Hiring" description="Postings on the public site, the applicants they bring in, and the checklist a new hire starts with.">
       <template #actions>
         <button v-if="tab === 'postings'" type="button" class="btn-primary" @click="editJob()">New posting</button>
       </template>
@@ -252,7 +252,7 @@ async function removeStep(s: Step) {
         </div>
         <div v-else class="relative overflow-x-auto pb-2">
           <div class="grid min-w-[980px] grid-cols-5 gap-3">
-            <section v-for="s in STAGES" :key="s.id" :aria-label="`${s.label} applications`" class="rounded-xl border border-dashed border-ink/15 bg-panel/30 p-2">
+            <section v-for="s in STAGES" :key="s.id" :aria-label="`${s.label} applications`" class="rounded-xl border border-ink/15 bg-panel/30 p-2">
               <h2 class="ledger-label flex items-center justify-between px-2 py-1.5">
                 {{ s.label }} <span class="readout text-ink/70">{{ column(s.id).length }}</span>
               </h2>
@@ -260,8 +260,8 @@ async function removeStep(s: Step) {
                 <li v-for="a in column(s.id)" :key="a.id">
                   <button type="button" class="panel w-full p-3 text-left transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40" @click="open(a)">
                     <span class="block truncate text-sm font-medium text-ink">{{ a.name }}</span>
-                    <span class="block truncate text-xs text-ink/60">{{ a.job_title }}</span>
-                    <span class="mt-1.5 block font-mono text-[10.5px] text-ink/45">
+                    <span class="block truncate text-xs text-ink/70">{{ a.job_title }}</span>
+                    <span class="mt-1.5 block text-xs text-ink/65">
                       {{ day(a.applied_at) }}<template v-if="a.applicant_role !== 'guest'"> · on staff</template>
                     </span>
                   </button>
@@ -283,7 +283,7 @@ async function removeStep(s: Step) {
           <li v-for="j in jobs" :key="j.id" class="panel flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
             <div class="min-w-0 flex-1">
               <p class="truncate font-medium text-ink">{{ j.title }}</p>
-              <p class="text-xs text-ink/55">
+              <p class="text-xs text-ink/65">
                 {{ j.employment_type }} · {{ j.application_count }} application{{ j.application_count === 1 ? "" : "s" }}
                 <span v-if="j.pending_count" class="text-flag"> · {{ j.pending_count }} new</span>
               </p>
@@ -300,10 +300,10 @@ async function removeStep(s: Step) {
 
       <!-- Onboarding template -->
       <template v-else>
-        <p class="mb-4 max-w-2xl text-sm text-ink/60">
+        <p class="mb-4 max-w-2xl text-sm text-ink/70">
           Every new hire gets a copy of the active steps on their profile. Changing this list does not rewrite checklists people already have.
         </p>
-        <ul class="panel divide-y divide-dashed divide-ink/10">
+        <ul class="panel divide-y divide-ink/10">
           <li v-for="s in steps" :key="s.id" class="flex flex-wrap items-start gap-3 px-4 py-3" :class="s.is_active ? '' : 'opacity-55'">
             <div class="grid min-w-0 flex-1 gap-1.5">
               <input :value="s.title" class="input" :aria-label="`Step title: ${s.title}`" @change="patchStep(s, { title: ($event.target as HTMLInputElement).value })" />
@@ -328,7 +328,7 @@ async function removeStep(s: Step) {
     <!-- Application -->
     <Modal :open="!!current" :title="current?.name ?? ''" width="max-w-2xl" @close="current = null">
       <template v-if="current">
-        <p class="text-sm text-ink/60">
+        <p class="text-sm text-ink/70">
           Applied for <span class="font-medium text-ink">{{ current.job_title }}</span> on {{ day(current.applied_at) }}
         </p>
         <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
@@ -345,13 +345,13 @@ async function removeStep(s: Step) {
           <RouterLink v-if="isStaff" :to="`/app/people/${current.applicant}`" class="btn-ghost btn-sm">Open staff profile</RouterLink>
         </div>
 
-        <div class="mt-5 grid gap-4 border-t border-dashed border-ink/15 pt-5 sm:grid-cols-[11rem_1fr]">
+        <div class="mt-5 grid gap-4 border-t border-ink/15 pt-5 sm:grid-cols-[11rem_1fr]">
           <label class="field">
             <span class="ledger-label">Stage</span>
             <select v-model="draft.status" class="input">
               <option v-for="s in STAGES" :key="s.id" :value="s.id">{{ s.label }}</option>
             </select>
-            <span class="text-xs text-ink/50">The applicant is emailed when the stage changes.</span>
+            <span class="text-xs text-ink/65">The applicant is emailed when the stage changes.</span>
           </label>
           <label class="field">
             <span class="ledger-label">Internal notes</span>

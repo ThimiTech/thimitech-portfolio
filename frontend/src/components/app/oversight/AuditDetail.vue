@@ -21,9 +21,9 @@ defineEmits<{ close: []; trace: [id: string] }>()
           <dt class="ledger-label">Actor</dt>
           <dd class="mt-1">
             {{ event.actor_label
-            }}<span v-if="event.actor_role" class="text-ink/60">
+            }}<span v-if="event.actor_role" class="text-ink/70">
               · {{ label(event.actor_role) }}</span
-            ><span v-if="event.actor_id" class="block text-xs text-ink/60"
+            ><span v-if="event.actor_id" class="block text-xs text-ink/70"
               >User #{{ event.actor_id }}</span
             >
           </dd>
@@ -43,7 +43,7 @@ defineEmits<{ close: []; trace: [id: string] }>()
           <dd class="mt-1 break-all font-mono text-xs">{{ event.request_id }}</dd>
         </div>
       </dl>
-      <p class="mb-4 text-xs text-ink/65">
+      <p class="mb-4 text-xs text-ink/70">
         Sensitive values are redacted at capture. A redacted field records that a change occurred.
       </p>
       <div class="overflow-x-auto">
@@ -58,7 +58,7 @@ defineEmits<{ close: []; trace: [id: string] }>()
           <tbody>
             <tr v-for="(change, field) in event.diff" :key="field">
               <th scope="row" class="text-left font-medium">{{ label(String(field)) }}</th>
-              <td v-if="change.redacted" colspan="2" class="text-ink/60">
+              <td v-if="change.redacted" colspan="2" class="text-ink/70">
                 Value redacted · changed
               </td>
               <template v-else

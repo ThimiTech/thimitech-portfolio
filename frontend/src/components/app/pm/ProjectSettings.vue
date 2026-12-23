@@ -115,7 +115,7 @@ onMounted(loadPeople)
       </div>
       <fieldset>
         <legend class="ledger-label mb-1">Team & roles</legend>
-        <details class="mb-3 text-xs text-ink/65">
+        <details class="mb-3 text-xs text-ink/70">
           <summary class="cursor-pointer select-none">What each role can do</summary>
           <dl class="mt-2 grid gap-1.5">
             <div v-for="r in PROJECT_ROLES" :key="r.value">
@@ -136,9 +136,9 @@ onMounted(loadPeople)
                 type="checkbox"
                 :value="p.id"
                 :disabled="p.id === project.lead"
-                class="accent-ink"
+                class="accent-flag"
               /><span class="truncate">{{ p.full_name || p.email }}</span>
-              <span v-if="p.id === project.lead" class="shrink-0 text-xs text-ink/60"
+              <span v-if="p.id === project.lead" class="shrink-0 text-xs text-ink/70"
                 >(project lead)</span
               ></label
             >
@@ -158,9 +158,9 @@ onMounted(loadPeople)
         </div>
       </fieldset>
       <label class="flex items-center gap-2 text-sm"
-        ><input v-model="form.archived" type="checkbox" class="accent-ink" /> Archive project</label
+        ><input v-model="form.archived" type="checkbox" class="accent-flag" /> Archive project</label
       >
-      <p class="text-xs text-ink/60">
+      <p class="text-xs text-ink/70">
         Archived projects remain accessible and keep their task history.
       </p>
       <button class="btn-ink justify-self-start" :disabled="busy">
@@ -183,7 +183,7 @@ onMounted(loadPeople)
               maxlength="80"
               :disabled="busy"
               @change="renameColumn(c, $event)"
-            /><span class="w-16 text-right font-mono text-[10px] text-ink/60">{{
+            /><span class="w-16 text-right text-xs text-ink/70">{{
               c.status
             }}</span></label
           >

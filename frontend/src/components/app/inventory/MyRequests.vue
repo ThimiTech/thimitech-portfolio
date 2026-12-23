@@ -55,7 +55,7 @@ async function cancel(r: ResourceRequest) {
       <button class="btn-ink btn-sm" @click="start()">Request something</button>
     </div>
     <div v-if="!rows.length" class="panel p-5">
-      <p class="text-sm text-ink/65">Need equipment or supplies? Ask HR here and follow it until it arrives.</p>
+      <p class="text-sm text-ink/70">Need equipment or supplies? Ask HR here and follow it until it arrives.</p>
       <div class="mt-3 flex flex-wrap gap-1.5">
         <button v-for="c in COMMON_REQUESTS" :key="c" type="button" class="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs hover:border-river/50 hover:bg-panel" @click="start(c)">{{ c }}</button>
       </div>
@@ -64,13 +64,13 @@ async function cancel(r: ResourceRequest) {
       <li v-for="r in rows" :key="r.id" class="panel flex flex-wrap items-center gap-3 px-4 py-3">
         <div class="min-w-0 flex-1">
           <p class="font-medium text-ink">{{ r.quantity > 1 ? `${r.quantity} × ` : '' }}{{ r.item }}
-            <span v-if="r.urgency === 'high'" class="ml-1 rounded-full bg-rust/10 px-1.5 py-px text-[10px] font-normal text-rust">Urgent</span></p>
-          <p class="text-xs text-ink/55">Asked {{ timestamp(r.created_at) }}<template v-if="r.decided_by_name"> · {{ r.decided_by_name }}</template></p>
+            <span v-if="r.urgency === 'high'" class="ml-1 rounded-full bg-rust/10 px-1.5 py-px text-xs font-normal text-rust">Urgent</span></p>
+          <p class="text-xs text-ink/65">Asked {{ timestamp(r.created_at) }}<template v-if="r.decided_by_name"> · {{ r.decided_by_name }}</template></p>
           <p v-if="r.decision_note" class="mt-1 text-sm text-ink/70">{{ r.decision_note }}</p>
           <p v-if="r.asset" class="mt-1 text-xs text-moss">{{ r.asset.name }} ({{ r.asset.tag }}) is assigned to you.</p>
         </div>
         <StatusPill :status="REQUEST_TONE[r.status]" :label="REQUEST_STATUS_LABEL[r.status]" />
-        <button v-if="r.status === 'pending' || r.status === 'approved'" type="button" class="text-xs text-ink/55 hover:text-rust" @click="cancel(r)">Cancel</button>
+        <button v-if="r.status === 'pending' || r.status === 'approved'" type="button" class="text-xs text-ink/65 hover:text-rust" @click="cancel(r)">Cancel</button>
       </li>
     </ul>
 

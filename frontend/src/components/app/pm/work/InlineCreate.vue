@@ -60,7 +60,7 @@ defineExpose({ start })
     <button
       v-if="!open"
       type="button"
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-ink/60 hover:bg-panel/70 hover:text-ink"
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-ink/70 hover:bg-panel/70 hover:text-ink"
       @click="start"
     >
       <svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
@@ -71,7 +71,7 @@ defineExpose({ start })
         <template #trigger="{ toggle, open: o }">
           <button type="button" class="flex items-center gap-1 rounded px-1 py-1 hover:bg-panel" :aria-expanded="o" aria-haspopup="menu" :aria-label="`Issue type: ${TYPE_META[type].label}. Change`" @click="toggle">
             <TypeIcon :type="type" />
-            <svg viewBox="0 0 12 12" class="h-2.5 w-2.5 text-ink/50" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+            <svg viewBox="0 0 12 12" class="h-2.5 w-2.5 text-ink/65" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
           </button>
         </template>
         <template #default="{ close }">
@@ -101,7 +101,7 @@ defineExpose({ start })
         />
       </label>
       <button class="btn-ink btn-sm !px-2.5 !py-1" :disabled="busy || !title.trim()">{{ busy ? '…' : 'Create' }}</button>
-      <button type="button" class="rounded px-1.5 py-1 text-ink/50 hover:text-ink" aria-label="Cancel" @mousedown.prevent @click="cancel">✕</button>
+      <button type="button" class="rounded px-1.5 py-1 text-ink/65 hover:text-ink" aria-label="Cancel" @mousedown.prevent @click="cancel">✕</button>
     </form>
   </div>
 </template>

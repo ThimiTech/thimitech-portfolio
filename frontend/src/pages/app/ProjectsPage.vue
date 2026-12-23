@@ -69,7 +69,6 @@ onMounted(load)
 <template>
   <div>
     <PageHeader
-      eyebrow="Delivery · Projects"
       title="Projects"
       description="A shared view of what we're building and where it stands."
     >
@@ -104,7 +103,7 @@ onMounted(load)
         ><input v-model="search" type="search" class="input" placeholder="Find a project…"
       /></label>
       <label class="flex items-center gap-2 text-sm text-ink/70"
-        ><input v-model="showArchived" type="checkbox" class="accent-ink" /> Show archived
+        ><input v-model="showArchived" type="checkbox" class="accent-flag" /> Show archived
         projects</label
       >
     </div>
@@ -133,20 +132,15 @@ onMounted(load)
         class="group panel block h-full p-6 transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
       >
         <div class="flex items-center justify-between gap-3 pr-8">
-          <span class="font-mono text-xs text-flag">{{ p.key }}</span
-          ><span class="text-sm text-ink/60">{{
+          <span class="text-xs text-flag">{{ p.key }}</span
+          ><span class="text-sm text-ink/70">{{
             p.archived ? 'Archived' : dateLabel(p.due_date)
           }}</span>
         </div>
-        <h2 class="mt-5 text-2xl font-medium tracking-tight group-hover:text-river">
+        <h2 class="mt-3 text-lg font-semibold group-hover:text-flag">
           {{ p.name }}
-          <span
-            aria-hidden="true"
-            class="inline-block transition-transform group-hover:translate-x-1"
-            >↗</span
-          >
         </h2>
-        <p class="mt-2 line-clamp-2 min-h-10 text-sm text-ink/65">
+        <p class="mt-2 line-clamp-2 min-h-10 text-sm text-ink/70">
           {{ p.description || 'A new workspace for the team.' }}
         </p>
         <div
@@ -160,10 +154,10 @@ onMounted(load)
           <div class="h-full rounded-full bg-moss" :style="{ width: `${p.progress.percent}%` }" />
         </div>
         <div class="mt-3 flex items-center justify-between">
-          <span class="text-xs text-ink/65">{{ p.people.length }} team members</span
+          <span class="text-xs text-ink/70">{{ p.people.length }} team members</span
           ><span class="readout text-sm"
             >{{ p.progress.done }}/{{ p.progress.total }} done
-            <span class="ml-2 text-ink/50">{{ p.progress.percent }}%</span></span
+            <span class="ml-2 text-ink/65">{{ p.progress.percent }}%</span></span
           >
         </div>
       </RouterLink>
@@ -180,12 +174,12 @@ onMounted(load)
           ><span class="ledger-label">Project key</span
           ><input
             v-model="form.key"
-            class="input uppercase"
+            class="input"
             required
             pattern="[A-Za-z0-9_-]+"
             maxlength="12"
             placeholder="e.g. GIS"
-          /><span class="text-xs text-ink/60">A unique short code for task references.</span></label
+          /><span class="text-xs text-ink/70">A unique short code for task references.</span></label
         >
         <label class="field"
           ><span class="ledger-label">Description</span

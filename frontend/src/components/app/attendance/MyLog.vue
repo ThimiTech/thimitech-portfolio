@@ -70,7 +70,7 @@ const dayLabel = (d: Day) =>
   <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <MonthPicker v-model="month" />
-      <p v-if="data" class="font-mono text-[11px] text-ink/50">
+      <p v-if="data" class="text-xs text-ink/65">
         {{ data.summary.working_days_elapsed }}/{{ data.summary.working_days_in_month }} working days elapsed
       </p>
     </div>
@@ -78,7 +78,7 @@ const dayLabel = (d: Day) =>
     <div v-if="error" class="panel flex flex-col items-start gap-3 border-rust/25 p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
       <div>
         <p class="font-display text-base">Couldn't read this month</p>
-        <p class="mt-0.5 text-sm text-ink/60">{{ error }}</p>
+        <p class="mt-0.5 text-sm text-ink/70">{{ error }}</p>
       </div>
       <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
     </div>
@@ -87,12 +87,12 @@ const dayLabel = (d: Day) =>
       <!-- Summary tiles -->
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" :aria-busy="loading">
         <template v-if="loading && !data">
-          <div v-for="i in 6" :key="i" class="panel h-[88px] animate-pulse border-dashed bg-panel/40" />
+          <div v-for="i in 6" :key="i" class="panel h-[88px] animate-pulse bg-panel/40" />
         </template>
         <template v-else-if="data">
           <div v-for="t in tiles" :key="t.label" class="panel p-4">
             <p class="ledger-label flex items-center gap-1.5">
-              <span class="inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 text-[8.5px]" :class="STATUS_META[t.status].cell" aria-hidden="true">{{ STATUS_META[t.status].letter }}</span>
+              <span class="inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 text-xs" :class="STATUS_META[t.status].cell" aria-hidden="true">{{ STATUS_META[t.status].letter }}</span>
               {{ t.label }}
             </p>
             <p class="mt-2 font-display text-3xl tabular-nums">{{ t.value }}</p>
@@ -118,7 +118,7 @@ const dayLabel = (d: Day) =>
         </div>
         <div class="panel-body">
           <div class="grid grid-cols-7 gap-1.5 sm:gap-2" :class="loading ? 'opacity-50' : ''">
-            <span v-for="w in WEEK" :key="w" class="ledger-label pb-1 text-center !text-[9.5px]" aria-hidden="true">{{ w }}</span>
+            <span v-for="w in WEEK" :key="w" class="ledger-label pb-1 text-center !text-xs" aria-hidden="true">{{ w }}</span>
             <span v-for="i in lead" :key="`b${i}`" aria-hidden="true" />
             <div
               v-for="d in days"
@@ -129,8 +129,8 @@ const dayLabel = (d: Day) =>
               :aria-label="dayLabel(d)"
               role="img"
             >
-              <span class="absolute top-1 left-1.5 font-mono text-[9px] opacity-70">{{ Number(d.date.slice(8)) }}</span>
-              <span class="font-mono text-[11px] font-medium sm:text-xs">{{ d.status ? STATUS_META[d.status].letter : "" }}</span>
+              <span class="absolute top-1 left-1.5 text-xs opacity-70">{{ Number(d.date.slice(8)) }}</span>
+              <span class="text-xs font-medium sm:text-xs">{{ d.status ? STATUS_META[d.status].letter : "" }}</span>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ const dayLabel = (d: Day) =>
           <span class="ledger-label">{{ rows.length }} entries</span>
         </div>
         <div v-if="loading && !data" class="space-y-2 p-5">
-          <div v-for="i in 5" :key="i" class="h-9 animate-pulse rounded border border-dashed border-ink/10 bg-panel/30" />
+          <div v-for="i in 5" :key="i" class="h-9 animate-pulse rounded border border-ink/10 bg-panel/30" />
         </div>
         <EmptyState v-else-if="!rows.length" title="Nothing logged this month" hint="Check-ins you make will be recorded here, one line per day." />
         <div v-else class="overflow-x-auto">
@@ -164,7 +164,7 @@ const dayLabel = (d: Day) =>
                 <td class="capitalize text-ink/70">{{ d.record?.work_mode ?? "—" }}</td>
                 <td>
                   <StatusPill v-if="d.status" :status="d.status" :label="STATUS_META[d.status].label" />
-                  <span v-if="d.record?.note" class="mt-1 block max-w-[16rem] truncate text-xs text-ink/50" :title="d.record.note">{{ d.record.note }}</span>
+                  <span v-if="d.record?.note" class="mt-1 block max-w-[16rem] truncate text-xs text-ink/65" :title="d.record.note">{{ d.record.note }}</span>
                 </td>
               </tr>
             </tbody>

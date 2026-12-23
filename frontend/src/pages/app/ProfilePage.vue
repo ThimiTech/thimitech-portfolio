@@ -111,12 +111,11 @@ const emergency = computed<InfoRow[]>(() => [
 <template>
   <div>
     <PageHeader
-      :eyebrow="isSelf ? 'B3 · My profile' : 'B1 · People'"
       :title="isSelf ? 'My profile' : 'Profile'"
       :description="isSelf ? 'How colleagues see you on the roster. Keep your contact details current.' : undefined"
     >
       <template #actions>
-        <RouterLink v-if="!isSelf" :to="{ name: 'app-people' }" class="btn-ghost btn-sm">← All people</RouterLink>
+        <RouterLink v-if="!isSelf" :to="{ name: 'app-people' }" class="btn-ghost btn-sm">Back to people</RouterLink>
         <RouterLink
           v-if="!isSelf && person && (hasRole('manager') || hasRole('finance'))"
           :to="{ name: 'app-person-month', params: { id: person.id } }"
@@ -141,7 +140,7 @@ const emergency = computed<InfoRow[]>(() => [
     <div v-else-if="loading && !person" class="space-y-5" aria-hidden="true">
       <div class="h-44 animate-pulse rounded-xl bg-ink/85" />
       <div class="grid gap-5 lg:grid-cols-2">
-        <div v-for="i in 4" :key="i" class="panel h-40 animate-pulse border-dashed" />
+        <div v-for="i in 4" :key="i" class="panel h-40 animate-pulse" />
       </div>
     </div>
 
@@ -152,7 +151,7 @@ const emergency = computed<InfoRow[]>(() => [
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
           <Avatar :name="person.full_name || person.email" :photo="person.photo" :size="96" ring />
           <div class="min-w-0 flex-1">
-            <p class="readout text-[11px] tracking-[0.14em] text-paper/45 uppercase">
+            <p class="readout text-xs text-paper/45">
               <span v-if="person.employee_code">{{ person.employee_code }} · </span>ID {{ String(person.id).padStart(4, "0") }}
             </p>
             <h2 class="mt-1 font-display text-3xl leading-tight font-medium tracking-tight break-words sm:text-4xl">
@@ -165,13 +164,13 @@ const emergency = computed<InfoRow[]>(() => [
             <div class="mt-3 flex flex-wrap items-center gap-2">
               <span class="rounded-full bg-paper px-0.5 py-0.5"><RolePill :role="person.role" /></span>
               <span v-if="!person.is_active" class="rounded-full bg-paper"><StatusPill status="inactive" label="Inactive" /></span>
-              <span v-if="isSelf" class="font-mono text-[10.5px] tracking-wide text-flag uppercase">◉ You are here</span>
+              <span v-if="isSelf" class="text-xs text-flag">◉ You are here</span>
             </div>
           </div>
         </div>
       </section>
 
-      <p v-if="!full" class="mt-4 text-xs text-ink/50">
+      <p v-if="!full" class="mt-4 text-xs text-ink/65">
         <span aria-hidden="true">⌖</span> Personal details are visible only to {{ person.first_name || "them" }}, their manager and HR.
       </p>
 
@@ -194,17 +193,17 @@ const emergency = computed<InfoRow[]>(() => [
             <li
               v-for="(s, i) in person.skills"
               :key="i"
-              class="rounded-md border border-dashed border-river/40 bg-panel/50 px-2.5 py-1 font-mono text-xs text-ink/80"
+              class="rounded-md border border-river/40 bg-panel/50 px-2.5 py-1 text-xs text-ink/80"
             >
               {{ s }}
             </li>
           </ul>
-          <p v-else class="text-sm text-ink/40">No skills listed{{ isSelf ? " — add a few so colleagues know who to ask." : "." }}</p>
+          <p v-else class="text-sm text-ink/65">No skills listed{{ isSelf ? " — add a few so colleagues know who to ask." : "." }}</p>
         </InfoPanel>
 
         <InfoPanel title="Bio" ref-code="§5" class="lg:col-span-2">
           <p v-if="person.bio" class="max-w-prose text-sm leading-relaxed whitespace-pre-line text-ink/80">{{ person.bio }}</p>
-          <p v-else class="text-sm text-ink/40">No bio yet.</p>
+          <p v-else class="text-sm text-ink/65">No bio yet.</p>
         </InfoPanel>
       </div>
 

@@ -116,14 +116,14 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
       <h2 id="cl-impact" class="panel-head font-medium">Is Claude slowing the server?</h2>
       <div class="panel-body grid gap-5">
         <p v-if="verdict" class="flex items-start gap-3 text-sm">
-          <span class="mt-0.5 shrink-0 rounded-full border px-2 text-[11px] leading-5 font-medium" :class="TONE_CLASS[verdict.tone]">{{ { good: "No", warn: "Partly", bad: "Yes" }[verdict.tone] }}</span>
+          <span class="mt-0.5 shrink-0 rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[verdict.tone]">{{ { good: "No", warn: "Partly", bad: "Yes" }[verdict.tone] }}</span>
           <span class="text-ink/80">{{ verdict.text }}</span>
         </p>
         <dl v-if="impact" class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-          <div><dt class="ledger-label">Peak Claude memory</dt><dd class="readout mt-1 text-lg">{{ bytes(impact.peak) }}</dd><dd class="text-xs text-ink/50">{{ pct(impact.peakShare * 100) }} of the server</dd></div>
-          <div><dt class="ledger-label">Claude busy</dt><dd class="readout mt-1 text-lg">{{ pct(impact.busyShare * 100) }}</dd><dd class="text-xs text-ink/50">of the samples</dd></div>
-          <div><dt class="ledger-label">Stalls while busy</dt><dd class="readout mt-1 text-lg">{{ pct(impact.stallBusy, 1) }}</dd><dd class="text-xs text-ink/50">avg memory wait</dd></div>
-          <div><dt class="ledger-label">Stalls while idle</dt><dd class="readout mt-1 text-lg">{{ pct(impact.stallIdle, 1) }}</dd><dd class="text-xs text-ink/50">avg memory wait</dd></div>
+          <div><dt class="ledger-label">Peak Claude memory</dt><dd class="readout mt-1 text-lg">{{ bytes(impact.peak) }}</dd><dd class="text-xs text-ink/65">{{ pct(impact.peakShare * 100) }} of the server</dd></div>
+          <div><dt class="ledger-label">Claude busy</dt><dd class="readout mt-1 text-lg">{{ pct(impact.busyShare * 100) }}</dd><dd class="text-xs text-ink/65">of the samples</dd></div>
+          <div><dt class="ledger-label">Stalls while busy</dt><dd class="readout mt-1 text-lg">{{ pct(impact.stallBusy, 1) }}</dd><dd class="text-xs text-ink/65">avg memory wait</dd></div>
+          <div><dt class="ledger-label">Stalls while idle</dt><dd class="readout mt-1 text-lg">{{ pct(impact.stallIdle, 1) }}</dd><dd class="text-xs text-ink/65">avg memory wait</dd></div>
         </dl>
         <TrendChart title="Claude's memory" :times="points.map((p) => p.at)" :height="110" :max="ai.isolated ? cap : undefined"
           :series="[{ label: 'Claude', color: 'var(--color-chart-out)', values: points.map((p) => p.ai_mem) }]"
@@ -132,26 +132,26 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
     </section>
 
     <section class="panel" aria-labelledby="cl-running">
-      <div class="panel-head"><h2 id="cl-running" class="font-medium">Working now</h2><span class="text-xs text-ink/50">{{ ai.sessions.length }} running</span></div>
-      <ul class="divide-y divide-dashed divide-ink/10">
+      <div class="panel-head"><h2 id="cl-running" class="font-medium">Working now</h2><span class="text-xs text-ink/65">{{ ai.sessions.length }} running</span></div>
+      <ul class="divide-y divide-ink/10">
         <li v-for="s in ai.sessions" :key="`${s.kind}-${s.id}`" class="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
           <div class="min-w-0">
             <p class="flex flex-wrap items-center gap-2 text-sm">
-              <span class="rounded bg-ink/[0.05] px-1.5 text-[11px] text-ink/60">{{ s.kind === "agent" ? "Session" : "Chat" }}</span>
+              <span class="rounded bg-ink/[0.05] px-1.5 text-xs text-ink/70">{{ s.kind === "agent" ? "Session" : "Chat" }}</span>
               <RouterLink v-if="s.link" :to="s.link" class="truncate font-medium text-ink hover:underline">{{ s.title }}</RouterLink>
               <span v-else class="truncate font-medium">{{ s.title }}</span>
               <span v-if="s.task_key" class="text-xs text-river">{{ s.task_key }}</span>
-              <span v-if="idleFor(s) > 1200" class="rounded-full border px-2 text-[11px] leading-5" :class="TONE_CLASS.warn">No output for {{ span(idleFor(s)) }}</span>
-              <span v-if="s.oom_kills" class="rounded-full border px-2 text-[11px] leading-5" :class="TONE_CLASS.bad">Hit its memory cap</span>
+              <span v-if="idleFor(s) > 1200" class="rounded-full border px-2 text-xs leading-5" :class="TONE_CLASS.warn">No output for {{ span(idleFor(s)) }}</span>
+              <span v-if="s.oom_kills" class="rounded-full border px-2 text-xs leading-5" :class="TONE_CLASS.bad">Hit its memory cap</span>
             </p>
             <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <div v-if="s.limit" class="h-1 w-28 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
                 <div class="h-full rounded-full" :class="(s.memory ?? 0) / s.limit > 0.8 ? 'bg-rust' : 'bg-ink/60'" :style="{ width: `${Math.min(100, ((s.memory ?? 0) / s.limit) * 100)}%` }" />
               </div>
-              <span class="readout">{{ bytes(s.memory) }}<span v-if="s.limit" class="text-ink/45"> / {{ bytes(s.limit, 0) }}</span></span>
-              <span class="readout text-ink/55">CPU {{ pct(s.cpu_pct, 1) }}</span>
-              <span class="readout text-ink/55">{{ s.tasks ?? 0 }} processes</span>
-              <span class="text-ink/45">{{ s.project }}<template v-if="s.started_at"> · {{ ago(s.started_at).replace(" ago", "") }}</template></span>
+              <span class="readout">{{ bytes(s.memory) }}<span v-if="s.limit" class="text-ink/65"> / {{ bytes(s.limit, 0) }}</span></span>
+              <span class="readout text-ink/65">CPU {{ pct(s.cpu_pct, 1) }}</span>
+              <span class="readout text-ink/65">{{ s.tasks ?? 0 }} processes</span>
+              <span class="text-ink/65">{{ s.project }}<template v-if="s.started_at"> · {{ ago(s.started_at).replace(" ago", "") }}</template></span>
             </div>
           </div>
           <div class="flex gap-1.5 sm:justify-end">
@@ -160,37 +160,37 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
           </div>
         </li>
         <li v-for="o in ai.orphans" :key="o.scope" class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm sm:px-5">
-          <span class="rounded-full border px-2 text-[11px] leading-5" :class="TONE_CLASS.warn">Left over</span>
+          <span class="rounded-full border px-2 text-xs leading-5" :class="TONE_CLASS.warn">Left over</span>
           <span class="font-mono text-xs">{{ o.scope }}</span>
           <span class="readout text-xs">{{ bytes(o.memory) }} · {{ o.tasks }} processes</span>
           <button type="button" class="btn-danger btn-sm ml-auto" @click="kill({ scope: o.scope }, o.scope)">Kill</button>
         </li>
-        <li v-if="!ai.sessions.length && !ai.orphans.length" class="px-5 py-8 text-center text-sm text-ink/50">Claude isn't working on anything right now.</li>
+        <li v-if="!ai.sessions.length && !ai.orphans.length" class="px-5 py-8 text-center text-sm text-ink/65">Claude isn't working on anything right now.</li>
       </ul>
     </section>
 
     <section v-if="ai.others.length" class="panel" aria-labelledby="cl-others">
       <h2 id="cl-others" class="panel-head font-medium">Other Claude Code on this server</h2>
-      <p class="px-5 pt-3 text-xs text-ink/55">Started by people in a terminal or an editor, not by the workspace. Shown for the memory they use; they are theirs to close.</p>
-      <ul class="divide-y divide-dashed divide-ink/10">
+      <p class="px-5 pt-3 text-xs text-ink/65">Started by people in a terminal or an editor, not by the workspace. Shown for the memory they use; they are theirs to close.</p>
+      <ul class="divide-y divide-ink/10">
         <li v-for="o in ai.others" :key="o.pid" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-sm">
           <span class="readout font-medium">{{ bytes(o.memory) }}</span>
-          <span class="readout text-xs text-ink/55">{{ o.tasks }} processes · CPU {{ pct(o.cpu_pct, 1) }} · {{ span(o.age) }}</span>
-          <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-ink/45" :title="o.command">#{{ o.pid }} {{ o.command }}</span>
+          <span class="readout text-xs text-ink/65">{{ o.tasks }} processes · CPU {{ pct(o.cpu_pct, 1) }} · {{ span(o.age) }}</span>
+          <span class="min-w-0 flex-1 truncate font-mono text-xs text-ink/65" :title="o.command">#{{ o.pid }} {{ o.command }}</span>
         </li>
       </ul>
     </section>
 
     <section class="panel" aria-labelledby="cl-limits">
-      <div class="panel-head"><h2 id="cl-limits" class="font-medium">Limits</h2><span class="text-xs text-ink/50">Applied to new sessions</span></div>
+      <div class="panel-head"><h2 id="cl-limits" class="font-medium">Limits</h2><span class="text-xs text-ink/65">Applied to new sessions</span></div>
       <form class="panel-body grid gap-4 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="save">
         <label v-for="f in FIELDS" :key="f.key" class="field">
           <span class="text-sm font-medium text-ink">{{ f.label }}</span>
           <span class="flex items-center gap-2">
             <input v-model.number="form[f.key]" type="number" min="0" step="1" class="input readout" required />
-            <span v-if="f.unit" class="text-xs text-ink/50">{{ f.unit }}</span>
+            <span v-if="f.unit" class="text-xs text-ink/65">{{ f.unit }}</span>
           </span>
-          <span class="text-xs text-ink/50">{{ f.hint }}</span>
+          <span class="text-xs text-ink/65">{{ f.hint }}</span>
         </label>
         <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
           <button type="submit" class="btn-ink btn-sm" :disabled="!dirty || saving">{{ saving ? "Saving…" : "Save limits" }}</button>

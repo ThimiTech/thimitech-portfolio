@@ -34,7 +34,7 @@ async function toggle() {
     :disabled="busy"
     @click.stop.prevent="toggle"
   >
-    <svg viewBox="0 0 24 24" class="h-4 w-4" :class="pinned ? 'text-flag' : 'text-ink/45'" :fill="pinned ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="h-4 w-4" :class="pinned ? 'text-flag' : 'text-ink/65'" :fill="pinned ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M9 4h6l-1 5 4 4H6l4-4-1-5ZM12 13v7" stroke-linejoin="round" stroke-linecap="round" />
     </svg>
     <span v-if="!compact">{{ pinned ? 'Pinned' : 'Pin to dashboard' }}</span>

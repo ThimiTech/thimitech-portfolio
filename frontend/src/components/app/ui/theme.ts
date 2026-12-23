@@ -7,12 +7,12 @@ const TEMPLATE_KEY = "thimi.template";
 /** Theme templates: each recolours the whole workspace through the colour tokens in Tailwind.css
  *  (`html[data-app-theme=…]`). Most follow light/dark mode; a few are always one or the other. */
 export const TEMPLATES = [
-  { id: "ledger", name: "Field ledger", hint: "Warm paper and survey ink. The original.", swatch: ["#f4efe6", "#1a1a1a", "#aa4825", "#7a6a52"] },
-  { id: "glacier", name: "Glacier", hint: "Cool Himalayan blues and slate.", swatch: ["#eef2f5", "#16202a", "#1f6f9f", "#4a6378"] },
+  { id: "ledger", name: "Daylight", hint: "Snow white and clear blue. The default.", swatch: ["#f4f7fc", "#0e1a33", "#1d4fd7", "#36508a"] },
+  { id: "glacier", name: "Glacier", hint: "Muted slate and steel blue.", swatch: ["#eef2f5", "#16202a", "#1f6f9f", "#4a6378"] },
   { id: "rhododendron", name: "Rhododendron", hint: "Soft rose with a deep crimson accent.", swatch: ["#f8eff0", "#241417", "#b8264a", "#7d5560"] },
   { id: "terai", name: "Terai", hint: "Fresh field greens.", swatch: ["#eef2e8", "#162016", "#2f7d3a", "#5c6f4a"] },
-  { id: "midnight", name: "Midnight", hint: "Deep navy, always dark.", swatch: ["#0f1420", "#e3e8f2", "#4a7fe0", "#9fb0cc"], forced: "dark" },
-  { id: "contrast", name: "High contrast", hint: "Black on white for maximum legibility.", swatch: ["#ffffff", "#000000", "#b00020", "#333333"], forced: "light" },
+  { id: "midnight", name: "Midnight", hint: "Deep navy, always dark.", swatch: ["#0f1420", "#e3e8f2", "#7ea4f5", "#9fb0cc"], forced: "dark" },
+  { id: "contrast", name: "High contrast", hint: "Black on white for maximum legibility.", swatch: ["#ffffff", "#000000", "#0033cc", "#333333"], forced: "light" },
 ] as const;
 export type TemplateId = (typeof TEMPLATES)[number]["id"];
 const IDS = TEMPLATES.map((t) => t.id) as readonly string[];

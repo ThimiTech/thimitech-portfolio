@@ -104,7 +104,6 @@ onMounted(() => load(true))
 <template>
   <div>
     <PageHeader
-      eyebrow="Administration · Inventory"
       title="Inventory"
       description="The asset register with photos, handovers, staff requests, and the full return history."
     >
@@ -179,12 +178,12 @@ onMounted(() => load(true))
                 <button v-if="row.photo_url" type="button" class="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-ink/10" :aria-label="`View photo of ${row.name}`" @click="photoOf = row">
                   <img :src="row.photo_url" alt="" class="h-full w-full object-cover" loading="lazy" />
                 </button>
-                <span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-dashed border-ink/15 text-ink/25" aria-hidden="true">
+                <span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-ink/15 text-ink/25" aria-hidden="true">
                   <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-8 8" /></svg>
                 </span>
                 <span class="min-w-0">
                   <span class="font-medium text-ink">{{ row.name }}</span>
-                  <span class="block text-xs text-ink/55">{{ row.serial_number || 'No serial' }} · {{ row.location || 'No location' }}</span>
+                  <span class="block text-xs text-ink/65">{{ row.serial_number || 'No serial' }} · {{ row.location || 'No location' }}</span>
                 </span>
               </span>
             </template>
@@ -195,10 +194,10 @@ onMounted(() => load(true))
                 <span
                   v-if="row.assigned_to.due_back"
                   class="block text-xs"
-                  :class="row.assigned_to.due_back < today ? 'text-rust' : 'text-ink/55'"
+                  :class="row.assigned_to.due_back < today ? 'text-rust' : 'text-ink/65'"
                 >{{ row.assigned_to.due_back < today ? 'Overdue · ' : 'Return by ' }}{{ row.assigned_to.due_back }}</span>
               </template>
-              <span v-else class="text-ink/40">—</span>
+              <span v-else class="text-ink/65">—</span>
             </template>
             <template #cell-actions="{ row }">
               <div class="flex justify-end gap-1.5">
@@ -241,12 +240,12 @@ onMounted(() => load(true))
           <template v-if="historyAsset" #toolbar>
             <span class="inline-flex items-center gap-2 rounded-full border border-ink/15 px-3 py-1 text-sm">
               Only {{ historyAsset.tag }} · {{ historyAsset.name }}
-              <button type="button" class="rounded text-ink/50 hover:text-ink" :aria-label="'Show all assets, not just ' + historyAsset.tag" @click="historyAsset = null">✕</button>
+              <button type="button" class="rounded text-ink/65 hover:text-ink" :aria-label="'Show all assets, not just ' + historyAsset.tag" @click="historyAsset = null">✕</button>
             </span>
           </template>
           <template #cell-asset_tag="{ row }">
             <span class="readout text-xs text-flag">{{ row.asset_tag }}</span>
-            <p class="mt-1 text-xs text-ink/60">{{ row.asset_name }}</p>
+            <p class="mt-1 text-xs text-ink/70">{{ row.asset_name }}</p>
           </template>
           <template #cell-assigned_at="{ row }">{{ timestamp(row.assigned_at) }}</template>
           <template #cell-due_back="{ row }">{{ row.due_back || 'Open-ended' }}</template>
@@ -256,8 +255,8 @@ onMounted(() => load(true))
           </template>
           <template #cell-condition="{ row }">
             {{ row.return_condition || 'On loan' }}
-            <p v-if="row.notes" class="mt-1 text-xs text-ink/60">Handover: {{ row.notes }}</p>
-            <p v-if="row.return_note" class="mt-1 text-xs text-ink/60">Return: {{ row.return_note }}</p>
+            <p v-if="row.notes" class="mt-1 text-xs text-ink/70">Handover: {{ row.notes }}</p>
+            <p v-if="row.return_note" class="mt-1 text-xs text-ink/70">Return: {{ row.return_note }}</p>
           </template>
         </DataTable>
       </section>

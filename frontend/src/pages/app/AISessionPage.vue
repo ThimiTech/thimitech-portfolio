@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="grid grid-cols-1 gap-5">
-    <RouterLink to="/app/ai?tab=sessions" class="w-fit text-sm text-ink/60 hover:text-ink">← All sessions</RouterLink>
+    <RouterLink to="/app/ai?tab=sessions" class="w-fit text-sm text-ink/70 hover:text-ink">Back to all sessions</RouterLink>
     <p v-if="error && !run" class="text-sm text-rust" role="alert">{{ error }}</p>
     <div v-if="!run && !error" class="grid gap-3" aria-busy="true">
       <div class="h-8 w-2/3 animate-pulse rounded bg-ink/[0.06]" />
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
           </p>
           <h1 class="mt-2 font-display text-[22px] leading-snug font-medium break-words text-ink sm:text-2xl">{{ run.title }}</h1>
           <!-- phones and tablets: the facts as a strip (the side panel takes over on wide screens) -->
-          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-ink/60 xl:hidden">
+          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-ink/70 xl:hidden">
             <StatusPill :status="STATUS_TONE[run.status]" :label="STATUS_LABEL[run.status]" />
             <RouterLink v-if="run.link" :to="run.link" class="font-medium text-river hover:underline">{{ run.task_key }}</RouterLink>
             <span v-if="elapsed" class="readout">{{ elapsed }}</span>
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
 
           <div class="flex gap-1 overflow-x-auto" role="group" aria-label="Show in the transcript">
             <button v-for="f in FILTERS" :key="f.id" type="button" class="shrink-0 rounded-full px-3 py-1.5 text-xs whitespace-nowrap"
-              :aria-pressed="filter === f.id" :class="filter === f.id ? 'bg-ink text-paper' : 'text-ink/60 hover:bg-panel'" @click="filter = f.id">
+              :aria-pressed="filter === f.id" :class="filter === f.id ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="filter = f.id">
               {{ f.label }}<span v-if="f.n" class="readout ml-1" :class="f.id === 'problems' && filter !== f.id ? 'text-rust' : 'opacity-70'">{{ f.n }}</span>
             </button>
           </div>
@@ -249,38 +249,38 @@ onBeforeUnmount(() => {
               <SessionSteps v-if="it.type === 'steps'" :steps="it.steps" :live="live" :latest="it.key === lastItemKey" />
               <template v-else>
                 <details v-if="it.event.kind === 'prompt'" class="rounded-xl border border-ink/10 bg-panel/50 px-4 py-2 text-sm">
-                  <summary class="cursor-pointer text-xs font-medium text-ink/60">Brief given to Claude</summary>
+                  <summary class="cursor-pointer text-xs font-medium text-ink/70">Brief given to Claude</summary>
                   <pre class="mt-2 max-h-96 overflow-auto font-mono text-xs break-words whitespace-pre-wrap text-ink/75">{{ it.event.text }}</pre>
                 </details>
                 <div v-else-if="it.event.kind === 'message'" class="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm text-paper sm:max-w-[75%]">
-                  <p class="mb-0.5 text-[11px] opacity-70">{{ it.event.author_name }} · {{ at(it.event.created_at) }}{{ it.event.delivered ? "" : " · waiting to be delivered" }}</p>
+                  <p class="mb-0.5 text-xs opacity-70">{{ it.event.author_name }} · {{ at(it.event.created_at) }}{{ it.event.delivered ? "" : " · waiting to be delivered" }}</p>
                   <p class="break-words whitespace-pre-wrap">{{ it.event.text }}</p>
                 </div>
                 <div v-else-if="it.event.kind === 'text'" class="flex gap-3">
-                  <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-flag/15 text-[11px] font-semibold text-flag" aria-hidden="true">C</span>
+                  <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-flag/15 text-xs font-semibold text-flag" aria-hidden="true">C</span>
                   <div class="ai-md min-w-0 flex-1 text-sm leading-relaxed text-ink" :title="at(it.event.created_at)" v-html="renderAI(it.event.text)" />
                 </div>
                 <div v-else-if="it.event.kind === 'question'" class="rounded-xl border border-contour/40 bg-contour/12 px-4 py-2.5 text-sm">
-                  <p class="text-[11px] font-semibold text-contour-ink">Claude asked</p>
+                  <p class="text-xs font-semibold text-contour-ink">Claude asked</p>
                   <p class="break-words whitespace-pre-wrap">{{ it.event.text }}</p>
                 </div>
                 <div v-else-if="it.event.kind === 'result'" class="rounded-xl border px-4 py-3 text-sm" :class="it.event.data.is_error ? 'border-rust/30 bg-rust/5' : 'border-moss/30 bg-moss/5'">
-                  <p class="mb-1 flex items-center gap-2 text-[11px] font-semibold text-ink/60">
+                  <p class="mb-1 flex items-center gap-2 text-xs font-semibold text-ink/70">
                     <span :class="it.event.data.is_error ? 'text-rust' : 'text-moss'" aria-hidden="true">{{ it.event.data.is_error ? "✕" : "✓" }}</span>
                     {{ it.event.data.is_error ? "Turn ended with an error" : "End of turn" }} · {{ at(it.event.created_at) }}
                   </p>
                   <div class="ai-md min-w-0" v-html="renderAI(it.event.text)" />
                 </div>
                 <p v-else-if="it.event.kind === 'error'" class="rounded-xl border border-rust/30 bg-rust/5 px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-rust" role="alert">{{ it.event.text }}</p>
-                <p v-else class="flex items-center gap-3 text-xs text-ink/45">
+                <p v-else class="flex items-center gap-3 text-xs text-ink/65">
                   <span class="h-px flex-1 bg-ink/10" aria-hidden="true" />{{ it.event.text }} · {{ at(it.event.created_at) }}<span class="h-px flex-1 bg-ink/10" aria-hidden="true" />
                 </p>
               </template>
             </li>
-            <li v-if="!shown.length" class="rounded-xl border border-dashed border-ink/15 px-4 py-8 text-center text-sm text-ink/50">
+            <li v-if="!shown.length" class="rounded-xl border border-ink/15 px-4 py-8 text-center text-sm text-ink/65">
               {{ filter === "problems" ? "No problems in this session." : "Nothing here yet." }}
             </li>
-            <li v-if="live" class="flex min-w-0 items-center gap-2 text-xs text-ink/55" aria-live="polite">
+            <li v-if="live" class="flex min-w-0 items-center gap-2 text-xs text-ink/65" aria-live="polite">
               <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-flag" aria-hidden="true" />
               <template v-if="run.status === 'queued'">Waiting for a free slot (or for the server to free memory)…</template>
               <template v-else-if="doing">
@@ -304,7 +304,7 @@ onBeforeUnmount(() => {
                 :placeholder="run.status === 'waiting' ? 'Your answer…' : live ? 'Message Claude…' : 'Continue the session…'" @keydown="onKey" @input="grow" />
               <button type="submit" class="btn-ink btn-sm h-10 shrink-0" :disabled="!draft.trim() || sending">{{ sending ? "Sending…" : "Send" }}</button>
             </div>
-            <p class="mt-1 hidden px-1 text-[11px] text-ink/45 sm:block">Ctrl+Enter to send · {{ live ? "delivered between Claude's steps" : "resumes the session where it stopped" }}</p>
+            <p class="mt-1 hidden px-1 text-xs text-ink/65 sm:block">Ctrl+Enter to send · {{ live ? "delivered between Claude's steps" : "resumes the session where it stopped" }}</p>
           </form>
         </div>
 
@@ -315,26 +315,26 @@ onBeforeUnmount(() => {
               <StatusPill :status="STATUS_TONE[run.status]" :label="STATUS_LABEL[run.status]" />
               <span v-if="elapsed" class="readout text-sm text-ink">{{ elapsed }}</span>
             </div>
-            <p v-if="doing" class="mt-3 truncate font-mono text-xs text-ink/60" :title="doing.tool?.text">
+            <p v-if="doing" class="mt-3 truncate font-mono text-xs text-ink/70" :title="doing.tool?.text">
               <span class="font-semibold text-ink/80">{{ doing.tool?.data.name }}</span> {{ doing.tool?.text }}
             </p>
             <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div><dt class="ledger-label">Turns</dt><dd class="readout mt-0.5 text-sm text-ink">{{ run.turns || "—" }}</dd></div>
               <div><dt class="ledger-label">Steps</dt><dd class="readout mt-0.5 text-sm text-ink">{{ tally.tools }}<span v-if="tally.problems" class="text-rust"> · {{ tally.problems }} failed</span></dd></div>
               <div v-if="run.cost_usd" class="col-span-2" title="What these tokens would cost on the API. Sessions run on the Claude subscription, so this is not charged.">
-                <dt class="ledger-label">API-equivalent</dt><dd class="readout mt-0.5 text-sm text-ink">≈ ${{ run.cost_usd }} <span class="text-ink/45">not charged</span></dd>
+                <dt class="ledger-label">API-equivalent</dt><dd class="readout mt-0.5 text-sm text-ink">≈ ${{ run.cost_usd }} <span class="text-ink/65">not charged</span></dd>
               </div>
             </dl>
           </section>
 
           <section v-if="run.usage" class="panel p-4" aria-label="Server resources">
             <p class="ledger-label">On the server</p>
-            <p class="readout mt-1.5 text-lg text-ink">{{ fmtBytes(run.usage.memory) }}<span v-if="run.usage.limit" class="text-sm text-ink/45"> / {{ fmtBytes(run.usage.limit) }}</span></p>
+            <p class="readout mt-1.5 text-lg text-ink">{{ fmtBytes(run.usage.memory) }}<span v-if="run.usage.limit" class="text-sm text-ink/65"> / {{ fmtBytes(run.usage.limit) }}</span></p>
             <div v-if="run.usage.limit" class="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" role="meter" aria-label="Memory against this session's cap"
               :aria-valuenow="Math.round((run.usage.memory / run.usage.limit) * 100)" aria-valuemin="0" aria-valuemax="100">
               <div class="h-full rounded-full" :class="run.usage.memory / run.usage.limit > 0.8 ? 'bg-rust' : 'bg-ink/60'" :style="{ width: `${Math.min(100, (run.usage.memory / run.usage.limit) * 100)}%` }" />
             </div>
-            <p class="mt-1.5 text-xs text-ink/55">{{ run.usage.tasks }} processes{{ run.usage.isolated ? "" : " · not isolated" }}</p>
+            <p class="mt-1.5 text-xs text-ink/65">{{ run.usage.tasks }} processes{{ run.usage.isolated ? "" : " · not isolated" }}</p>
           </section>
 
           <section class="panel grid gap-3 p-4 text-xs">
@@ -344,10 +344,10 @@ onBeforeUnmount(() => {
             <div v-if="run.model"><p class="ledger-label">Model</p><p class="mt-0.5 font-mono text-ink">{{ run.model }}</p></div>
             <div v-if="run.cwd">
               <p class="ledger-label">Works in</p>
-              <button type="button" class="mt-0.5 w-full text-left font-mono text-[11px] break-all text-ink/70 hover:text-ink" title="Copy the path" @click="copy(run.cwd)">{{ run.cwd }}</button>
+              <button type="button" class="mt-0.5 w-full text-left font-mono text-xs break-all text-ink/70 hover:text-ink" title="Copy the path" @click="copy(run.cwd)">{{ run.cwd }}</button>
             </div>
             <div><p class="ledger-label">Session</p>
-              <button type="button" class="mt-0.5 font-mono text-[11px] text-ink/70 hover:text-ink" title="Copy the session id" @click="copy(run.session_id)">{{ run.session_id.slice(0, 8) }}…</button></div>
+              <button type="button" class="mt-0.5 font-mono text-xs text-ink/70 hover:text-ink" title="Copy the session id" @click="copy(run.session_id)">{{ run.session_id.slice(0, 8) }}…</button></div>
           </section>
         </aside>
       </div>

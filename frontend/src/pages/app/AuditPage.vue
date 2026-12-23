@@ -69,12 +69,11 @@ onMounted(load)
 <template>
   <div>
     <PageHeader
-      eyebrow="Super admin · oversight"
       title="The record of change."
       description="Who changed what, and when. An append-only trail across Thimi Tech OS."
       ><template #actions
         ><RouterLink class="btn-ghost" to="/app/monitoring"
-          >Organization overview ↗</RouterLink
+          >Organization overview</RouterLink
         ></template
       ></PageHeader
     >
@@ -143,7 +142,7 @@ onMounted(load)
           ><span class="ledger-label">Request ID</span
           ><input
             v-model="filters.request_id"
-            class="input font-mono text-xs"
+            class="input text-xs"
             placeholder="UUID from an event or X-Request-ID"
             pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
         /></label>
@@ -153,7 +152,7 @@ onMounted(load)
         </div>
       </fieldset>
     </form>
-    <p class="my-4 text-xs text-ink/65">
+    <p class="my-4 text-xs text-ink/70">
       {{
         options?.capture_started_at
           ? `Capture began ${timestamp(options.capture_started_at)} NPT.`
@@ -165,12 +164,12 @@ onMounted(load)
       <p>{{ error }}</p>
       <button class="btn-ghost mt-3" :disabled="busy" @click="load">Retry</button>
     </div>
-    <p v-else-if="busy" role="status" class="py-12 text-sm text-ink/65">Reading audit events…</p>
+    <p v-else-if="busy" role="status" class="py-12 text-sm text-ink/70">Reading audit events…</p>
     <template v-else-if="result">
-      <p class="mb-3 font-mono text-xs text-ink/65" role="status">
+      <p class="mb-3 text-xs text-ink/70" role="status">
         {{ result.count }} matching events · newest first
       </p>
-      <p v-if="!result.results.length" class="panel p-8 text-sm text-ink/65">
+      <p v-if="!result.results.length" class="panel p-8 text-sm text-ink/70">
         No events match these filters. Try another date range or reset the filters.
       </p>
       <div v-else class="panel relative overflow-x-auto">
@@ -193,14 +192,14 @@ onMounted(load)
               <td class="whitespace-nowrap text-xs">{{ timestamp(e.timestamp) }}</td>
               <td>
                 {{ e.actor_label
-                }}<span class="mt-1 block text-xs text-ink/60">{{ label(e.actor_role) }}</span>
+                }}<span class="mt-1 block text-xs text-ink/70">{{ label(e.actor_role) }}</span>
               </td>
               <td>
-                <span class="font-mono text-xs">{{ e.action }}</span>
+                <span class="text-xs">{{ e.action }}</span>
               </td>
               <td>
-                <span class="font-mono text-xs">{{ e.target_model }}</span
-                ><span class="mt-1 block text-xs text-ink/60">#{{ e.target_id }}</span>
+                <span class="text-xs">{{ e.target_model }}</span
+                ><span class="mt-1 block text-xs text-ink/70">#{{ e.target_id }}</span>
               </td>
               <td class="text-xs">{{ e.source }}</td>
               <td>
@@ -209,7 +208,7 @@ onMounted(load)
                   :aria-label="`Inspect event ${e.id}`"
                   @click="selected = e"
                 >
-                  Inspect ↗
+                  Inspect
                 </button>
               </td>
             </tr>
@@ -218,10 +217,10 @@ onMounted(load)
       </div>
       <nav class="mt-5 flex items-center justify-between gap-3" aria-label="Audit pagination">
         <button class="btn-ghost btn-sm" :disabled="!result.previous" @click="turn(-1)">
-          ← Previous
+          Previous
         </button>
-        <p class="text-xs text-ink/65">Page {{ page }} of {{ pages }}</p>
-        <button class="btn-ghost btn-sm" :disabled="!result.next" @click="turn(1)">Next →</button>
+        <p class="text-xs text-ink/70">Page {{ page }} of {{ pages }}</p>
+        <button class="btn-ghost btn-sm" :disabled="!result.next" @click="turn(1)">Next</button>
       </nav>
     </template>
     <AuditDetail :event="selected" @close="selected = null" @trace="trace" />

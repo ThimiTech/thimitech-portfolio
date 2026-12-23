@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import BrandMark from "../components/BrandMark.vue";
+import SpinningGlobe from "../components/site/SpinningGlobe.vue";
 import AuthForm from "../components/auth/AuthForm.vue";
 import ResetForm from "../components/auth/ResetForm.vue";
 import { useTheme } from "../components/app/ui/theme";
@@ -30,48 +32,31 @@ function switchMode(m: "login" | "signup") {
 
 <template>
   <div class="grid min-h-dvh bg-paper font-body text-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    <!-- Brand panel -->
-    <aside class="keep-ink contour-bg relative hidden flex-col justify-between overflow-hidden bg-ink p-10 text-paper lg:flex xl:p-14">
-      <RouterLink to="/" class="flex items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/60">
-        <svg viewBox="0 0 24 24" class="h-7 w-7 text-flag" aria-hidden="true">
-          <path fill="currentColor" d="M12 2C8 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
-        </svg>
-        <span class="font-display text-xl font-semibold tracking-tight">Thimitech</span>
-        <span class="rounded border border-paper/20 px-1.5 py-px font-mono text-[10px] tracking-[0.18em] text-paper/60">OS</span>
+    <!-- Always night outside the window, whatever the theme -->
+    <aside class="relative hidden flex-col justify-between overflow-hidden bg-[#0a1440] p-10 text-white lg:flex xl:p-14">
+      <SpinningGlobe :x="0.62" :y="0.74" :r="0.52" />
+      <RouterLink to="/" class="relative flex items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+        <BrandMark class="h-7 w-auto" />
+        <span class="text-xl font-bold tracking-tight">Thimi Tech</span>
       </RouterLink>
-
-      <div class="max-w-md">
-        <p class="font-mono text-[11px] tracking-[0.16em] text-contour uppercase">The workspace</p>
-        <h2 class="mt-4 font-display text-4xl leading-[1.1] font-medium tracking-tight xl:text-[44px]">
-          Attendance, leave, projects and the people behind them — in one place.
-        </h2>
-        <ul class="mt-8 grid gap-3 text-[15px] text-paper/70">
-          <li v-for="line in ['Check in and see your day at a glance', 'Request leave and track approvals', 'Follow notices, holidays and your tasks']" :key="line" class="flex items-center gap-3">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-flag" aria-hidden="true" />{{ line }}
-          </li>
-        </ul>
-      </div>
-
-      <p class="font-mono text-[10.5px] tracking-[0.14em] text-paper/35">27.6745°N · 85.3878°E · Bhaktapur, Nepal</p>
+      <h2 class="relative mt-10 mb-auto max-w-[13em] font-headline text-[40px] leading-[1.02] font-bold tracking-tight text-balance xl:text-[52px]">Your day, your projects and your people in one place.</h2>
     </aside>
 
     <!-- Form -->
     <main class="flex flex-col px-5 py-8 sm:px-10">
       <div class="flex items-center justify-between">
-        <RouterLink to="/" class="flex items-center gap-2 rounded-md lg:hidden" aria-label="Thimitech home">
-          <svg viewBox="0 0 24 24" class="h-6 w-6 text-flag" aria-hidden="true">
-            <path fill="currentColor" d="M12 2C8 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
-          </svg>
-          <span class="font-display text-lg font-semibold">Thimitech</span>
+        <RouterLink to="/" class="flex items-center gap-2 rounded-md lg:hidden" aria-label="Thimi Tech home">
+          <BrandMark class="h-6 w-auto" />
+          <span class="text-lg font-bold">Thimi Tech</span>
         </RouterLink>
-        <RouterLink to="/" class="ml-auto text-sm text-ink/55 hover:text-ink">← Back to website</RouterLink>
+        <RouterLink to="/" class="ml-auto text-sm text-ink/65 hover:text-ink">Back to website</RouterLink>
       </div>
 
       <div class="mx-auto my-auto w-full max-w-[400px] py-10">
-        <h1 class="font-display text-[30px] leading-tight font-medium tracking-tight">
-          {{ reset ? COPY[reset][0] : mode === "signup" ? "Create your account" : "Sign in to Thimitech" }}
+        <h1 class="text-[30px] leading-tight font-bold tracking-tight">
+          {{ reset ? COPY[reset][0] : mode === "signup" ? "Create your account" : "Sign in" }}
         </h1>
-        <p class="mt-2 text-[15px] text-ink/60">
+        <p class="mt-2 text-[15px] text-ink/70">
           {{
             reset
               ? COPY[reset][1]
@@ -91,7 +76,7 @@ function switchMode(m: "login" | "signup") {
         </div>
       </div>
 
-      <p class="text-center text-xs text-ink/40">© Thimi Tech · Staff accounts are created by HR.</p>
+      <p class="text-center text-xs text-ink/65">Staff accounts are created by HR.</p>
     </main>
   </div>
 </template>

@@ -148,7 +148,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
 
 <template>
   <div class="rise">
-    <PageHeader eyebrow="A4 · Calendar" title="Calendar" description="Holidays, team events, approved leave and milestones — in Nepal time.">
+    <PageHeader title="Calendar" description="Holidays, team events, approved leave and milestones — in Nepal time.">
       <template #actions>
         <button v-if="canCreate && view !== 'holidays'" type="button" class="btn-primary" @click="openCreate()">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -159,15 +159,15 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
 
     <!-- Toolbar -->
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div role="group" aria-label="Calendar view" class="inline-flex rounded-full border border-ink/15 bg-sheet p-0.5">
+      <div role="group" aria-label="Calendar view" class="inline-flex rounded-lg border border-ink/15 bg-sheet p-0.5">
         <button
           v-for="v in VIEWS"
           :key="v.id"
           type="button"
 
           :aria-pressed="view === v.id"
-          class="rounded-full px-3.5 py-1.5 font-mono text-[11px] tracking-[0.1em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-          :class="view === v.id ? 'bg-ink text-paper' : 'text-ink/60 hover:text-ink'"
+          class="rounded-full px-3.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+          :class="view === v.id ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'"
           @click="view = v.id"
         >
           {{ v.label }}
@@ -184,8 +184,8 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
         </button>
         <button type="button" class="btn-ghost btn-sm" @click="goToday">Today</button>
       </div>
-      <p v-else-if="view === 'agenda'" class="readout text-[11px] text-ink/50">
-        {{ range.start }} → {{ range.end }} · next {{ AGENDA_DAYS }} days
+      <p v-else-if="view === 'agenda'" class="readout text-xs text-ink/65">
+        {{ range.start }} – {{ range.end }} · next {{ AGENDA_DAYS }} days
       </p>
     </div>
 
@@ -202,7 +202,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
           <!-- Month -->
           <template v-if="view === 'month'">
             <div v-if="loading && !items.length" aria-label="Loading month" class="grid grid-cols-7">
-              <div v-for="n in 35" :key="n" class="h-16 animate-pulse border-b border-r border-dashed border-ink/10 bg-panel/30 sm:h-28" />
+              <div v-for="n in 35" :key="n" class="h-16 animate-pulse border-b border-r border-ink/10 bg-panel/30 sm:h-28" />
             </div>
             <MonthGrid
               v-else
@@ -216,19 +216,19 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
               @select="onSelect"
             />
             <!-- Legend: colour plus text prefix -->
-            <ul class="flex flex-wrap gap-x-4 gap-y-2 border-t border-dashed border-ink/15 px-4 py-3" aria-label="Legend">
-              <li v-for="[kind, k] in LEGEND" :key="kind" class="flex items-center gap-1.5 text-xs text-ink/60">
-                <span class="rounded border px-1 font-mono text-[9px] tracking-wider" :class="k.chip">{{ k.prefix }}</span>{{ k.label }}
+            <ul class="flex flex-wrap gap-x-4 gap-y-2 border-t border-ink/15 px-4 py-3" aria-label="Legend">
+              <li v-for="[kind, k] in LEGEND" :key="kind" class="flex items-center gap-1.5 text-xs text-ink/70">
+                <span class="rounded border px-1 text-xs" :class="k.chip">{{ k.prefix }}</span>{{ k.label }}
               </li>
-              <li class="flex items-center gap-1.5 text-xs text-ink/60"><span class="h-3 w-4 rounded-sm border border-ink/10 bg-panel/70" aria-hidden="true" />Weekend</li>
-              <li class="flex items-center gap-1.5 text-xs text-ink/60"><span class="h-3.5 w-3.5 rounded-full ring-2 ring-flag" aria-hidden="true" />Today</li>
+              <li class="flex items-center gap-1.5 text-xs text-ink/70"><span class="h-3 w-4 rounded-sm border border-ink/10 bg-panel/70" aria-hidden="true" />Weekend</li>
+              <li class="flex items-center gap-1.5 text-xs text-ink/70"><span class="h-3.5 w-3.5 rounded-full ring-2 ring-flag" aria-hidden="true" />Today</li>
             </ul>
           </template>
 
           <!-- Agenda -->
           <template v-else>
             <div v-if="loading" class="space-y-3 p-5" aria-label="Loading agenda">
-              <div v-for="n in 5" :key="n" class="h-16 animate-pulse rounded-lg border border-dashed border-ink/10 bg-panel/30" />
+              <div v-for="n in 5" :key="n" class="h-16 animate-pulse rounded-lg border border-ink/10 bg-panel/30" />
             </div>
             <AgendaList v-else :from="range.start" :days="AGENDA_DAYS" :items="days" :weekend="weekend" :today="today" @edit="openEdit" @delete="askDelete" />
           </template>

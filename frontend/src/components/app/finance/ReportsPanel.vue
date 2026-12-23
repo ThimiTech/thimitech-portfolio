@@ -66,12 +66,12 @@ const print = () => window.print()
     <section class="grid gap-3">
       <div>
         <h2 class="text-lg font-medium">For the CA</h2>
-        <p class="text-sm text-ink/60">One download with everything for FY {{ fy }}: an Excel workbook (one sheet per register), a summary with balances and reconciliation, and every document tagged to the year.</p>
+        <p class="text-sm text-ink/70">One download with everything for FY {{ fy }}: an Excel workbook (one sheet per register), a summary with balances and reconciliation, and every document tagged to the year.</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button class="btn-ink" :disabled="!!busy" @click="dl('finance/export/audit-pack/', {}, 'pack')">{{ busy === 'pack' ? 'Preparing…' : 'Download audit pack (.zip)' }}</button>
         <button class="btn-ghost" :disabled="!!busy" @click="dl('finance/export/', { what: 'book', type: 'xlsx' }, 'book')">Complete workbook (Excel)</button>
-        <RouterLink to="/app/drive?space=finance" class="btn-ghost">Share documents with the CA →</RouterLink>
+        <RouterLink to="/app/drive?space=finance" class="btn-ghost">Share documents with the CA</RouterLink>
       </div>
     </section>
 
@@ -80,7 +80,7 @@ const print = () => window.print()
         <thead><tr><th>Register</th><th class="text-right">Download</th></tr></thead>
         <tbody>
           <tr v-for="r in REGISTERS" :key="r.what">
-            <td><span class="block text-ink">{{ r.label }}</span><span class="text-xs text-ink/55">{{ r.hint }}</span></td>
+            <td><span class="block text-ink">{{ r.label }}</span><span class="text-xs text-ink/65">{{ r.hint }}</span></td>
             <td class="text-right whitespace-nowrap">
               <button class="btn-ghost btn-sm" :disabled="!!busy" @click="dl('finance/export/', { what: r.what, type: 'xlsx' }, r.what)">Excel</button>
               <button class="btn-ghost btn-sm ml-2" :disabled="!!busy" @click="dl('finance/export/', { what: r.what, type: 'csv' }, r.what)">CSV</button>
@@ -97,7 +97,7 @@ const print = () => window.print()
       </div>
       <div ref="statement" class="panel p-6">
         <h3 class="font-display text-xl text-ink">Thimi Tech Pvt. Ltd.</h3>
-        <p class="text-sm text-ink/60">Income and spending, FY {{ fy }} ({{ dateLabel(data.start) }} – {{ dateLabel(data.end) }}). Cash basis, NPR.</p>
+        <p class="text-sm text-ink/70">Income and spending, FY {{ fy }} ({{ dateLabel(data.start) }} – {{ dateLabel(data.end) }}). Cash basis, NPR.</p>
         <table class="ledger-table mt-4">
           <tbody>
             <template v-for="s in sections" :key="s.kind">
@@ -122,7 +122,7 @@ const print = () => window.print()
 
     <section>
       <h2 class="mb-1 text-lg font-medium">Who money moved with</h2>
-      <p class="mb-3 text-sm text-ink/60">Per person or company, FY {{ fy }}. Useful for loans to/from directors and recurring vendors.</p>
+      <p class="mb-3 text-sm text-ink/70">Per person or company, FY {{ fy }}. Useful for loans to/from directors and recurring vendors.</p>
       <div class="panel relative overflow-x-auto">
         <table class="ledger-table text-[13px]">
           <thead><tr><th>Party</th><th class="text-right">In</th><th class="text-right">Out</th><th class="text-right">Net</th><th>Lines</th><th>Categories</th></tr></thead>
@@ -133,7 +133,7 @@ const print = () => window.print()
               <td class="readout text-right">{{ Number(p.out) ? amount(p.out) : '' }}</td>
               <td class="readout text-right">{{ amount(p.net) }}</td>
               <td>{{ p.entries }}</td>
-              <td class="text-xs text-ink/60">{{ p.categories.join(', ') }}</td>
+              <td class="text-xs text-ink/70">{{ p.categories.join(', ') }}</td>
             </tr>
           </tbody>
         </table>

@@ -9,7 +9,7 @@ defineProps<{ title: string; refCode?: string; rows?: InfoRow[] }>();
   <section class="panel">
     <div class="panel-head">
       <h2 class="font-display text-base font-medium text-ink">{{ title }}</h2>
-      <span v-if="refCode" class="readout text-[11px] text-ink/40">{{ refCode }}</span>
+      <span v-if="refCode" class="readout text-xs text-ink/65">{{ refCode }}</span>
     </div>
     <div class="panel-body">
       <dl v-if="rows" class="grid gap-x-6 gap-y-3.5">
@@ -20,9 +20,9 @@ defineProps<{ title: string; refCode?: string; rows?: InfoRow[] }>();
               <RouterLink v-if="r.to" :to="r.to" class="underline decoration-ink/25 underline-offset-4 hover:decoration-flag">{{ r.value }}</RouterLink>
               <a v-else-if="r.href" :href="r.href" class="underline decoration-ink/25 underline-offset-4 hover:decoration-flag">{{ r.value }}</a>
               <template v-else>{{ r.value }}</template>
-              <span v-if="r.note" class="readout ml-2 text-xs text-ink/45">{{ r.note }}</span>
+              <span v-if="r.note" class="readout ml-2 text-xs text-ink/65">{{ r.note }}</span>
             </template>
-            <span v-else class="text-ink/35">Not recorded</span>
+            <span v-else class="text-ink/60">Not recorded</span>
           </dd>
         </div>
       </dl>

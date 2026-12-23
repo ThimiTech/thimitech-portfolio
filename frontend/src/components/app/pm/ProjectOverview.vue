@@ -132,7 +132,7 @@ const C = 2 * Math.PI * R
         <svg viewBox="0 0 80 80" class="h-20 w-20 shrink-0 -rotate-90" role="img" :aria-label="`${project.progress.percent}% complete`">
           <circle cx="40" cy="40" :r="R" fill="none" stroke="var(--color-panel)" stroke-width="8" />
           <circle cx="40" cy="40" :r="R" fill="none" stroke="var(--color-moss)" stroke-width="8" stroke-linecap="round" :stroke-dasharray="C" :stroke-dashoffset="C * (1 - project.progress.percent / 100)" />
-          <text x="40" y="45" text-anchor="middle" class="fill-ink font-mono" font-size="16" transform="rotate(90 40 40)">{{ project.progress.percent }}%</text>
+          <text x="40" y="45" text-anchor="middle" class="fill-ink" font-size="16" transform="rotate(90 40 40)">{{ project.progress.percent }}%</text>
         </svg>
         <div>
           <p class="ledger-label">Health</p>
@@ -169,7 +169,7 @@ const C = 2 * Math.PI * R
     <section v-if="project.description" class="panel min-w-0" aria-labelledby="ov-about">
       <div class="panel-head">
         <h3 id="ov-about" class="font-medium">About this project</h3>
-        <span v-if="project.start_date || project.due_date" class="text-xs text-ink/55">{{ project.start_date ? dateLabel(project.start_date) : '…' }} → {{ project.due_date ? dateLabel(project.due_date) : '…' }}</span>
+        <span v-if="project.start_date || project.due_date" class="text-xs text-ink/65">{{ project.start_date ? dateLabel(project.start_date) : '…' }} – {{ project.due_date ? dateLabel(project.due_date) : '…' }}</span>
       </div>
       <div class="panel-body">
         <div class="relative overflow-hidden" :class="longAbout && !aboutOpen ? 'max-h-28' : ''">
@@ -183,23 +183,23 @@ const C = 2 * Math.PI * R
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <!-- status mix + workload -->
       <section class="panel min-w-0 lg:col-span-2">
-        <div class="panel-head"><h3 class="font-medium">Work in flight</h3><RouterLink :to="`${work}/board`" class="text-xs text-river hover:underline">Open board →</RouterLink></div>
+        <div class="panel-head"><h3 class="font-medium">Work in flight</h3><RouterLink :to="`${work}/board`" class="text-xs text-river hover:underline">Open board</RouterLink></div>
         <div class="panel-body grid grid-cols-1 gap-6">
           <div class="min-w-0">
             <div class="flex h-3 overflow-hidden rounded-full bg-panel" role="img" :aria-label="mix.map((m) => `${m.label} ${m.n}`).join(', ')">
               <div v-for="m in mix" :key="m.id" :class="m.cls" :style="{ width: `${tasks.length ? (m.n / tasks.length) * 100 : 0}%` }" />
             </div>
-            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink/65">
+            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink/70">
               <span v-for="m in mix" :key="m.id" class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full" :class="m.cls" />{{ m.label }} <strong class="readout">{{ m.n }}</strong></span>
             </div>
           </div>
           <div class="min-w-0">
             <p class="ledger-label mb-3">Open work by person</p>
-            <p v-if="!workload.rows.length" class="text-sm text-ink/55">No team members yet.</p>
+            <p v-if="!workload.rows.length" class="text-sm text-ink/65">No team members yet.</p>
             <div v-for="r in workload.rows" :key="r.p.id" class="mb-2 grid grid-cols-[minmax(0,8.75rem)_minmax(0,1fr)_7.5rem] items-center gap-3 text-sm">
               <span class="truncate" :title="r.p.name">{{ r.p.name }}</span>
               <div class="h-2 overflow-hidden rounded-full bg-panel"><div class="h-full rounded-full bg-river" :style="{ width: `${(r.n / workload.max) * 100}%` }" /></div>
-              <span class="readout text-right text-xs whitespace-nowrap text-ink/60">{{ r.n }} · {{ r.pts }}pt<span v-if="r.late" class="text-rust"> · {{ r.late }} late</span></span>
+              <span class="readout text-right text-xs whitespace-nowrap text-ink/70">{{ r.n }} · {{ r.pts }}pt<span v-if="r.late" class="text-rust"> · {{ r.late }} late</span></span>
             </div>
           </div>
         </div>
@@ -207,11 +207,11 @@ const C = 2 * Math.PI * R
 
       <!-- sprint -->
       <section class="panel min-w-0">
-        <div class="panel-head"><h3 class="font-medium">Sprint</h3><RouterLink :to="`${work}/backlog`" class="text-xs text-river hover:underline">Backlog →</RouterLink></div>
+        <div class="panel-head"><h3 class="font-medium">Sprint</h3><RouterLink :to="`${work}/backlog`" class="text-xs text-river hover:underline">Backlog</RouterLink></div>
         <div class="panel-body">
           <template v-if="sprint">
             <p class="truncate font-display text-lg" :title="sprint.s.name">{{ sprint.s.name }}</p>
-            <p v-if="sprint.s.goal" class="mt-1 line-clamp-2 text-sm break-words text-ink/65">{{ sprint.s.goal }}</p>
+            <p v-if="sprint.s.goal" class="mt-1 line-clamp-2 text-sm break-words text-ink/70">{{ sprint.s.goal }}</p>
             <div class="mt-4 grid grid-cols-1 gap-3 text-xs">
               <div>
                 <div class="mb-1 flex justify-between"><span>Work done</span><span class="readout">{{ sprint.pct }}%</span></div>
@@ -221,20 +221,20 @@ const C = 2 * Math.PI * R
                 <div class="mb-1 flex justify-between"><span>Time elapsed</span><span class="readout">{{ sprint.time }}%</span></div>
                 <div class="h-2 rounded-full bg-panel"><div class="h-full rounded-full bg-ink/40" :style="{ width: `${sprint.time}%` }" /></div>
               </div>
-              <p :class="sprint.pct + 10 < sprint.time ? 'text-rust' : 'text-ink/60'">
+              <p :class="sprint.pct + 10 < sprint.time ? 'text-rust' : 'text-ink/70'">
                 {{ sprint.left }} days left{{ sprint.pct + 10 < sprint.time ? ' · behind pace' : '' }}
               </p>
             </div>
-            <RouterLink :to="`${work}/reports`" class="mt-4 inline-block text-xs text-river hover:underline">Burndown and velocity →</RouterLink>
+            <RouterLink :to="`${work}/reports`" class="mt-4 inline-block text-xs text-river hover:underline">Burndown and velocity</RouterLink>
           </template>
-          <p v-else class="text-sm text-ink/60">No sprint running. <RouterLink :to="`${work}/backlog`" class="text-river underline">Plan one in the backlog</RouterLink> to get a burndown and velocity.</p>
+          <p v-else class="text-sm text-ink/70">No sprint running. <RouterLink :to="`${work}/backlog`" class="text-river underline">Plan one in the backlog</RouterLink> to get a burndown and velocity.</p>
         </div>
       </section>
     </div>
 
     <!-- modules -->
     <section v-if="modules.length" class="panel min-w-0" aria-labelledby="ov-modules">
-      <div class="panel-head"><h3 id="ov-modules" class="font-medium">Modules</h3><RouterLink :to="`${work}/modules`" class="text-xs text-river hover:underline">Plan modules & epics →</RouterLink></div>
+      <div class="panel-head"><h3 id="ov-modules" class="font-medium">Modules</h3><RouterLink :to="`${work}/modules`" class="text-xs text-river hover:underline">Plan modules & epics</RouterLink></div>
       <ul class="grid grid-cols-1 divide-y divide-ink/5">
         <li v-for="{ m, r } in modules" :key="m.id" class="min-w-0">
           <RouterLink :to="ws.pathOf(m)" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-5 py-3 text-sm hover:bg-panel/40 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,14rem)_auto]">
@@ -242,10 +242,10 @@ const C = 2 * Math.PI * R
               <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ background: swatch(m.id) }" aria-hidden="true" />
               <TypeIcon type="module" />
               <span class="truncate" :title="m.title">{{ m.title }}</span>
-              <span v-if="r.blocked" class="shrink-0 text-[11px] text-rust">{{ r.blocked }} blocked</span>
+              <span v-if="r.blocked" class="shrink-0 text-xs text-rust">{{ r.blocked }} blocked</span>
             </span>
             <span class="col-span-2 h-1.5 overflow-hidden rounded-full bg-ink/10 sm:col-span-1 sm:row-start-1 sm:col-start-2"><span class="block h-full rounded-full bg-moss" :style="{ width: `${r.percent}%` }" /></span>
-            <span class="readout row-start-1 text-right text-xs whitespace-nowrap text-ink/60 sm:col-start-3">{{ r.done }}/{{ r.total }} · {{ r.percent }}%</span>
+            <span class="readout row-start-1 text-right text-xs whitespace-nowrap text-ink/70 sm:col-start-3">{{ r.done }}/{{ r.total }} · {{ r.percent }}%</span>
           </RouterLink>
         </li>
       </ul>
@@ -253,46 +253,46 @@ const C = 2 * Math.PI * R
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <section class="panel min-w-0">
-        <div class="panel-head"><h3 class="font-medium">Next milestones</h3><RouterLink :to="`${work}/timeline`" class="text-xs text-river hover:underline">Timeline →</RouterLink></div>
+        <div class="panel-head"><h3 class="font-medium">Next milestones</h3><RouterLink :to="`${work}/timeline`" class="text-xs text-river hover:underline">Timeline</RouterLink></div>
         <ul class="panel-body grid grid-cols-1 gap-3">
-          <li v-if="!nextMilestones.length" class="text-sm text-ink/55">No open milestones.</li>
+          <li v-if="!nextMilestones.length" class="text-sm text-ink/65">No open milestones.</li>
           <li v-for="m in nextMilestones" :key="m.id" class="flex min-w-0 items-start gap-3 text-sm">
             <span class="mt-0.5 shrink-0 text-flag" aria-hidden="true">◆</span>
             <span class="line-clamp-2 min-w-0 flex-1 break-words" :title="m.title">{{ m.title }}</span>
-            <span class="readout mt-0.5 shrink-0 text-xs whitespace-nowrap" :class="m.due_date < today ? 'text-rust' : 'text-ink/55'">{{ dateLabel(m.due_date) }}</span>
+            <span class="readout mt-0.5 shrink-0 text-xs whitespace-nowrap" :class="m.due_date < today ? 'text-rust' : 'text-ink/65'">{{ dateLabel(m.due_date) }}</span>
           </li>
         </ul>
       </section>
       <section class="panel min-w-0">
-        <div class="panel-head"><h3 class="font-medium">Upcoming meetings</h3><button class="text-xs text-river hover:underline" @click="emit('go', 'Meetings')">All →</button></div>
+        <div class="panel-head"><h3 class="font-medium">Upcoming meetings</h3><button class="text-xs text-river hover:underline" @click="emit('go', 'Meetings')">All</button></div>
         <ul class="panel-body grid grid-cols-1 gap-3">
-          <li v-if="!nextMeetings.length" class="text-sm text-ink/55">Nothing scheduled.</li>
+          <li v-if="!nextMeetings.length" class="text-sm text-ink/65">Nothing scheduled.</li>
           <li v-for="m in nextMeetings" :key="m.id" class="min-w-0">
             <button class="block w-full min-w-0 text-left text-sm hover:text-river" @click="emit('go', 'Meetings', m.id)">
-              <span class="line-clamp-2 font-medium break-words" :title="m.title">{{ m.title }}</span><span class="text-xs text-ink/55">{{ dateTimeLabel(m.start) }}</span>
+              <span class="line-clamp-2 font-medium break-words" :title="m.title">{{ m.title }}</span><span class="text-xs text-ink/65">{{ dateTimeLabel(m.start) }}</span>
             </button>
           </li>
         </ul>
       </section>
       <section class="panel min-w-0">
-        <div class="panel-head"><h3 class="font-medium">Recently updated</h3><RouterLink :to="`${work}/summary`" class="text-xs text-river hover:underline">Activity →</RouterLink></div>
+        <div class="panel-head"><h3 class="font-medium">Recently updated</h3><RouterLink :to="`${work}/summary`" class="text-xs text-river hover:underline">Activity</RouterLink></div>
         <ul class="panel-body grid grid-cols-1 gap-3">
-          <li v-if="!recent.length" class="text-sm text-ink/55">Issues, notes, documents and meetings show up here.</li>
+          <li v-if="!recent.length" class="text-sm text-ink/65">Issues, notes, documents and meetings show up here.</li>
           <li v-for="r in recent" :key="`${r.kind}${r.id}`" class="grid min-w-0 grid-cols-[4.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 text-sm">
-            <span class="truncate font-mono text-[10px] text-ink/45 uppercase" :title="r.kind">{{ r.label }}</span>
+            <span class="truncate text-xs text-ink/65" :title="r.kind">{{ r.label }}</span>
             <button class="min-w-0 truncate text-left hover:text-river" :title="r.title" @click="openRecent(r)">{{ r.title }}</button>
-            <span class="text-[11px] whitespace-nowrap text-ink/50">{{ since(r.at) }}</span>
-            <span v-if="r.who || r.what" class="col-start-2 col-end-4 truncate text-[11px] text-ink/50">{{ [r.who, r.what].filter(Boolean).join(' · ') }}</span>
+            <span class="text-xs whitespace-nowrap text-ink/65">{{ since(r.at) }}</span>
+            <span v-if="r.who || r.what" class="col-start-2 col-end-4 truncate text-xs text-ink/65">{{ [r.who, r.what].filter(Boolean).join(' · ') }}</span>
           </li>
         </ul>
       </section>
     </div>
 
     <section v-if="links.length" class="panel min-w-0">
-      <div class="panel-head"><h3 class="font-medium">Quick links</h3><button class="text-xs text-river hover:underline" @click="emit('go', 'Hub')">Manage →</button></div>
+      <div class="panel-head"><h3 class="font-medium">Quick links</h3><button class="text-xs text-river hover:underline" @click="emit('go', 'Hub')">Manage</button></div>
       <div class="panel-body flex flex-wrap gap-2">
         <a v-for="l in links" :key="l.id" :href="l.url" target="_blank" rel="noopener noreferrer" class="flex max-w-full min-w-0 items-center gap-2 rounded-full border border-ink/15 px-3 py-1.5 text-sm hover:border-ink/30 hover:bg-panel">
-          <span class="shrink-0 font-mono text-[10px] text-ink/50 uppercase">{{ linkLabel(l.kind) }}</span><span class="truncate">{{ l.title }}</span> ↗
+          <span class="shrink-0 text-xs text-ink/65">{{ linkLabel(l.kind) }}</span><span class="truncate">{{ l.title }}</span>
         </a>
       </div>
     </section>

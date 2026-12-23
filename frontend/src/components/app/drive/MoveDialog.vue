@@ -21,11 +21,11 @@ watch(() => props.open, (o) => o && go(null))
   <Modal :open="open" title="Move to…" @close="emit('close')">
     <nav class="mb-3 flex flex-wrap items-center gap-1 text-sm" aria-label="Folder path">
       <button type="button" class="hover:underline" @click="go(null)">Top</button>
-      <template v-for="p in here?.path || []" :key="p.id"><span class="text-ink/40">/</span><button type="button" class="hover:underline" @click="go(p.id)">{{ p.name }}</button></template>
+      <template v-for="p in here?.path || []" :key="p.id"><span class="text-ink/65">/</span><button type="button" class="hover:underline" @click="go(p.id)">{{ p.name }}</button></template>
     </nav>
     <ul class="max-h-72 divide-y divide-ink/10 overflow-y-auto rounded-lg border border-ink/10">
-      <li v-for="f in folders" :key="f.id"><button type="button" class="w-full px-3 py-2 text-left text-sm hover:bg-panel/60" @click="go(f.id)">{{ f.name }} <span class="text-ink/40">›</span></button></li>
-      <li v-if="!folders.length" class="px-3 py-2 text-sm text-ink/55">No subfolders.</li>
+      <li v-for="f in folders" :key="f.id"><button type="button" class="w-full px-3 py-2 text-left text-sm hover:bg-panel/60" @click="go(f.id)">{{ f.name }} <span class="text-ink/65">›</span></button></li>
+      <li v-if="!folders.length" class="px-3 py-2 text-sm text-ink/65">No subfolders.</li>
     </ul>
     <button class="btn-ink mt-4 w-full" @click="emit('pick', here?.id ?? null)">Move here{{ here ? ` (${here.name})` : ' (top level)' }}</button>
   </Modal>
