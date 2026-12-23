@@ -205,25 +205,25 @@ async function loadPickers() {
 
 <template>
   <div>
-    <PageHeader title="Drive" description="Company files in one place: shared templates for everyone, finance and audit records for the books, and staff documents for HR." />
-    <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <PageHeader title="Drive" description="Company files in one place. You see the spaces you have access to." />
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <nav class="grid content-start gap-1" aria-label="Drive spaces">
         <button v-for="s in spaces" :key="s.id" type="button" class="flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition"
-          :class="data?.space === s.id && data.mode === 'folder' && !data.folder ? 'bg-ink text-paper' : data?.space === s.id && data.mode === 'folder' ? 'bg-panel text-ink' : 'text-ink/75 hover:bg-panel/60'"
+          :class="data?.space === s.id && data.mode === 'folder' && !data.folder ? 'bg-flag/12 font-semibold text-flag' : data?.space === s.id && data.mode === 'folder' ? 'bg-panel text-ink' : 'text-ink/75 hover:bg-panel/60'"
           @click="nav({ space: s.id })">
           <span>{{ s.label }}</span><span class="text-xs opacity-60">{{ s.files }}</span>
         </button>
         <hr class="my-2 border-ink/10" />
-        <button type="button" class="flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm" :class="view === 'mine' ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-panel/60'" @click="nav({ view: 'mine' })">
+        <button type="button" class="flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm" :class="view === 'mine' ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/75 hover:bg-panel/60'" @click="nav({ view: 'mine' })">
           <span>Linked to me</span><span class="text-xs opacity-60">{{ mine }}</span>
         </button>
-        <button type="button" class="rounded-lg px-3 py-2 text-left text-sm" :class="view === 'recent' ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-panel/60'" @click="nav({ view: 'recent' })">Recent uploads</button>
+        <button type="button" class="rounded-lg px-3 py-2 text-left text-sm" :class="view === 'recent' ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/75 hover:bg-panel/60'" @click="nav({ view: 'recent' })">Recent uploads</button>
         <p v-if="spaceInfo && data?.mode === 'folder'" class="mt-3 px-3 text-xs leading-relaxed text-ink/65">{{ SPACE_HINT[spaceInfo.id] }}</p>
       </nav>
 
       <section class="relative min-w-0" @dragover.prevent="canWrite && (dragging = true)" @dragleave.self="dragging = false" @drop.prevent="drop">
         <div class="mb-4 flex flex-wrap items-center gap-2">
-          <nav class="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm" aria-label="Breadcrumb">
+          <nav class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-1 text-sm sm:basis-0" aria-label="Breadcrumb">
             <template v-if="data?.mode === 'folder'">
               <button type="button" class="font-medium hover:underline" @click="nav({ space: data.space! })">{{ spaceInfo?.label }}</button>
               <template v-for="p in data.folder?.path || []" :key="p.id"><span class="text-ink/60">/</span><button type="button" class="hover:underline" @click="openFolder(p)">{{ p.name }}</button></template>
@@ -233,9 +233,9 @@ async function loadPickers() {
             <span v-else class="font-medium">{{ title }}</span>
           </nav>
           <label class="sr-only" for="drive-search">Search the drive</label>
-          <input id="drive-search" v-model="search" type="search" class="input w-56" placeholder="Search files and folders…" />
+          <input id="drive-search" v-model="search" type="search" class="input min-w-0 flex-1 sm:w-56 sm:flex-none" placeholder="Search files and folders…" />
           <div class="flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Layout">
-            <button v-for="l in (['grid', 'list'] as const)" :key="l" type="button" class="rounded-md px-2.5 py-1 text-xs capitalize" :class="layout === l ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="layout === l" @click="layout = l">{{ l }}</button>
+            <button v-for="l in (['grid', 'list'] as const)" :key="l" type="button" class="rounded-md px-2.5 py-1 text-xs capitalize" :class="layout === l ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" :aria-pressed="layout === l" @click="layout = l">{{ l }}</button>
           </div>
         </div>
         <div v-if="canWrite" class="mb-4 flex flex-wrap items-center gap-2">
@@ -253,7 +253,7 @@ async function loadPickers() {
         <div v-if="dragging" class="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl border-2 border-dashed border-river bg-sheet/90 text-sm font-medium text-river">Drop to upload into {{ data?.folder?.name || spaceInfo?.label }}</div>
 
         <p v-if="error" role="alert" class="panel p-4 text-sm text-rust">{{ error }}</p>
-        <div v-else class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]" :aria-busy="loading">
+        <div v-else class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]" :aria-busy="loading">
           <div class="min-w-0">
             <EmptyState v-if="data && !data.folders.length && !data.files.length" :title="data.mode === 'search' ? 'Nothing found' : 'This folder is empty'"
               :hint="canWrite ? 'Upload files or drag a folder here.' : ''" />
@@ -308,7 +308,7 @@ async function loadPickers() {
             </template>
             <section v-if="data?.locked?.length" class="mt-6" aria-labelledby="drv-locked">
               <p id="drv-locked" class="ledger-label mb-2">Above your access level · {{ data.locked.length }}</p>
-              <ul class="grid gap-2 sm:grid-cols-2">
+              <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <li v-for="f in data.locked" :key="f.id" class="rounded-lg border border-ink/20 bg-panel/30 p-3">
                   <p class="flex items-center gap-2 text-sm text-ink/80">
                     <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-ink/65" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
@@ -323,7 +323,7 @@ async function loadPickers() {
           <aside v-if="selected" class="panel h-fit p-4 xl:sticky xl:top-4" aria-label="File details">
             <div class="mb-3 flex items-start justify-between gap-2">
               <p class="ledger-label">Details</p>
-              <button type="button" class="text-ink/65 hover:text-ink" aria-label="Close details" @click="selected = null">✕</button>
+              <button type="button" class="text-ink/65 hover:text-ink" aria-label="Close details" @click="selected = null"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
             </div>
             <TabBar v-model="asideTab" :tabs="ASIDE_TABS" label="File panels" id-prefix="drv" class="mb-3" />
             <div v-if="asideTab === 'visibility'" id="drv-panel-visibility" role="tabpanel" aria-labelledby="drv-tab-visibility">

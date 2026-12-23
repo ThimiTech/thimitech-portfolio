@@ -66,6 +66,7 @@ html {
 
 body {
   margin: 0;
+  font-family: var(--font-body); /* dialogs are mounted on <body>, outside the page's own wrapper */
 }
 ::selection {
   background: color-mix(in oklab, var(--color-flag) 24%, transparent);
@@ -142,7 +143,7 @@ html.app-dark[data-app-theme="midnight"] {
 }
 
 @utility btn {
-  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 /* ───────────── Thimi Tech OS components ───────────── */

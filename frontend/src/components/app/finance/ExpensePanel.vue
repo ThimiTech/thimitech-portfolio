@@ -79,7 +79,7 @@ async function save() {
   <section>
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-medium">Staff claims</h2>
+        <h2 class="text-lg font-semibold">Staff claims</h2>
         <p class="text-sm text-ink/70">Company costs paid from someone's own pocket. Approved = the company owes them; paid = reimbursed.</p>
       </div>
       <button class="btn-ink" @click="edit()">+ Record claim</button>
@@ -129,7 +129,7 @@ async function save() {
       </template>
     </DataTable>
     <Modal :open="open" :title="editing ? 'Edit expense' : 'Record expense'" @close="open = false"
-      ><form class="grid gap-4" @submit.prevent="save">
+      ><form class="grid grid-cols-1 gap-4" @submit.prevent="save">
         <label class="field"
           ><span class="ledger-label">Employee / claimant</span
           ><select v-model="form.employee" class="input" required>

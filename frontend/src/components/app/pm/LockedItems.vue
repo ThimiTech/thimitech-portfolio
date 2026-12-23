@@ -18,7 +18,7 @@ watch(() => props.project, async (id) => {
 <template>
   <section v-if="items.length" class="mt-6" aria-labelledby="locked-title">
     <h3 id="locked-title" class="ledger-label mb-2">Above your access level · {{ items.length }}</h3>
-    <ul class="grid gap-2 sm:grid-cols-2">
+    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <li v-for="i in items" :key="`${i.kind}-${i.id}`" class="rounded-lg border border-ink/20 bg-panel/30 p-3.5">
         <p class="flex items-center gap-2 text-sm font-medium text-ink/80">
           <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-ink/65" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>

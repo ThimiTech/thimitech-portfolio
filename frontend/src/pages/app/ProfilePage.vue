@@ -112,7 +112,7 @@ const emergency = computed<InfoRow[]>(() => [
   <div>
     <PageHeader
       :title="isSelf ? 'My profile' : 'Profile'"
-      :description="isSelf ? 'How colleagues see you on the roster. Keep your contact details current.' : undefined"
+      :description="isSelf ? 'What colleagues see about you. Keep your contact details current.' : undefined"
     >
       <template #actions>
         <RouterLink v-if="!isSelf" :to="{ name: 'app-people' }" class="btn-ghost btn-sm">Back to people</RouterLink>
@@ -131,7 +131,7 @@ const emergency = computed<InfoRow[]>(() => [
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
 
     <div v-else-if="notFound" class="panel">
-      <EmptyState title="No such person on the roster" hint="They may have left, or the link is out of date.">
+      <EmptyState title="This person could not be found" hint="They may have left, or the link is out of date.">
         <RouterLink :to="{ name: 'app-people' }" class="btn-ghost btn-sm">Back to people</RouterLink>
       </EmptyState>
     </div>
@@ -139,7 +139,7 @@ const emergency = computed<InfoRow[]>(() => [
     <!-- Skeleton -->
     <div v-else-if="loading && !person" class="space-y-5" aria-hidden="true">
       <div class="h-44 animate-pulse rounded-xl bg-ink/85" />
-      <div class="grid gap-5 lg:grid-cols-2">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div v-for="i in 4" :key="i" class="panel h-40 animate-pulse" />
       </div>
     </div>
@@ -147,31 +147,26 @@ const emergency = computed<InfoRow[]>(() => [
     <template v-else-if="person">
 
       <!-- Header sheet -->
-      <section class="keep-ink contour-bg rise relative overflow-hidden rounded-xl bg-ink px-5 py-6 text-paper sm:px-7 sm:py-7">
+      <section class="panel px-5 py-5 sm:px-6">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar :name="person.full_name || person.email" :photo="person.photo" :size="96" ring />
+          <Avatar :name="person.full_name || person.email" :photo="person.photo" :size="96" />
           <div class="min-w-0 flex-1">
-            <p class="readout text-xs text-paper/45">
-              <span v-if="person.employee_code">{{ person.employee_code }} · </span>ID {{ String(person.id).padStart(4, "0") }}
-            </p>
-            <h2 class="mt-1 font-display text-3xl leading-tight font-medium tracking-tight break-words sm:text-4xl">
+            <h2 class="text-2xl leading-tight font-bold tracking-tight break-words">
               {{ person.full_name || person.email }}
             </h2>
-            <p class="mt-1 text-paper/70">
-              {{ person.designation || (person.role === "guest" ? "Applicant" : "No designation yet") }}
-              <span v-if="person.department" class="text-paper/45"> · {{ person.department.name }}</span>
+            <p class="mt-1 text-ink/70">
+              {{ person.designation || (person.role === "guest" ? "Applicant" : "No designation yet") }}<template v-if="person.department">, {{ person.department.name }}</template>
             </p>
             <div class="mt-3 flex flex-wrap items-center gap-2">
-              <span class="rounded-full bg-paper px-0.5 py-0.5"><RolePill :role="person.role" /></span>
-              <span v-if="!person.is_active" class="rounded-full bg-paper"><StatusPill status="inactive" label="Inactive" /></span>
-              <span v-if="isSelf" class="text-xs text-flag">◉ You are here</span>
+              <RolePill :role="person.role" />
+              <StatusPill v-if="!person.is_active" status="inactive" label="Inactive" />
             </div>
           </div>
         </div>
       </section>
 
       <p v-if="!full" class="mt-4 text-xs text-ink/65">
-        <span aria-hidden="true">⌖</span> Personal details are visible only to {{ person.first_name || "them" }}, their manager and HR.
+        Personal details are visible only to {{ person.first_name || "them" }}, their manager and HR.
       </p>
 
       <OnboardingChecklist
@@ -183,12 +178,12 @@ const emergency = computed<InfoRow[]>(() => [
         :can-start="hasRole('hr_admin')"
       />
 
-      <div class="mt-5 grid gap-5 lg:grid-cols-2">
-        <InfoPanel title="Contact" ref-code="§1" :rows="contact" />
-        <InfoPanel title="Employment" ref-code="§2" :rows="employment" />
-        <InfoPanel v-if="full" title="Emergency" ref-code="§3" :rows="emergency" />
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <InfoPanel title="Contact" :rows="contact" />
+        <InfoPanel title="Employment" :rows="employment" />
+        <InfoPanel v-if="full" title="Emergency" :rows="emergency" />
 
-        <InfoPanel title="Skills" ref-code="§4">
+        <InfoPanel title="Skills">
           <ul v-if="person.skills.length" class="flex flex-wrap gap-2" aria-label="Skills">
             <li
               v-for="(s, i) in person.skills"
@@ -198,17 +193,17 @@ const emergency = computed<InfoRow[]>(() => [
               {{ s }}
             </li>
           </ul>
-          <p v-else class="text-sm text-ink/65">No skills listed{{ isSelf ? " — add a few so colleagues know who to ask." : "." }}</p>
+          <p v-else class="text-sm text-ink/65">No skills listed{{ isSelf ? ". Add a few so colleagues know who to ask." : "." }}</p>
         </InfoPanel>
 
-        <InfoPanel title="Bio" ref-code="§5" class="lg:col-span-2">
+        <InfoPanel title="Bio" class="lg:col-span-2">
           <p v-if="person.bio" class="max-w-prose text-sm leading-relaxed whitespace-pre-line text-ink/80">{{ person.bio }}</p>
           <p v-else class="text-sm text-ink/65">No bio yet.</p>
         </InfoPanel>
       </div>
 
       <section v-if="hasRole('finance') && !isSelf" class="mt-8">
-        <h2 class="mb-3 text-lg font-medium">Money &amp; documents</h2>
+        <h2 class="mb-3 text-lg font-semibold">Money &amp; documents</h2>
         <LinkedFinance :key="person.id" :employee="person.id" />
       </section>
 

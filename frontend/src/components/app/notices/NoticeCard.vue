@@ -10,18 +10,8 @@ const emit = defineEmits<{ open: [] }>();
 <template>
   <article
     class="group relative flex gap-3 transition-colors focus-within:bg-panel/40 hover:bg-panel/40"
-    :class="pinned ? 'panel h-full overflow-hidden p-4 pt-5' : 'px-4 py-4 sm:px-5'"
+    :class="pinned ? 'panel h-full overflow-hidden p-4' : 'px-4 py-4 sm:px-5'"
   >
-    <!-- Survey flag "pin" marker -->
-    <svg
-      v-if="pinned"
-      viewBox="0 0 20 28"
-      class="absolute top-0 right-4 h-7 w-5 text-flag"
-      aria-hidden="true"
-    >
-      <path d="M4 0v28" stroke="currentColor" stroke-width="1.5" />
-      <path d="M4 2h13l-4 5 4 5H4z" fill="currentColor" />
-    </svg>
 
     <!-- Unread rail -->
     <span class="mt-2 w-2 shrink-0" aria-hidden="true">
@@ -29,13 +19,13 @@ const emit = defineEmits<{ open: [] }>();
     </span>
 
     <div class="min-w-0 flex-1">
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5" :class="pinned ? 'pr-6' : ''">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <StatusPill :status="notice.category" :label="CATEGORY_LABEL[notice.category]" />
         <span
           v-if="notice.department"
-          class="inline-flex items-center gap-1 rounded border border-sky/40 px-1.5 py-px text-xs text-sky"
+          class="inline-flex items-center gap-1 rounded-md bg-sky/12 px-2 py-0.5 text-xs leading-5 font-semibold text-sky"
         >
-          <span aria-hidden="true">⌖</span>{{ notice.department.name }}
+          {{ notice.department.name }}
         </span>
         <span v-else class="text-xs text-ink/65">All staff</span>
         <StatusPill v-if="manage && notice.status !== 'published'" :status="notice.status" />
@@ -45,7 +35,7 @@ const emit = defineEmits<{ open: [] }>();
         >Unread</span>
       </div>
 
-      <h3 class="mt-2 font-display text-[17px] leading-snug text-ink" :class="notice.is_read ? 'font-normal' : 'font-semibold'">
+      <h3 class="mt-2 text-[17px] leading-snug text-ink font-semibold" :class="notice.is_read ? 'font-normal' : 'font-semibold'">
         <button
           type="button"
           class="text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-flag/40"

@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid grid-cols-1 gap-6">
     <RouterLink to="/app/ai?tab=projects" class="w-fit text-sm text-ink/70 hover:text-ink">Back to Claude projects</RouterLink>
     <p v-if="error && !info" class="text-sm text-rust" role="alert">{{ error }}</p>
 
@@ -106,7 +106,7 @@ onBeforeUnmount(() => {
       <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
           <p class="ledger-label">Production · {{ info.project_key }}</p>
-          <h1 class="mt-2 font-display text-2xl leading-tight font-medium text-ink">{{ info.project_name }}</h1>
+          <h1 class="mt-2 text-2xl leading-tight font-semibold text-ink">{{ info.project_name }}</h1>
           <p class="mt-1 font-mono text-xs text-ink/65">{{ info.repo_path }}</p>
         </div>
         <div v-if="info.registered" class="flex shrink-0 gap-2">

@@ -98,7 +98,7 @@ async function remove(kind: string, id: number) {
 <template>
   <div>
     <p v-if="error" role="alert" class="mb-4 text-sm text-rust">{{ error }}</p>
-    <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <section class="panel">
         <div class="panel-head">
           <h3 class="font-medium">Milestones</h3>

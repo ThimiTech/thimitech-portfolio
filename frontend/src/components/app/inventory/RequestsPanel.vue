@@ -76,7 +76,7 @@ async function finish() {
   <section aria-labelledby="req-title">
     <div class="mb-3 flex flex-wrap items-end gap-3">
       <div>
-        <h2 id="req-title" class="text-lg font-medium">Requests from staff</h2>
+        <h2 id="req-title" class="text-lg font-semibold">Requests from staff</h2>
         <p class="text-sm text-ink/70">Equipment, furniture and supplies people asked for. Urgent ones are listed first.</p>
       </div>
       <span class="flex-1" />

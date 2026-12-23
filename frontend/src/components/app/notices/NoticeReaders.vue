@@ -54,10 +54,10 @@ const pct = computed(() =>
       <button type="button" class="btn-ghost btn-sm mt-3" @click="load">Retry</button>
     </div>
 
-    <div v-else-if="data" class="grid gap-4">
+    <div v-else-if="data" class="grid grid-cols-1 gap-4">
       <div>
         <p class="ledger-label">Reach</p>
-        <p class="mt-1 font-display text-3xl text-ink">
+        <p class="mt-1 text-3xl text-ink font-semibold">
           {{ data.read_count }}<span class="text-lg text-ink/65"> / {{ data.audience_count }}</span>
         </p>
         <div

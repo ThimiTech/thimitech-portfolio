@@ -52,7 +52,7 @@ function pick(e: Event) {
 
 <template>
   <Modal :open="open" title="Import a bank statement" width="max-w-3xl" @close="emit('close')">
-    <div class="grid gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <p class="text-sm text-ink/70">
         Download the statement from e-banking as Excel or CSV and drop it here. Columns are detected automatically
         (date, description/particulars, debit/withdrawal, credit/deposit; party, category and note if present).

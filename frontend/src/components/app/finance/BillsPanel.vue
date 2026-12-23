@@ -103,11 +103,11 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid grid-cols-1 gap-6">
     <section v-if="register" aria-labelledby="vat-title">
       <div class="mb-3 flex flex-wrap items-end gap-3">
         <div>
-          <h2 id="vat-title" class="text-lg font-medium">VAT position · FY {{ fy }}</h2>
+          <h2 id="vat-title" class="text-lg font-semibold">VAT position · FY {{ fy }}</h2>
           <p class="text-sm text-ink/70">From accepted bills. File the VAT return by the 25th of the next Nepali month.</p>
         </div>
         <span class="flex-1" />
@@ -115,7 +115,7 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
           {{ showMonths ? 'Hide months' : 'By month' }}
         </button>
       </div>
-      <div class="grid gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="panel p-4">
           <p class="ledger-label">Sales VAT collected</p>
           <p class="readout mt-2 text-xl">{{ amount(register.totals.sales.vat) }}</p>
@@ -149,7 +149,7 @@ const TONE: Record<BillStatus, string> = { submitted: 'submitted', accepted: 'ap
 
     <section aria-labelledby="bills-title">
       <div class="mb-3 flex flex-wrap items-end gap-3">
-        <h2 id="bills-title" class="text-lg font-medium">Bills</h2>
+        <h2 id="bills-title" class="text-lg font-semibold">Bills</h2>
         <span v-if="register?.awaiting_review" class="rounded-full bg-contour/15 px-2 py-0.5 text-xs text-contour-ink">{{ register.awaiting_review }} awaiting review</span>
         <span class="flex-1" />
         <label class="field"><span class="ledger-label">Type</span>

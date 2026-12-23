@@ -167,7 +167,7 @@ function showReaders(n: Notice) {
   <div>
     <PageHeader
       title="Notice board"
-      description="Announcements, policies and field bulletins from across Thimi Tech."
+      description="Announcements and policies from across Thimi Tech."
     >
       <template #actions>
         <span v-if="unread !== null" class="readout mr-1 text-xs text-ink/65" aria-live="polite">
@@ -181,7 +181,7 @@ function showReaders(n: Notice) {
           type="button"
           class="btn-ghost btn-sm"
           :aria-pressed="manage"
-          :class="manage && 'border-ink bg-ink text-paper hover:bg-river'"
+          :class="manage && 'border-flag bg-flag/10 font-semibold text-flag'"
           @click="manage = !manage"
         >
           Manage
@@ -231,7 +231,7 @@ function showReaders(n: Notice) {
             :key="c.value"
             type="button"
             class="rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-            :class="category === c.value ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/70 hover:border-ink/30 hover:text-ink'"
+            :class="category === c.value ? 'border-flag bg-flag/10 font-semibold text-flag' : 'border-ink/15 text-ink/70 hover:border-ink/30 hover:text-ink'"
             :aria-pressed="category === c.value"
             @click="category = c.value as Category | ''"
           >
@@ -243,7 +243,7 @@ function showReaders(n: Notice) {
 
     <!-- Loading -->
     <div v-if="loading && !notices.length" aria-busy="true" aria-label="Loading notices" class="grid gap-3">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="i in 2" :key="i" class="h-36 rounded-xl border border-ink/15 bg-panel/40 motion-safe:animate-pulse" />
       </div>
       <div v-for="i in 4" :key="`f${i}`" class="h-24 rounded-xl border border-ink/15 bg-panel/30 motion-safe:animate-pulse" />
@@ -251,7 +251,7 @@ function showReaders(n: Notice) {
 
     <!-- Error -->
     <div v-else-if="error" class="panel">
-      <EmptyState title="Signal lost" :hint="error">
+      <EmptyState title="Could not load notices" :hint="error">
         <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
       </EmptyState>
     </div>
@@ -267,12 +267,12 @@ function showReaders(n: Notice) {
       </EmptyState>
     </div>
 
-    <div v-else class="grid gap-8 transition-opacity" :class="loading && 'opacity-60'" :aria-busy="loading">
+    <div v-else class="grid grid-cols-1 gap-8 transition-opacity" :class="loading && 'opacity-60'" :aria-busy="loading">
       <section v-if="pinned.length" aria-labelledby="pinned-h" class="rise">
         <h2 id="pinned-h" class="ledger-label mb-3 flex items-center gap-2">
-          <span class="text-flag" aria-hidden="true">⚑</span> Pinned · {{ pinned.length }}
+          Pinned
         </h2>
-        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="n in pinned" :key="n.id">
             <NoticeCard :notice="n" pinned :manage="manage" :now="now" @open="open(n)" />
           </li>
@@ -280,7 +280,7 @@ function showReaders(n: Notice) {
       </section>
 
       <section v-if="feed.length" aria-labelledby="feed-h" class="rise" style="animation-delay: 60ms">
-        <h2 id="feed-h" class="ledger-label mb-3">{{ manage ? "All notices you manage" : "Latest" }} · {{ feed.length }}</h2>
+        <h2 id="feed-h" class="ledger-label mb-3">{{ manage ? "All notices you manage" : "Latest" }}</h2>
         <ul class="panel divide-y divide-ink/10 overflow-hidden">
           <li v-for="n in feed" :key="n.id">
             <NoticeCard :notice="n" :manage="manage" :now="now" @open="open(n)" />

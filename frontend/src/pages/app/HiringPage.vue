@@ -234,7 +234,7 @@ async function removeStep(s: Step) {
       <!-- Pipeline -->
       <template v-if="tab === 'pipeline'">
         <div class="mb-4 flex flex-wrap items-center gap-3">
-          <label class="min-w-0 flex-1 sm:max-w-xs">
+          <label class="min-w-0 flex-1 basis-full sm:max-w-xs sm:basis-0">
             <span class="sr-only">Search applicants</span>
             <input v-model="query" type="search" class="input" placeholder="Name, email or role…" />
           </label>
@@ -331,7 +331,7 @@ async function removeStep(s: Step) {
         <p class="text-sm text-ink/70">
           Applied for <span class="font-medium text-ink">{{ current.job_title }}</span> on {{ day(current.applied_at) }}
         </p>
-        <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+        <dl class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div><dt class="ledger-label">Email</dt><dd><a :href="`mailto:${current.email}`" class="break-all text-river hover:text-flag">{{ current.email }}</a></dd></div>
           <div><dt class="ledger-label">Phone</dt><dd class="readout">{{ current.phone }}</dd></div>
           <div><dt class="ledger-label">Address</dt><dd>{{ current.address }}</dd></div>
@@ -345,7 +345,7 @@ async function removeStep(s: Step) {
           <RouterLink v-if="isStaff" :to="`/app/people/${current.applicant}`" class="btn-ghost btn-sm">Open staff profile</RouterLink>
         </div>
 
-        <div class="mt-5 grid gap-4 border-t border-ink/15 pt-5 sm:grid-cols-[11rem_1fr]">
+        <div class="mt-5 grid grid-cols-1 gap-4 border-t border-ink/15 pt-5 sm:grid-cols-[11rem_1fr]">
           <label class="field">
             <span class="ledger-label">Stage</span>
             <select v-model="draft.status" class="input">
@@ -359,7 +359,7 @@ async function removeStep(s: Step) {
           </label>
         </div>
 
-        <form v-if="hiring" class="mt-5 grid gap-4 rounded-lg border border-moss/30 bg-moss/5 p-4 sm:grid-cols-2" @submit.prevent="hire">
+        <form v-if="hiring" class="mt-5 grid grid-cols-1 gap-4 rounded-lg border border-moss/30 bg-moss/5 p-4 sm:grid-cols-2" @submit.prevent="hire">
           <p class="text-sm text-ink/70 sm:col-span-2">
             Hiring gives {{ current.name }} staff access, fills their profile from this application and starts their onboarding checklist.
           </p>
@@ -399,8 +399,8 @@ async function removeStep(s: Step) {
 
     <!-- Posting -->
     <Modal :open="jobOpen" :title="jobId ? 'Edit posting' : 'New posting'" width="max-w-2xl" @close="jobOpen = false">
-      <form id="job-form" class="grid gap-4" @submit.prevent="saveJob">
-        <div class="grid gap-4 sm:grid-cols-[1fr_12rem]">
+      <form id="job-form" class="grid grid-cols-1 gap-4" @submit.prevent="saveJob">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_12rem]">
           <label class="field"><span class="ledger-label">Title</span><input v-model="jobForm.title" class="input" required maxlength="200" /></label>
           <label class="field"><span class="ledger-label">Type</span><input v-model="jobForm.employment_type" class="input" required maxlength="100" placeholder="Full-time" /></label>
         </div>

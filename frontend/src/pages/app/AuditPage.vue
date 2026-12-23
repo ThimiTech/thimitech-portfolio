@@ -69,7 +69,7 @@ onMounted(load)
 <template>
   <div>
     <PageHeader
-      title="The record of change."
+      title="Audit trail"
       description="Who changed what, and when. An append-only trail across Thimi Tech OS."
       ><template #actions
         ><RouterLink class="btn-ghost" to="/app/monitoring"
@@ -78,7 +78,7 @@ onMounted(load)
       ></PageHeader
     >
     <form class="border-y border-ink/15 py-5" @submit.prevent="apply">
-      <fieldset :disabled="busy" class="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <fieldset :disabled="busy" class="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <legend class="sr-only">Filter audit events</legend>
         <label class="field sm:col-span-2"
           ><span class="ledger-label">Actor name, model, or record ID</span

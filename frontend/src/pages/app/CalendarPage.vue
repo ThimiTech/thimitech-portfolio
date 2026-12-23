@@ -148,7 +148,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
 
 <template>
   <div class="rise">
-    <PageHeader title="Calendar" description="Holidays, team events, approved leave and milestones — in Nepal time.">
+    <PageHeader title="Calendar" description="Holidays, events, meetings and leave, in Nepal time.">
       <template #actions>
         <button v-if="canCreate && view !== 'holidays'" type="button" class="btn-primary" @click="openCreate()">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -167,7 +167,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
 
           :aria-pressed="view === v.id"
           class="rounded-full px-3.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-          :class="view === v.id ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'"
+          :class="view === v.id ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:text-ink'"
           @click="view = v.id"
         >
           {{ v.label }}
@@ -178,7 +178,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
         <button type="button" class="btn-ghost btn-sm !px-2.5" aria-label="Previous month" @click="shift(-1)">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </button>
-        <h2 class="min-w-[9.5rem] text-center font-display text-xl font-medium" aria-live="polite">{{ monthTitle }}</h2>
+        <h2 class="min-w-[9.5rem] text-center text-xl font-semibold" aria-live="polite">{{ monthTitle }}</h2>
         <button type="button" class="btn-ghost btn-sm !px-2.5" aria-label="Next month" @click="shift(1)">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
         </button>
@@ -197,7 +197,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
         <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
       </div>
 
-      <div v-else class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]" :class="view === 'agenda' ? 'lg:!grid-cols-1' : ''">
+      <div v-else class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]" :class="view === 'agenda' ? 'lg:!grid-cols-1' : ''">
         <section class="panel min-w-0 overflow-hidden" :aria-busy="loading">
           <!-- Month -->
           <template v-if="view === 'month'">
@@ -215,10 +215,10 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
               :selected="selected"
               @select="onSelect"
             />
-            <!-- Legend: colour plus text prefix -->
+            <!-- Legend -->
             <ul class="flex flex-wrap gap-x-4 gap-y-2 border-t border-ink/15 px-4 py-3" aria-label="Legend">
               <li v-for="[kind, k] in LEGEND" :key="kind" class="flex items-center gap-1.5 text-xs text-ink/70">
-                <span class="rounded border px-1 text-xs" :class="k.chip">{{ k.prefix }}</span>{{ k.label }}
+                <span class="h-2.5 w-2.5 rounded-full" :class="k.dot" aria-hidden="true" />{{ k.label }}
               </li>
               <li class="flex items-center gap-1.5 text-xs text-ink/70"><span class="h-3 w-4 rounded-sm border border-ink/10 bg-panel/70" aria-hidden="true" />Weekend</li>
               <li class="flex items-center gap-1.5 text-xs text-ink/70"><span class="h-3.5 w-3.5 rounded-full ring-2 ring-flag" aria-hidden="true" />Today</li>
@@ -252,7 +252,7 @@ const LEGEND = Object.entries(KIND) as [FeedKind, (typeof KIND)[FeedKind]][];
     </template>
 
     <!-- Mobile day sheet (Modal renders as a bottom sheet below sm) -->
-    <Modal :open="sheetOpen && !isDesktop && !!selected" title="Day ledger" @close="sheetOpen = false">
+    <Modal :open="sheetOpen && !isDesktop && !!selected" title="This day" @close="sheetOpen = false">
       <DayPanel
         v-if="selected"
         :date="selected"

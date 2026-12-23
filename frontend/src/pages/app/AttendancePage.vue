@@ -61,7 +61,7 @@ watch(
   <div class="space-y-8">
     <PageHeader
       title="Attendance"
-      description="Punch in and out, and keep an eye on your month. Times are in Nepal time."
+      description="Check in and out, and see your month. Times are in Nepal time."
     />
 
     <PunchCard @changed="refreshKey++" />
@@ -85,7 +85,7 @@ watch(
           {{ t.label }}
         </button>
       </div>
-      <h2 v-else class="mb-4 font-display text-xl">My log</h2>
+      <h2 v-else class="mb-4 text-xl font-semibold">My log</h2>
 
       <div :id="`att-panel-${tab}`" role="tabpanel" :aria-labelledby="tabs.length > 1 ? `att-tab-${tab}` : undefined">
         <MyLog v-if="tab === 'log'" :refresh-key="refreshKey" />

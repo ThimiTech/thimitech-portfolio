@@ -134,7 +134,7 @@ function exportSheet() {
 
 <template>
   <div class="grid grid-cols-1 gap-5">
-    <section v-if="modules.length" aria-label="Modules" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section v-if="modules.length" aria-label="Modules" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <RouterLink
         v-for="m in modules"
         :key="m.task.id"

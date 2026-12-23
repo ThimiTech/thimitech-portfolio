@@ -66,10 +66,10 @@ async function undo(a: Adjustment) {
 </script>
 
 <template>
-  <section class="grid gap-4" aria-labelledby="bal-admin">
+  <section class="grid grid-cols-1 gap-4" aria-labelledby="bal-admin">
     <div class="flex flex-wrap items-end gap-3">
       <div>
-        <h2 id="bal-admin" class="text-lg font-medium">Leave balances</h2>
+        <h2 id="bal-admin" class="text-lg font-semibold">Leave balances</h2>
         <p class="text-sm text-ink/70">Look up anyone's allowance and add or take off days, e.g. carry-over or a day off in lieu.</p>
       </div>
       <span class="flex-1" />
@@ -110,11 +110,11 @@ async function undo(a: Adjustment) {
     </template>
 
     <Modal :open="form.open" :title="`Adjust ${form.name} · ${year}`" @close="form.open = false">
-      <form class="grid gap-4" @submit.prevent="save">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="save">
         <div class="flex items-end gap-3">
           <div class="flex rounded-lg border border-ink/15 p-0.5" role="radiogroup" aria-label="Add or take off">
             <button v-for="o in ([[1, 'Add days'], [-1, 'Take off days']] as const)" :key="o[0]" type="button" role="radio" :aria-checked="form.sign === o[0]"
-              class="rounded-full px-3 py-1 text-sm" :class="form.sign === o[0] ? 'bg-ink text-paper' : 'text-ink/70'" @click="form.sign = o[0]">{{ o[1] }}</button>
+              class="rounded-md px-3 py-1 text-sm" :class="form.sign === o[0] ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" @click="form.sign = o[0]">{{ o[1] }}</button>
           </div>
           <label class="field"><span class="ledger-label">Days</span><input v-model.number="form.days" type="number" min="0.5" max="366" step="0.5" class="input w-24" required /></label>
         </div>

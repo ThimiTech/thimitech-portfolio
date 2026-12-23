@@ -60,7 +60,7 @@ const columns: Column<MyPayslip>[] = [
       <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
       <section v-if="years.length" class="mb-6">
         <div class="mb-3 flex items-center gap-3">
-          <h2 class="text-lg font-medium">Fiscal year totals</h2>
+          <h2 class="text-lg font-semibold">Fiscal year totals</h2>
           <select v-model="fy" class="input w-auto text-sm" aria-label="Fiscal year">
             <option v-for="y in years" :key="y" :value="y">FY {{ y }}</option>
           </select>

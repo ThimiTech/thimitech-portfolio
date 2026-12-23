@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
             <span class="inline-block h-1.5 w-1.5 rounded-full" :class="live ? 'animate-pulse bg-flag' : 'bg-ink/30'" aria-hidden="true" />
             Claude session · {{ run.project_name }}
           </p>
-          <h1 class="mt-2 font-display text-[22px] leading-snug font-medium break-words text-ink sm:text-2xl">{{ run.title }}</h1>
+          <h1 class="mt-2 text-[22px] leading-snug font-semibold break-words text-ink sm:text-2xl">{{ run.title }}</h1>
           <!-- phones and tablets: the facts as a strip (the side panel takes over on wide screens) -->
           <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-ink/70 xl:hidden">
             <StatusPill :status="STATUS_TONE[run.status]" :label="STATUS_LABEL[run.status]" />
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
         <!-- transcript -->
         <div class="grid min-w-0 grid-cols-1 gap-4">
           <div v-if="run.status === 'waiting'" class="flex flex-col gap-2 rounded-xl border border-contour/40 bg-contour/12 px-4 py-3 text-sm sm:flex-row sm:items-start">
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
 
           <div class="flex gap-1 overflow-x-auto" role="group" aria-label="Show in the transcript">
             <button v-for="f in FILTERS" :key="f.id" type="button" class="shrink-0 rounded-full px-3 py-1.5 text-xs whitespace-nowrap"
-              :aria-pressed="filter === f.id" :class="filter === f.id ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="filter = f.id">
+              :aria-pressed="filter === f.id" :class="filter === f.id ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="filter = f.id">
               {{ f.label }}<span v-if="f.n" class="readout ml-1" :class="f.id === 'problems' && filter !== f.id ? 'text-rust' : 'opacity-70'">{{ f.n }}</span>
             </button>
           </div>
@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
                   <summary class="cursor-pointer text-xs font-medium text-ink/70">Brief given to Claude</summary>
                   <pre class="mt-2 max-h-96 overflow-auto font-mono text-xs break-words whitespace-pre-wrap text-ink/75">{{ it.event.text }}</pre>
                 </details>
-                <div v-else-if="it.event.kind === 'message'" class="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm text-paper sm:max-w-[75%]">
+                <div v-else-if="it.event.kind === 'message'" class="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-flag px-4 py-2.5 text-sm text-on-accent sm:max-w-[75%]">
                   <p class="mb-0.5 text-xs opacity-70">{{ it.event.author_name }} · {{ at(it.event.created_at) }}{{ it.event.delivered ? "" : " · waiting to be delivered" }}</p>
                   <p class="break-words whitespace-pre-wrap">{{ it.event.text }}</p>
                 </div>

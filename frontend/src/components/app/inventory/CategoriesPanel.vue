@@ -58,9 +58,9 @@ async function remove(c: Category) {
 }
 </script>
 <template>
-  <div class="grid items-start gap-6 md:grid-cols-2">
+  <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
     <section class="panel p-5">
-      <h2 class="mb-5 text-lg font-medium">Asset categories</h2>
+      <h2 class="mb-5 text-lg font-semibold">Asset categories</h2>
       <p v-if="!categories.length" class="text-sm text-ink/70">
         Add a category before registering your first asset.
       </p>
@@ -86,8 +86,8 @@ async function remove(c: Category) {
         </div>
       </article>
     </section>
-    <form class="panel grid gap-4 p-5" @submit.prevent="save">
-      <h2 class="text-lg font-medium">{{ editing ? 'Edit category' : 'New category' }}</h2>
+    <form class="panel grid grid-cols-1 gap-4 p-5" @submit.prevent="save">
+      <h2 class="text-lg font-semibold">{{ editing ? 'Edit category' : 'New category' }}</h2>
       <label class="field"
         ><span class="ledger-label">Category name</span
         ><input v-model="form.name" class="input" required maxlength="100" /></label

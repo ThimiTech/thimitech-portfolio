@@ -14,7 +14,7 @@ function bar(b: Balance) {
 
 <template>
   <section aria-labelledby="balance-heading">
-    <h2 id="balance-heading" class="ledger-label mb-3">Balances · {{ year }}</h2>
+    <h2 id="balance-heading" class="panel-title mb-3">Balances for {{ year }}</h2>
 
     <div v-if="loading" class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-busy="true" aria-label="Loading balances">
       <div v-for="i in 5" :key="i" class="h-[138px] rounded-xl border border-ink/15 bg-sheet/60 motion-safe:animate-pulse" />
@@ -27,38 +27,35 @@ function bar(b: Balance) {
 
     <p v-else-if="!balances.length" class="panel px-5 py-4 text-sm text-ink/65">No leave types are active yet.</p>
 
-    <ul v-else class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-      <li v-for="(b, i) in balances" :key="b.leave_type.id" class="panel rise flex flex-col p-4" :style="{ animationDelay: `${i * 40}ms` }">
+    <ul v-else class="panel grid grid-cols-2 gap-x-8 gap-y-6 px-5 py-5 md:grid-cols-3 xl:grid-cols-5">
+      <li v-for="b in balances" :key="b.leave_type.id" class="flex min-w-0 flex-col">
         <p class="flex items-center gap-2 text-sm font-medium text-ink">
-          <span class="h-2.5 w-2.5 shrink-0 rounded-full border border-ink/10" :style="{ background: b.leave_type.color || '#7a6a52' }" aria-hidden="true" />
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full border border-ink/10" :style="{ background: b.leave_type.color || '#36508a' }" aria-hidden="true" />
           <span class="truncate">{{ b.leave_type.name }}</span>
         </p>
 
-        <p class="mt-3 font-display text-[34px] leading-none font-medium text-ink">
+        <p class="mt-3 text-[28px] leading-none font-semibold text-ink">
           <template v-if="b.remaining !== null">{{ fmtDays(b.remaining) }}</template>
-          <template v-else>∞</template>
-          <span class="ml-1 font-body text-xs font-normal text-ink/65">
-            {{ b.remaining !== null ? "days left" : "no fixed quota" }}
+          <template v-else>Open</template>
+          <span class="ml-1 text-xs font-normal text-ink/70">
+            {{ b.remaining !== null ? "days left" : "no limit" }}
           </span>
         </p>
 
         <div
           v-if="b.quota"
-          class="mt-3 flex h-1 overflow-hidden rounded-full bg-panel"
+          class="mt-3 flex h-1.5 overflow-hidden rounded-full bg-panel"
           role="img"
           :aria-label="`${fmtDays(b.used)} of ${fmtDays(b.quota)} days used, ${fmtDays(b.pending)} pending`"
         >
           <span class="h-full bg-river" :style="{ width: `${bar(b).used}%` }" />
           <span class="h-full bg-contour/60" :style="{ width: `${bar(b).pending}%` }" />
         </div>
-        <div v-else class="mt-3 h-1 border-t border-ink/20" aria-hidden="true" />
+        <div v-else class="mt-3 h-1.5" aria-hidden="true" />
 
-        <dl class="readout mt-3 grid grid-cols-3 gap-1 text-xs text-ink/65">
-          <div><dt class="ledger-label text-xs">Quota</dt><dd>{{ b.quota ? fmtDays(b.quota) : "—" }}</dd></div>
-          <div><dt class="ledger-label text-xs">Used</dt><dd>{{ fmtDays(b.used) }}</dd></div>
-          <div><dt class="ledger-label text-xs">Pending</dt><dd>{{ fmtDays(b.pending) }}</dd></div>
-        </dl>
-        <p v-if="!b.leave_type.is_paid" class="ledger-label mt-2 text-xs">Unpaid</p>
+        <p class="mt-2 text-[13px] text-ink/70">
+          <template v-if="b.quota">{{ fmtDays(b.used) }} of {{ fmtDays(b.quota) }} used</template><template v-else>{{ fmtDays(b.used) }} used</template><template v-if="b.pending">, {{ fmtDays(b.pending) }} pending</template>
+        </p>
       </li>
     </ul>
   </section>

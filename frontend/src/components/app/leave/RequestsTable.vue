@@ -8,7 +8,7 @@ defineEmits<{ cancel: [req: LeaveRequest] }>();
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <div class="relative overflow-x-auto">
     <table class="ledger-table min-w-[720px]">
       <caption class="sr-only">{{ caption }}</caption>
       <thead>
@@ -32,7 +32,7 @@ defineEmits<{ cancel: [req: LeaveRequest] }>();
           </td>
           <td>
             <span class="flex items-center gap-2 whitespace-nowrap">
-              <span class="h-2 w-2 rounded-full" :style="{ background: r.leave_type.color || '#7a6a52' }" aria-hidden="true" />
+              <span class="h-2 w-2 rounded-full" :style="{ background: r.leave_type.color || '#36508a' }" aria-hidden="true" />
               {{ r.leave_type.name }}
             </span>
             <span v-if="r.reason" class="mt-0.5 block max-w-[220px] truncate text-xs text-ink/65" :title="r.reason">{{ r.reason }}</span>

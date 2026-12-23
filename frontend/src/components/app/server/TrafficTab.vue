@@ -134,7 +134,7 @@ async function copyFormat() {
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex gap-1" role="group" aria-label="Time range">
         <button v-for="r in RANGES" :key="r.h" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r.h"
-          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
+          :class="hours === r.h ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
       </div>
       <label class="flex items-center gap-2 text-xs text-ink/70">
         <span class="sr-only sm:not-sr-only">Domain</span>
@@ -189,7 +189,7 @@ async function copyFormat() {
         <div class="panel-head flex-wrap">
           <h2 id="tr-charts" class="font-medium">Over time <span class="text-xs font-normal text-ink/65">· {{ hostNote }} · {{ stepLabel }}</span></h2>
         </div>
-        <div class="panel-body grid gap-8 lg:grid-cols-2">
+        <div class="panel-body grid grid-cols-1 gap-8 lg:grid-cols-2">
           <TrendChart title="Requests, and how many were API calls" :times="times" :format="fmt"
             :series="[{ label: 'Requests', color: 'var(--color-chart-in)', values: data.series.map((s) => s.requests) },
                       { label: 'API', color: 'var(--color-chart-out)', values: data.series.map((s) => s.api) }]" />
@@ -257,7 +257,7 @@ async function copyFormat() {
         <button type="button" class="text-river hover:underline" @click="host = null">Back to all domains</button>
       </p>
 
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <TopList title="Pages" :rows="data.top.paths" :total="t.requests" empty="No page views in this range." />
         <TopList title="API endpoints" :rows="data.top.api" :total="t.api" empty="No API calls in this range." />
         <TopList title="Errors by path" :rows="data.top.errors" tone="out" empty="No 4xx or 5xx answers in this range." />
@@ -291,7 +291,7 @@ async function copyFormat() {
             <span class="text-xs font-normal text-ink/65">· {{ data.sources.length }} files<template v-if="data.first_data"> · data since {{ new Date(data.first_data).toLocaleDateString() }}</template></span>
             <span v-if="data.needs_host_format || !data.has_timing || edgeShare > 50" class="ml-auto rounded-full border px-2 text-xs font-normal" :class="TONE_CLASS.warn">Can be better</span>
           </summary>
-          <div class="panel-body grid gap-4 text-sm">
+          <div class="panel-body grid grid-cols-1 gap-4 text-sm">
             <ul class="grid gap-1 font-mono text-xs">
               <li v-for="s in data.sources" :key="s.path" class="flex flex-wrap gap-x-3">
                 <span class="text-ink">{{ s.path }}</span>

@@ -87,7 +87,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
       </label>
     </div>
 
-    <div v-if="loading" class="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading approvals">
+    <div v-if="loading" class="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Loading approvals">
       <div v-for="i in 2" :key="i" class="h-48 rounded-xl border border-ink/15 bg-sheet/60 motion-safe:animate-pulse" />
     </div>
 
@@ -100,7 +100,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
       <EmptyState title="Nothing to decide" hint="Requests from your team land here when they need your sign-off." />
     </div>
 
-    <ul v-else class="grid gap-3 lg:grid-cols-2">
+    <ul v-else class="grid grid-cols-1 gap-3 lg:grid-cols-2">
       <li v-for="r in shown" :key="r.id" class="panel rise flex flex-col">
         <div class="panel-head">
           <div class="flex min-w-0 items-center gap-3">
@@ -111,7 +111,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
             </div>
           </div>
           <span class="flex shrink-0 items-center gap-1.5 text-xs text-ink/70">
-            <span class="h-2 w-2 rounded-full" :style="{ background: r.leave_type.color || '#7a6a52' }" aria-hidden="true" />
+            <span class="h-2 w-2 rounded-full" :style="{ background: r.leave_type.color || '#36508a' }" aria-hidden="true" />
             {{ r.leave_type.name }}
           </span>
         </div>
@@ -121,7 +121,7 @@ async function decide(r: LeaveRequest, action: "approve" | "reject") {
             <p class="readout text-sm text-ink">
               {{ fmtRange(r.start_date, r.end_date) }}<span v-if="r.half_day" class="ledger-label ml-1.5 text-xs">½ day</span>
             </p>
-            <p class="font-display text-2xl leading-none">{{ fmtDays(r.days) }}<span class="ml-1 font-body text-xs text-ink/65">{{ r.days === 1 ? "day" : "days" }}</span></p>
+            <p class="text-2xl leading-none font-semibold">{{ fmtDays(r.days) }}<span class="ml-1 font-body text-xs text-ink/65">{{ r.days === 1 ? "day" : "days" }}</span></p>
           </div>
 
           <p class="text-sm text-ink/75">“{{ r.reason }}”</p>

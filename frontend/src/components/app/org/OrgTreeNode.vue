@@ -17,9 +17,9 @@ const headcount = computed(() => props.node.members.length);
   <li class="org-branch">
     <article class="panel inline-block w-full max-w-xl p-3.5 sm:p-4" :aria-label="`${node.name} department`">
       <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 class="font-display text-[17px] leading-snug font-medium text-ink">{{ node.name }}</h3>
+        <h3 class="text-[17px] leading-snug font-semibold text-ink">{{ node.name }}</h3>
         <span class="readout text-xs text-ink/65">
-          {{ String(headcount).padStart(2, "0") }} staff<template v-if="node.children.length"> · {{ node.children.length }} sub</template>
+          {{ headcount }} staff<template v-if="node.children.length"> · {{ node.children.length }} sub</template>
         </span>
       </header>
       <p v-if="node.description" class="mt-0.5 line-clamp-2 text-xs text-ink/65">{{ node.description }}</p>

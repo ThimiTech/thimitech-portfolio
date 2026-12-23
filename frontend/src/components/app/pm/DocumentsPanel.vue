@@ -102,7 +102,7 @@ async function remove(d: Doc) {
 }
 </script>
 <template>
-  <div class="grid gap-5 lg:grid-cols-[200px_1fr]">
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[200px_1fr]">
     <aside class="grid content-start gap-1">
       <p class="ledger-label mb-2 px-2">Folders</p>
       <button
@@ -139,7 +139,7 @@ async function remove(d: Doc) {
         </label>
         <label class="flex items-center gap-2 text-xs text-ink/70">as <AccessLevel v-model="uploadLevel" compact /></label>
         <div class="ml-auto flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Layout">
-          <button v-for="l in ['grid', 'list'] as const" :key="l" class="rounded-full px-3 py-1 text-xs capitalize" :class="layout === l ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="layout === l" @click="layout = l">{{ l }}</button>
+          <button v-for="l in ['grid', 'list'] as const" :key="l" class="rounded-md px-3 py-1 text-xs capitalize" :class="layout === l ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" :aria-pressed="layout === l" @click="layout = l">{{ l }}</button>
         </div>
       </div>
       <ul v-if="uploading.length" class="mb-4 grid gap-1 rounded-lg bg-panel/50 p-3 text-xs" aria-live="polite">
@@ -149,7 +149,7 @@ async function remove(d: Doc) {
         </li>
       </ul>
       <div v-if="!shown.length" class="panel">
-        <EmptyState :title="search ? 'No matching documents' : 'No documents yet'" hint="Specs, contracts, designs and reports live here — previewable right in the browser." />
+        <EmptyState :title="search ? 'No matching documents' : 'No documents yet'" hint="Specs, contracts, designs and reports live here, and open in the browser." />
       </div>
       <div v-else-if="layout === 'grid'" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
         <article v-for="d in shown" :key="d.id" class="group panel flex flex-col overflow-hidden">
@@ -193,7 +193,7 @@ async function remove(d: Doc) {
     <LockedItems :project="project.id" kind="document" />
     <DocViewer :doc="viewing" @close="viewing = null" @wikilink="emit('wikilink', $event)" @changed="emit('changed')" />
     <Modal :open="!!editing" title="Edit document" @close="editing = null">
-      <form class="grid gap-4" @submit.prevent="saveEdit">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="saveEdit">
         <label class="field"><span class="ledger-label">Title</span><input v-model="form.title" required maxlength="200" class="input" /></label>
         <label class="field"><span class="ledger-label">Folder</span><input v-model="form.folder" list="doc-folders" maxlength="80" class="input" /></label>
         <label class="field"><span class="ledger-label">Description</span><textarea v-model="form.description" rows="3" class="input" /></label>

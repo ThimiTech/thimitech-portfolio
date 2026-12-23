@@ -145,9 +145,9 @@ const line = (list: number, i: number) => target.value?.list === list && target.
         <span class="mt-1.5 h-8 w-1.5 shrink-0 rounded-full" :style="{ background: swatch(item.id) }" aria-hidden="true" />
         <TypeIcon :type="item.type" :size="24" class="mt-1.5" />
         <div class="min-w-0 flex-1">
-          <input v-if="editing" ref="titleInput" v-model="draft" class="input font-display !text-2xl font-medium" maxlength="200" aria-label="Name" @keydown.enter.prevent="commitTitle" @keydown.esc.prevent="editing = false" @blur="commitTitle" />
+          <input v-if="editing" ref="titleInput" v-model="draft" class="input !text-2xl font-medium" maxlength="200" aria-label="Name" @keydown.enter.prevent="commitTitle" @keydown.esc.prevent="editing = false" @blur="commitTitle" />
           <h2 v-else>
-            <button type="button" class="rounded-md px-1 text-left font-display text-[26px] leading-tight font-medium tracking-tight break-words" :class="ws.canPlan ? 'hover:bg-panel/70' : 'cursor-default'" :aria-label="ws.canPlan ? `${item.title}. Rename` : undefined" @click="editTitle">
+            <button type="button" class="rounded-md px-1 text-left text-[26px] leading-tight font-semibold tracking-tight break-words" :class="ws.canPlan ? 'hover:bg-panel/70' : 'cursor-default'" :aria-label="ws.canPlan ? `${item.title}. Rename` : undefined" @click="editTitle">
               {{ item.title }}
             </button>
           </h2>
@@ -162,10 +162,10 @@ const line = (list: number, i: number) => target.value?.list === list && target.
       </div>
     </header>
 
-    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div class="grid grid-cols-1 min-w-0 gap-6">
         <!-- progress strip -->
-        <section v-if="stats" class="panel grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" aria-label="Progress">
+        <section v-if="stats" class="panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" aria-label="Progress">
           <div class="min-w-0">
             <div class="flex h-2.5 overflow-hidden rounded-full bg-ink/10" role="img" :aria-label="`${stats.done} of ${stats.total} done, ${stats.progress} in progress`">
               <span class="bg-moss" :style="{ width: `${stats.total ? (stats.done / stats.total) * 100 : 0}%` }" />

@@ -72,7 +72,7 @@ const columns: Column<MyAssignment>[] = [
       <section aria-labelledby="current-heading">
         <h2 id="current-heading" class="ledger-label mb-3">With you now</h2>
         <div v-if="!current.length" class="panel"><EmptyState title="Nothing assigned to you" hint="Assets HR hands over to you will show up here." /></div>
-        <ul v-else class="grid gap-3 md:grid-cols-2">
+        <ul v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
           <li v-for="a in current" :key="a.id" class="panel flex flex-col">
             <div class="panel-head">
               <img v-if="a.asset_photo" :src="a.asset_photo" :alt="`Photo of ${a.asset_name}`" class="mr-3 h-12 w-12 shrink-0 rounded-md border border-ink/10 object-cover" loading="lazy" />
@@ -118,7 +118,7 @@ const columns: Column<MyAssignment>[] = [
     </template>
 
     <Modal :open="!!reporting" :title="reporting ? `Report an issue · ${reporting.asset_name}` : 'Report an issue'" @close="reporting = null">
-      <form class="grid gap-4" @submit.prevent="submitReport">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="submitReport">
         <p class="text-sm text-ink/70">HR admins get a notification with your note. Describe what is wrong and how urgent it is.</p>
         <label class="field">
           <span class="ledger-label">What's wrong?</span>

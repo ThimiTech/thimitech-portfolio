@@ -161,21 +161,21 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <div class="grid gap-6">
+  <div class="grid grid-cols-1 gap-6">
     <PageHeader title="Claude" description="Claude works tickets on AI-enabled projects and answers questions in the workspace, on the company's Claude subscription." />
     <TabBar v-model="tab" :tabs="tabs" label="Claude sections" id-prefix="ai" />
 
     <!-- ───────── overview ───────── -->
-    <div v-if="tab === 'overview'" id="ai-panel-overview" role="tabpanel" aria-labelledby="ai-tab-overview" class="grid gap-5">
+    <div v-if="tab === 'overview'" id="ai-panel-overview" role="tabpanel" aria-labelledby="ai-tab-overview" class="grid grid-cols-1 gap-5">
       <p v-if="overviewError" class="text-sm text-rust" role="alert">{{ overviewError }}</p>
-      <div v-if="overview" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div v-if="overview" class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <section class="panel p-5" aria-labelledby="ai-profile">
           <div class="flex items-center gap-4">
             <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-flag/15 text-flag" aria-hidden="true">
               <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" /></svg>
             </span>
             <div class="min-w-0">
-              <h2 id="ai-profile" class="font-display text-xl text-ink">{{ overview.agent.name }}</h2>
+              <h2 id="ai-profile" class="text-xl text-ink font-semibold">{{ overview.agent.name }}</h2>
               <p class="text-xs text-ink/65">AI engineer · {{ overview.agent.email }}</p>
               <p class="text-xs text-ink/65">Access level {{ LEVEL_LABEL[overview.agent.clearance as Level] }}</p>
             </div>
@@ -197,7 +197,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
         <section class="panel p-5" aria-labelledby="ai-sub">
           <div class="flex items-center justify-between gap-2">
-            <h2 id="ai-sub" class="text-lg font-medium">Subscription on the server</h2>
+            <h2 id="ai-sub" class="text-lg font-semibold">Subscription on the server</h2>
             <StatusPill :status="overview.cli.uses_subscription ? 'active' : 'rejected'" :label="overview.cli.uses_subscription ? 'Connected' : 'Not connected'" />
           </div>
           <dl class="mt-3 grid grid-cols-[8rem_minmax(0,1fr)] gap-y-1.5 text-sm">
@@ -248,7 +248,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
     </div>
 
     <!-- ───────── sessions ───────── -->
-    <div v-else-if="tab === 'sessions'" id="ai-panel-sessions" role="tabpanel" aria-labelledby="ai-tab-sessions" class="grid gap-4">
+    <div v-else-if="tab === 'sessions'" id="ai-panel-sessions" role="tabpanel" aria-labelledby="ai-tab-sessions" class="grid grid-cols-1 gap-4">
       <div class="flex flex-wrap items-end gap-3">
         <div class="field">
           <label for="ai-f-status" class="ledger-label">Status</label>
@@ -288,7 +288,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
     </div>
 
     <!-- ───────── projects ───────── -->
-    <div v-else-if="tab === 'projects'" id="ai-panel-projects" role="tabpanel" aria-labelledby="ai-tab-projects" class="grid gap-4">
+    <div v-else-if="tab === 'projects'" id="ai-panel-projects" role="tabpanel" aria-labelledby="ai-tab-projects" class="grid grid-cols-1 gap-4">
       <p class="text-sm text-ink/70">
         On an enabled project Claude is a member: assign an issue to it on the board (or use <em>Assign to Claude</em> in the issue)
         and it works in the project's checkout on this server, comments, asks when unsure and moves the issue when done.
@@ -326,8 +326,8 @@ onBeforeUnmount(() => window.clearTimeout(timer));
       </section>
 
       <section v-if="editing" class="panel p-5" aria-labelledby="ai-edit">
-        <h2 id="ai-edit" class="text-lg font-medium">Claude on {{ editing.project_name }}</h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <h2 id="ai-edit" class="text-lg font-semibold">Claude on {{ editing.project_name }}</h2>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <label class="flex items-start gap-3 text-sm md:col-span-2">
             <input v-model="editing.enabled" type="checkbox" class="mt-1 accent-flag" />
             <span>Enable Claude on this project<span class="block text-xs text-ink/65">Adds Claude as a project member so issues can be assigned to it.</span></span>
@@ -379,7 +379,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
     </div>
 
     <!-- ───────── access ───────── -->
-    <div v-else-if="tab === 'access'" id="ai-panel-access" role="tabpanel" aria-labelledby="ai-tab-access" class="grid gap-4">
+    <div v-else-if="tab === 'access'" id="ai-panel-access" role="tabpanel" aria-labelledby="ai-tab-access" class="grid grid-cols-1 gap-4">
       <p class="text-sm text-ink/70">
         <strong class="font-medium text-ink">Assistant</strong>: the chat bubble; it reads only what that person can already see.
         <strong class="font-medium text-ink">Sessions</strong>: start, watch and talk to Claude on any project they can open (project leads can always do this on their own projects).
@@ -402,7 +402,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
     </div>
 
     <!-- ───────── settings ───────── -->
-    <div v-else-if="tab === 'settings' && settings" id="ai-panel-settings" role="tabpanel" aria-labelledby="ai-tab-settings" class="panel grid max-w-xl gap-4 p-5">
+    <div v-else-if="tab === 'settings' && settings" id="ai-panel-settings" role="tabpanel" aria-labelledby="ai-tab-settings" class="panel grid grid-cols-1 max-w-xl gap-4 p-5">
       <div class="field">
         <label for="ai-chat-model" class="ledger-label">Assistant model</label>
         <select id="ai-chat-model" v-model="settings.chat_model" class="input">

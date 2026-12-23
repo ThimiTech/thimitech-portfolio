@@ -132,13 +132,13 @@ export interface Department {
 /* ───────── Status legend: color + letter, so color is never the only signal ───────── */
 
 export const STATUS_META: Record<CellStatus, { letter: string; label: string; cell: string }> = {
-  present: { letter: "P", label: "Present", cell: "bg-moss/85 text-paper" },
-  late: { letter: "L", label: "Late", cell: "bg-contour text-ink" },
-  absent: { letter: "A", label: "Absent", cell: "bg-rust/85 text-paper" },
-  on_leave: { letter: "LV", label: "On leave", cell: "bg-sky/85 text-paper" },
-  holiday: { letter: "H", label: "Holiday", cell: "bg-sky/12 text-sky border border-dashed border-sky/40" },
-  weekend: { letter: "W", label: "Weekend", cell: "bg-panel text-ink/45" },
-  not_checked_in: { letter: "–", label: "Not checked in", cell: "border border-dashed border-ink/25 text-ink/45" },
+  present: { letter: "P", label: "Present", cell: "bg-moss/15 text-moss" },
+  late: { letter: "L", label: "Late", cell: "bg-contour/22 text-contour-ink" },
+  absent: { letter: "A", label: "Absent", cell: "bg-rust/12 text-rust" },
+  on_leave: { letter: "LV", label: "On leave", cell: "bg-sky/18 text-sky" },
+  holiday: { letter: "H", label: "Holiday", cell: "bg-sky/8 text-sky" },
+  weekend: { letter: "W", label: "Weekend", cell: "bg-panel text-ink/65" },
+  not_checked_in: { letter: "–", label: "Not checked in", cell: "border border-ink/20 text-ink/65" },
 };
 
 export const LEGEND: CellStatus[] = ["present", "late", "absent", "on_leave", "holiday", "weekend", "not_checked_in"];

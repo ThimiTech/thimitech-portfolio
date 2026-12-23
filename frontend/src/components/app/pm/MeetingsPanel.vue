@@ -164,8 +164,8 @@ const isUrl = (s: string) => /^https?:\/\//.test(s)
 const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.parse(x.start)) / 60000)} min`
 </script>
 <template>
-  <div class="grid gap-5 lg:grid-cols-[300px_1fr]">
-    <aside class="grid content-start gap-4">
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[300px_1fr]">
+    <aside class="grid grid-cols-1 content-start gap-4">
       <button v-if="project.my_role !== 'viewer'" class="btn-primary" @click="openForm()">Schedule meeting</button>
       <section v-for="[label, list] in [['Upcoming', upcoming], ['Past & held', past]] as const" :key="label">
         <p class="ledger-label mb-2 px-1">{{ label }} · {{ list.length }}</p>
@@ -188,7 +188,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
 
     <div v-if="!m" class="panel grid place-items-center p-12 text-center text-sm text-ink/70">
       <div>
-        <p class="font-display text-lg text-ink">Meetings that leave a trail</p>
+        <p class="text-lg text-ink font-semibold">Meetings that leave a trail</p>
         <p class="mt-1">Schedule stand-ups, planning and client calls. Keep the agenda, minutes and action items together.</p>
       </div>
     </div>
@@ -196,7 +196,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
       <header class="panel-head flex-wrap !items-start">
         <div class="min-w-0">
           <p class="ledger-label flex items-center gap-2">{{ MEETING_KINDS[m.kind] }}<AccessBadge :level="m.classification" /></p>
-          <h2 class="mt-1 font-display text-2xl font-medium">{{ m.title }}</h2>
+          <h2 class="mt-1 text-2xl font-semibold">{{ m.title }}</h2>
           <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70">
             <span>{{ dateTimeLabel(m.start) }} · {{ durationLabel(m) }}</span>
             <a v-if="isUrl(m.location)" :href="m.location" target="_blank" rel="noopener noreferrer" class="text-river underline">Join call</a>
@@ -219,10 +219,10 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
         </span>
         <span v-if="!m.attendees_detail.length" class="text-xs text-ink/65">No one invited.</span>
       </div>
-      <div class="grid gap-0 xl:grid-cols-[1fr_320px]">
+      <div class="grid grid-cols-1 gap-0 xl:grid-cols-[1fr_320px]">
         <section class="min-w-0 p-5 xl:border-r xl:border-ink/10">
           <div class="mb-4 flex items-center gap-1">
-            <button v-for="t in ['agenda', 'minutes'] as const" :key="t" class="rounded-full px-3 py-1 text-sm capitalize" :class="tab === t ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="tab = t">{{ t }}</button>
+            <button v-for="t in ['agenda', 'minutes'] as const" :key="t" class="rounded-md px-3 py-1 text-sm capitalize" :class="tab === t ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="tab = t">{{ t }}</button>
             <button v-if="!editing" class="btn-ghost btn-sm ml-auto" @click="startEdit">{{ m[tab] ? 'Edit' : tab === 'minutes' ? 'Take minutes' : 'Write agenda' }}</button>
           </div>
           <template v-if="editing">
@@ -242,7 +242,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
               <div class="flex items-start gap-2">
                 <input type="checkbox" class="mt-1 accent-flag" :checked="it.done" :disabled="busy" :aria-label="`Done: ${it.text}`" @change="toggleItem(i)" />
                 <p class="flex-1 text-sm" :class="it.done ? 'text-ink/65 line-through' : ''">{{ it.text }}</p>
-                <button class="text-xs text-ink/65 opacity-0 hover:text-rust group-hover:opacity-100 focus:opacity-100" :aria-label="`Remove ${it.text}`" @click="dropItem(i)">✕</button>
+                <button class="text-xs text-ink/65 opacity-0 hover:text-rust group-hover:opacity-100 focus:opacity-100" :aria-label="`Remove ${it.text}`" @click="dropItem(i)"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
               </div>
               <p class="mt-1.5 flex flex-wrap items-center gap-2 pl-6 text-xs text-ink/65">
                 <span>{{ personName(it.assignee) }}</span><span v-if="it.due">· due {{ it.due }}</span>
@@ -267,7 +267,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
     </article>
 
     <Modal :open="modal" :title="form.id ? 'Edit meeting' : 'Schedule a meeting'" width="max-w-xl" @close="modal = false">
-      <form class="grid gap-4" @submit.prevent="submit">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="submit">
         <label class="field"><span class="ledger-label">Title</span><input v-model="form.title" required maxlength="200" class="input" /></label>
         <div class="grid grid-cols-2 gap-3">
           <label class="field"><span class="ledger-label">Type</span><select v-model="form.kind" class="input"><option v-for="(l, k) in MEETING_KINDS" :key="k" :value="k">{{ l }}</option></select></label>
@@ -278,7 +278,7 @@ const durationLabel = (x: Meeting) => `${Math.round((Date.parse(x.end) - Date.pa
         <label class="field"><span class="ledger-label">Location or call link</span><input v-model="form.location" maxlength="300" class="input" placeholder="Room 2, or https://meet.google.com/…" /></label>
         <fieldset>
           <legend class="ledger-label mb-2">Attendees</legend>
-          <div class="grid max-h-40 gap-1.5 overflow-y-auto sm:grid-cols-2">
+          <div class="grid grid-cols-1 max-h-40 gap-1.5 overflow-y-auto sm:grid-cols-2">
             <label v-for="p in project.people" :key="p.id" class="flex items-center gap-2 text-sm"><input v-model="form.attendees" type="checkbox" :value="p.id" class="accent-flag" />{{ p.name }}</label>
           </div>
         </fieldset>

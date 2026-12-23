@@ -11,10 +11,10 @@ defineProps<{ structure: Structure; orgName: string; meId?: number }>();
   <div>
     <!-- Root marker -->
     <div class="flex items-center gap-2.5">
-      <span class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-ink/20 bg-ink font-display text-xs text-paper" aria-hidden="true">
+      <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-flag/10 text-xs font-semibold text-flag" aria-hidden="true">
         {{ orgName.slice(0, 1) }}
       </span>
-      <span class="font-display text-base text-ink">{{ orgName }}</span>
+      <span class="text-base font-semibold">{{ orgName }}</span>
       <span class="readout text-xs text-ink/65">· {{ structure.departments.length }} top-level</span>
     </div>
 

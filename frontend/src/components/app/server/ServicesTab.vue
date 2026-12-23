@@ -76,7 +76,7 @@ const MB = 1024 ** 2;
       <input v-model="query" type="search" class="input max-w-xs" placeholder="Filter by name or project" aria-label="Filter services" />
       <div class="flex gap-1" role="group" aria-label="Show">
         <button v-for="f in (['all', 'problems', 'stopped'] as const)" :key="f" type="button" class="rounded-full px-3 py-1.5 text-xs"
-          :aria-pressed="filter === f" :class="filter === f ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="filter = f">
+          :aria-pressed="filter === f" :class="filter === f ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="filter = f">
           {{ { all: "All", problems: "Needs attention", stopped: "Not running" }[f] }} <span class="readout opacity-70">{{ counts[f] }}</span>
         </button>
       </div>
@@ -86,7 +86,7 @@ const MB = 1024 ** 2;
     </div>
 
     <ul class="panel divide-y divide-ink/10" aria-label="Services">
-      <li v-for="u in rows" :key="u.unit" class="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
+      <li v-for="u in rows" :key="u.unit" class="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[unitTone(u)]">{{ unitLabel(u) }}</span>
@@ -123,7 +123,7 @@ const MB = 1024 ** 2;
     </ul>
 
     <Modal :open="!!open" :title="open?.unit ?? ''" width="max-w-3xl" @close="open = null">
-      <div v-if="open" class="grid gap-5">
+      <div v-if="open" class="grid grid-cols-1 gap-5">
         <p class="text-sm text-ink/70">{{ open.description }}<span v-if="open.pid" class="readout text-ink/65"> · main PID {{ open.pid }}</span></p>
         <TrendChart title="Memory, last 24 hours" :times="history.map((p) => p.at)" :height="110"
           :series="[{ label: 'Memory', color: 'var(--color-chart-in)', values: history.map((p) => p.unit?.[0] ?? null) }]"

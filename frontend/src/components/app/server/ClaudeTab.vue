@@ -114,7 +114,7 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
 
     <section class="panel" aria-labelledby="cl-impact">
       <h2 id="cl-impact" class="panel-head font-medium">Is Claude slowing the server?</h2>
-      <div class="panel-body grid gap-5">
+      <div class="panel-body grid grid-cols-1 gap-5">
         <p v-if="verdict" class="flex items-start gap-3 text-sm">
           <span class="mt-0.5 shrink-0 rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[verdict.tone]">{{ { good: "No", warn: "Partly", bad: "Yes" }[verdict.tone] }}</span>
           <span class="text-ink/80">{{ verdict.text }}</span>
@@ -134,7 +134,7 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
     <section class="panel" aria-labelledby="cl-running">
       <div class="panel-head"><h2 id="cl-running" class="font-medium">Working now</h2><span class="text-xs text-ink/65">{{ ai.sessions.length }} running</span></div>
       <ul class="divide-y divide-ink/10">
-        <li v-for="s in ai.sessions" :key="`${s.kind}-${s.id}`" class="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
+        <li v-for="s in ai.sessions" :key="`${s.kind}-${s.id}`" class="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
           <div class="min-w-0">
             <p class="flex flex-wrap items-center gap-2 text-sm">
               <span class="rounded bg-ink/[0.05] px-1.5 text-xs text-ink/70">{{ s.kind === "agent" ? "Session" : "Chat" }}</span>
@@ -183,7 +183,7 @@ const FIELDS: { key: keyof Limits; label: string; hint: string; unit?: string }[
 
     <section class="panel" aria-labelledby="cl-limits">
       <div class="panel-head"><h2 id="cl-limits" class="font-medium">Limits</h2><span class="text-xs text-ink/65">Applied to new sessions</span></div>
-      <form class="panel-body grid gap-4 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="save">
+      <form class="panel-body grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="save">
         <label v-for="f in FIELDS" :key="f.key" class="field">
           <span class="text-sm font-medium text-ink">{{ f.label }}</span>
           <span class="flex items-center gap-2">

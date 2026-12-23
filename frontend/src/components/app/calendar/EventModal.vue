@@ -186,7 +186,7 @@ const fid = (n: string) => `evt-${n}`;
       <button type="button" class="btn-ghost btn-sm ml-2" @click="init">Retry</button>
     </div>
 
-    <form v-else id="event-form" class="grid gap-4" novalidate @submit.prevent="submit">
+    <form v-else id="event-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="submit">
       <p v-if="detail" class="rounded-lg border border-rust/30 bg-rust/10 px-3 py-2 text-sm text-rust" role="alert">{{ detail }}</p>
 
       <div class="field">
@@ -200,7 +200,7 @@ const fid = (n: string) => `evt-${n}`;
         All-day event
       </label>
 
-      <fieldset class="grid gap-3 sm:grid-cols-2">
+      <fieldset class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <legend class="sr-only">When</legend>
         <div class="field">
           <label :for="fid('sd')" class="ledger-label">Starts</label>
@@ -232,7 +232,7 @@ const fid = (n: string) => `evt-${n}`;
         <textarea :id="fid('desc')" v-model="form.description" class="input min-h-20" rows="3" />
       </div>
 
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="field">
           <label :for="fid('aud')" class="ledger-label">Audience</label>
           <select :id="fid('aud')" v-model="form.audience" class="input" :disabled="audienceOptions.length === 1">

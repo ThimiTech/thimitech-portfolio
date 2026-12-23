@@ -47,7 +47,7 @@ function copy(l: ShareLink) {
 
 <template>
   <Modal :open="!!target" :title="target ? `Share “${target.name}”` : ''" @close="emit('close')">
-    <div class="grid gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <p class="text-sm text-ink/70">Anyone with the link can view and download {{ target?.folder ? 'this folder (and its subfolders)' : 'this file' }} until it expires. No sign-in needed. Revoke any time.</p>
       <form class="grid grid-cols-[1fr_auto_auto] items-end gap-2" @submit.prevent="create">
         <label class="field"><span class="ledger-label">For</span><input v-model="label" class="input" maxlength="120" placeholder="e.g. CA · FY 2081/82 audit" /></label>

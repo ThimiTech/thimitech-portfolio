@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { nextTick } from "vue";
+import { nextTick, onMounted, watch } from "vue";
 
 // WAI-ARIA tabs: roving tabindex, ←/→/Home/End move and activate.
 // Pair each panel with `role="tabpanel" :id="`${idPrefix}-panel-${id}`" :aria-labelledby="`${idPrefix}-tab-${id}`"`.
 const props = defineProps<{ tabs: { id: string; label: string; count?: number }[]; label: string; idPrefix: string }>();
 const model = defineModel<string>({ required: true });
+
+// On a phone the selected tab can sit past the edge of the strip; bring it into view (the strip only, never the page).
+async function reveal() {
+  await nextTick();
+  const tab = document.getElementById(`${props.idPrefix}-tab-${model.value}`);
+  const strip = tab?.parentElement;
+  if (!tab || !strip || strip.scrollWidth <= strip.clientWidth) return;
+  strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+}
+onMounted(reveal);
+watch(model, reveal);
 
 async function onKey(e: KeyboardEvent, i: number) {
   const n = props.tabs.length;

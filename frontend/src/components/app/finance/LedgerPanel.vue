@@ -87,11 +87,11 @@ function exportLedger(type: 'csv' | 'xlsx') {
   <section class="grid grid-cols-[minmax(0,1fr)] gap-4">
     <div class="flex flex-wrap gap-2" role="group" aria-label="Accounts">
       <button type="button" class="rounded-lg border px-3 py-2 text-left text-sm transition"
-        :class="!filters.account ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/30'" @click="filters.account = ''">
+        :class="!filters.account ? 'border-flag bg-flag/10 font-semibold text-flag' : 'border-ink/15 hover:border-ink/30'" @click="filters.account = ''">
         All accounts
       </button>
       <button v-for="a in lookups.accounts" :key="a.id" type="button" class="rounded-lg border px-3 py-2 text-left transition"
-        :class="filters.account === String(a.id) ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/30'"
+        :class="filters.account === String(a.id) ? 'border-flag bg-flag/10 font-semibold text-flag' : 'border-ink/15 hover:border-ink/30'"
         :aria-pressed="filters.account === String(a.id)" @click="filters.account = String(a.id)">
         <span class="block text-sm">{{ a.name }}</span>
         <span class="readout block text-xs opacity-70">{{ a.currency }} {{ amount(a.balance) }}</span>

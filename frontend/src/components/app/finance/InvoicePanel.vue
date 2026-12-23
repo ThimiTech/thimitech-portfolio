@@ -86,7 +86,7 @@ async function save() {
 <template>
   <section>
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-lg font-medium">Client invoices</h2>
+      <h2 class="text-lg font-semibold">Client invoices</h2>
       <button class="btn-ink" @click="edit()">+ New invoice</button>
     </div>
 <LoadError v-if="table.error.value" :message="table.error.value" :busy="table.loading.value" @retry="table.load()" />
@@ -132,9 +132,9 @@ async function save() {
       :title="editing ? editing.number : 'New client invoice'"
       width="max-w-3xl"
       @close="open = false"
-      ><form class="grid gap-4" @submit.prevent="save">
-        <fieldset :disabled="!!editing && editing.status !== 'draft'" class="grid min-w-0 gap-4">
-          <div class="grid gap-3 sm:grid-cols-2">
+      ><form class="grid grid-cols-1 gap-4" @submit.prevent="save">
+        <fieldset :disabled="!!editing && editing.status !== 'draft'" class="grid grid-cols-1 min-w-0 gap-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label class="field"
               ><span class="ledger-label">Invoice number</span
               ><input v-model="form.number" class="input" maxlength="40" required /></label
@@ -168,12 +168,12 @@ async function save() {
                 required
             /></label>
           </div>
-          <fieldset class="grid min-w-0 gap-4">
+          <fieldset class="grid grid-cols-1 min-w-0 gap-4">
             <legend class="ledger-label mb-3">Line items</legend>
             <div
               v-for="(item, index) in form.items"
               :key="index"
-              class="grid gap-3 rounded-lg border border-ink/10 p-3 sm:grid-cols-[1fr_90px_130px_auto]"
+              class="grid grid-cols-1 gap-3 rounded-lg border border-ink/10 p-3 sm:grid-cols-[1fr_90px_130px_auto]"
             >
               <label class="field"
                 ><span class="ledger-label">Description {{ index + 1 }}</span

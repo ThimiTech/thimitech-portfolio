@@ -93,8 +93,8 @@ function renameColumn(column: Column, event: Event) {
 onMounted(loadPeople)
 </script>
 <template>
-  <div class="grid items-start gap-6 lg:grid-cols-2">
-    <form class="panel grid gap-4 p-5" @submit.prevent="save">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+    <form class="panel grid grid-cols-1 gap-4 p-5" @submit.prevent="save">
       <h3 class="font-medium">Project & team</h3>
       <label class="field"
         ><span class="ledger-label">Project name</span
@@ -167,7 +167,7 @@ onMounted(loadPeople)
         {{ busy ? 'Saving…' : 'Save project' }}
       </button>
     </form>
-    <section class="panel grid gap-5 p-5">
+    <section class="panel grid grid-cols-1 gap-5 p-5">
       <h3 class="font-medium">Boards & workflow</h3>
       <div v-for="b in project.boards" :key="b.id">
         <h4 class="mb-3 text-sm font-medium">{{ b.name }}</h4>

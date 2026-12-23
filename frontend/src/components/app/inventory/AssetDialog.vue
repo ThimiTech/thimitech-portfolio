@@ -94,7 +94,7 @@ async function save() {
     :title="asset ? 'Edit ' + asset.tag : 'Register asset'"
     width="max-w-2xl"
     @close="emit('close')"
-    ><form class="grid gap-4" @submit.prevent="save">
+    ><form class="grid grid-cols-1 gap-4" @submit.prevent="save">
       <div class="grid grid-cols-2 gap-3">
         <label class="field"
           ><span class="ledger-label">Asset tag</span

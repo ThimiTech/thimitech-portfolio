@@ -221,7 +221,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
 </script>
 <template>
   <div>
-  <div class="grid gap-4 lg:grid-cols-[240px_1fr]">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
     <!-- sidebar -->
     <aside class="panel flex max-h-[75vh] flex-col overflow-hidden">
       <div class="grid gap-2 border-b border-ink/15 p-3">
@@ -257,17 +257,17 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
     <NoteGraph v-if="mode === 'graph'" :nodes="graph.nodes" :edges="graph.edges" :active="selected ? `note:${selected.id}` : null" :height="620" @open="open" />
     <div v-else-if="!selected" class="panel grid place-items-center p-12 text-center text-sm text-ink/70">
       <div>
-        <p class="font-display text-lg text-ink">A second brain for this project</p>
+        <p class="text-lg text-ink font-semibold">A second brain for this project</p>
         <p class="mt-1">Capture decisions, research and specs. Connect them with [[links]] and watch the graph grow.</p>
         <button class="btn-primary mt-5" @click="create()">Write the first note</button>
       </div>
     </div>
-    <div v-else class="grid gap-4 xl:grid-cols-[1fr_240px]">
+    <div v-else class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_240px]">
       <article class="panel min-w-0">
         <div class="panel-head flex-wrap">
           <label class="field min-w-0 flex-1"
             ><span class="sr-only">Note title</span
-            ><input v-model="title" maxlength="200" class="w-full bg-transparent font-display text-xl font-medium outline-none" @blur="save"
+            ><input v-model="title" maxlength="200" class="w-full bg-transparent text-xl font-semibold outline-none" @blur="save"
           /></label>
           <div class="flex items-center gap-2">
             <span class="text-xs" :class="status === 'error' ? 'text-rust' : 'text-ink/65'" role="status">{{ STATUS[status] }}</span>
@@ -276,7 +276,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
                 v-for="v in ['edit', 'split', 'preview'] as const"
                 :key="v"
                 class="rounded-full px-2.5 py-0.5 text-xs capitalize"
-                :class="view === v ? 'bg-ink text-paper' : 'text-ink/70'"
+                :class="view === v ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'"
                 :aria-pressed="view === v"
                 @click="view = v"
               >
@@ -334,7 +334,7 @@ const STATUS = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', 
           · {{ new Date(selected.updated_at).toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu' }) }}
         </p>
       </article>
-      <aside class="grid content-start gap-4">
+      <aside class="grid grid-cols-1 content-start gap-4">
         <section class="panel">
           <h3 class="panel-head ledger-label">Backlinks · {{ backlinks.length }}</h3>
           <div class="panel-body grid gap-1.5 !py-3">

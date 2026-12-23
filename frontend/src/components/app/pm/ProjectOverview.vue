@@ -127,7 +127,7 @@ const C = 2 * Math.PI * R
 <template>
   <div class="grid grid-cols-1 gap-5">
     <!-- headline strip -->
-    <section class="panel grid min-w-0 gap-6 p-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
+    <section class="panel grid grid-cols-1 min-w-0 gap-6 p-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
       <div class="flex items-center gap-4">
         <svg viewBox="0 0 80 80" class="h-20 w-20 shrink-0 -rotate-90" role="img" :aria-label="`${project.progress.percent}% complete`">
           <circle cx="40" cy="40" :r="R" fill="none" stroke="var(--color-panel)" stroke-width="8" />
@@ -210,7 +210,7 @@ const C = 2 * Math.PI * R
         <div class="panel-head"><h3 class="font-medium">Sprint</h3><RouterLink :to="`${work}/backlog`" class="text-xs text-river hover:underline">Backlog</RouterLink></div>
         <div class="panel-body">
           <template v-if="sprint">
-            <p class="truncate font-display text-lg" :title="sprint.s.name">{{ sprint.s.name }}</p>
+            <p class="truncate text-lg font-semibold" :title="sprint.s.name">{{ sprint.s.name }}</p>
             <p v-if="sprint.s.goal" class="mt-1 line-clamp-2 text-sm break-words text-ink/70">{{ sprint.s.goal }}</p>
             <div class="mt-4 grid grid-cols-1 gap-3 text-xs">
               <div>

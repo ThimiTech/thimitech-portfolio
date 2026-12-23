@@ -65,7 +65,7 @@ const print = () => window.print()
   <div v-else class="grid grid-cols-[minmax(0,1fr)] gap-8">
     <section class="grid gap-3">
       <div>
-        <h2 class="text-lg font-medium">For the CA</h2>
+        <h2 class="text-lg font-semibold">For the CA</h2>
         <p class="text-sm text-ink/70">One download with everything for FY {{ fy }}: an Excel workbook (one sheet per register), a summary with balances and reconciliation, and every document tagged to the year.</p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -92,11 +92,11 @@ const print = () => window.print()
 
     <section class="fin-print">
       <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-medium">Income and spending statement</h2>
+        <h2 class="text-lg font-semibold">Income and spending statement</h2>
         <div class="flex gap-2"><button class="btn-ghost btn-sm" @click="print">Print / PDF</button><button class="btn-ghost btn-sm" @click="word">Word</button></div>
       </div>
       <div ref="statement" class="panel p-6">
-        <h3 class="font-display text-xl text-ink">Thimi Tech Pvt. Ltd.</h3>
+        <h3 class="text-xl text-ink font-semibold">Thimi Tech Pvt. Ltd.</h3>
         <p class="text-sm text-ink/70">Income and spending, FY {{ fy }} ({{ dateLabel(data.start) }} – {{ dateLabel(data.end) }}). Cash basis, NPR.</p>
         <table class="ledger-table mt-4">
           <tbody>
@@ -121,7 +121,7 @@ const print = () => window.print()
     </section>
 
     <section>
-      <h2 class="mb-1 text-lg font-medium">Who money moved with</h2>
+      <h2 class="mb-1 text-lg font-semibold">Who money moved with</h2>
       <p class="mb-3 text-sm text-ink/70">Per person or company, FY {{ fy }}. Useful for loans to/from directors and recurring vendors.</p>
       <div class="panel relative overflow-x-auto">
         <table class="ledger-table text-[13px]">

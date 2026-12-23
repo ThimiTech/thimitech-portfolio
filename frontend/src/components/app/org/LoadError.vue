@@ -8,7 +8,7 @@ const emit = defineEmits<{ retry: [] }>();
     <div class="flex items-start gap-3">
       <span class="mt-0.5 text-xs text-rust" aria-hidden="true">✕</span>
       <div>
-        <p class="font-display text-base text-ink">Couldn't read this sheet</p>
+        <p class="text-base font-semibold">Couldn't read this sheet</p>
         <p class="mt-0.5 text-sm text-ink/70">{{ message }}</p>
       </div>
     </div>

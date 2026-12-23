@@ -64,32 +64,32 @@ const spendMax = computed(() => Math.max(1, ...spend.value.map((s) => s.value)))
     </section>
     <p v-else class="panel px-5 py-3 text-sm text-moss">Books are tidy for FY {{ data.fy }}: nothing to review, no claims waiting, statutory dues recorded.</p>
 
-    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key figures">
-      <div class="panel p-4">
+    <section class="panel grid grid-cols-2 gap-x-6 gap-y-5 px-5 py-4 lg:grid-cols-4" aria-label="Key figures">
+      <div>
         <p class="ledger-label">Cash now</p>
-        <p class="readout mt-2 text-2xl text-ink">{{ amount(data.cash, 0) }}</p>
+        <p class="readout mt-0.5 text-2xl font-semibold text-ink">{{ amount(data.cash, 0) }}</p>
         <p class="mt-1 text-xs text-ink/65">NPR across active accounts</p>
       </div>
-      <div class="panel p-4">
+      <div>
         <p class="ledger-label">Income · FY {{ data.fy }}</p>
-        <p class="readout mt-2 text-2xl text-ink">{{ amount(data.income, 0) }}</p>
+        <p class="readout mt-0.5 text-2xl font-semibold text-ink">{{ amount(data.income, 0) }}</p>
         <p class="mt-1 text-xs text-ink/65">Receivable: {{ amount(data.receivable, 0) }}</p>
       </div>
-      <div class="panel p-4">
+      <div>
         <p class="ledger-label">Spent · FY {{ data.fy }}</p>
-        <p class="readout mt-2 text-2xl text-ink">{{ amount(Number(data.spent) + Number(data.claims_spent), 0) }}</p>
+        <p class="readout mt-0.5 text-2xl font-semibold text-ink">{{ amount(Number(data.spent) + Number(data.claims_spent), 0) }}</p>
         <p class="mt-1 text-xs text-ink/65">Bank {{ amount(data.spent, 0) }} · staff-paid {{ amount(data.claims_spent, 0) }}</p>
       </div>
-      <div class="panel p-4">
+      <div>
         <p class="ledger-label">Runway</p>
-        <p class="readout mt-2 text-2xl text-ink">{{ data.runway_months === null ? '—' : data.runway_months + ' mo' }}</p>
+        <p class="readout mt-0.5 text-2xl font-semibold text-ink">{{ data.runway_months === null ? '—' : data.runway_months + ' mo' }}</p>
         <p class="mt-1 text-xs text-ink/65">Burn {{ amount(data.monthly_burn, 0) }} / month (last 3 months)</p>
       </div>
     </section>
 
     <MoneyChart :title="`Money in and out by month · FY ${data.fy}`" :rows="chartRows" :filename="`thimitech-cashflow-FY${data.fy.replace('/', '-')}`" />
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section class="panel p-5">
         <h3 class="mb-4 font-medium text-ink">Where the money went</h3>
         <p v-if="!spend.length" class="text-sm text-ink/70">No spending recorded in this fiscal year.</p>
@@ -108,7 +108,7 @@ const spendMax = computed(() => Math.max(1, ...spend.value.map((s) => s.value)))
         </p>
       </section>
 
-      <section class="grid content-start gap-6">
+      <section class="grid grid-cols-1 content-start gap-6">
         <div class="panel p-5">
           <h3 class="mb-3 font-medium text-ink">Accounts</h3>
           <ul class="divide-y divide-ink/10">

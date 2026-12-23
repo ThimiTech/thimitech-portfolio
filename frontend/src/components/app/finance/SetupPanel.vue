@@ -84,7 +84,7 @@ const today = todayNPT()
     <section>
       <div class="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-medium">Accounts</h2>
+          <h2 class="text-lg font-semibold">Accounts</h2>
           <p class="text-sm text-ink/70">Bank accounts, petty cash, cards and wallets. The opening balance is the balance at the start of the opening date.</p>
         </div>
         <button class="btn-ink" @click="editAccount()">+ Account</button>
@@ -109,12 +109,12 @@ const today = todayNPT()
     <section>
       <div class="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-medium">Categories</h2>
+          <h2 class="text-lg font-semibold">Categories</h2>
           <p class="text-sm text-ink/70">"Transfer" categories (loans, capital, director transfers) move money without counting as income or spending.</p>
         </div>
         <button class="btn-ink" @click="editCategory()">+ Category</button>
       </div>
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div v-for="k in KINDS" :key="k" class="panel p-4">
           <p class="ledger-label mb-2">{{ KIND_LABEL[k] }}</p>
           <ul class="grid gap-1">
@@ -128,7 +128,7 @@ const today = todayNPT()
     </section>
 
     <section>
-      <h2 class="text-lg font-medium">Fiscal years</h2>
+      <h2 class="text-lg font-semibold">Fiscal years</h2>
       <p class="mb-3 text-sm text-ink/70">Shrawan 1 to Ashadh end. Close a year after the audit so its books cannot change.</p>
       <div class="panel relative overflow-x-auto">
         <table class="ledger-table">

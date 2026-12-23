@@ -29,8 +29,8 @@ const f = useFilters()
         <Avatar :name="p.name" :size="30" />
       </button>
     </div>
-    <button type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition" :class="f.mine.value ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" :aria-pressed="f.mine.value" @click="f.mine.value = !f.mine.value">Only my issues</button>
-    <button type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition" :class="f.recent.value ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" :aria-pressed="f.recent.value" @click="f.recent.value = !f.recent.value">Recently updated</button>
+    <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition" :class="f.mine.value ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" :aria-pressed="f.mine.value" @click="f.mine.value = !f.mine.value">Only my issues</button>
+    <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition" :class="f.recent.value ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" :aria-pressed="f.recent.value" @click="f.recent.value = !f.recent.value">Recently updated</button>
     <label v-if="types">
       <span class="sr-only">Issue type</span>
       <select v-model="f.type.value" class="input !w-auto !py-1.5 text-xs">

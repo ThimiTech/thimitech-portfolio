@@ -129,7 +129,7 @@ const showSearch = computed(() => !!props.searchText || server.value);
 <template>
   <div>
     <div v-if="showSearch || $slots.toolbar" class="mb-4 flex flex-wrap items-center gap-3">
-      <label v-if="showSearch" class="relative min-w-0 flex-1 sm:max-w-xs">
+      <label v-if="showSearch" class="relative min-w-0 flex-1 basis-full sm:max-w-xs sm:basis-0">
         <span class="sr-only">Search {{ caption }}</span>
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink/65" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input v-model="typed" type="search" class="input pl-9" :placeholder="searchPlaceholder" />

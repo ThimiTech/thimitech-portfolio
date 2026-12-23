@@ -112,7 +112,7 @@ async function downloadPng() {
         <p class="mt-1 flex justify-between gap-4 border-t border-ink/10 pt-1 text-ink/70"><span>Net</span><span class="readout">{{ amount(tip.in - tip.out) }}</span></p>
       </div>
     </div>
-    <div v-if="asTable" class="overflow-x-auto">
+    <div v-if="asTable" class="relative overflow-x-auto">
       <table class="ledger-table">
         <thead><tr><th>Month</th><th class="text-right">Money in</th><th class="text-right">Money out</th><th class="text-right">Net</th></tr></thead>
         <tbody>

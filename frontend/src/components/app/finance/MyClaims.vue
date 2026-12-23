@@ -57,7 +57,7 @@ async function act(c: Expense, action: 'submit' | 'delete') {
   <section>
     <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 class="text-lg font-medium">My claims</h2>
+        <h2 class="text-lg font-semibold">My claims</h2>
         <p class="text-sm text-ink/70">Paid for something for the company? Record it with the receipt and submit it for reimbursement.<span v-if="owed"> The company owes you <b class="readout">{{ amount(owed) }}</b>.</span></p>
       </div>
       <button class="btn-ink" @click="edit()">+ New claim</button>

@@ -46,7 +46,7 @@ const print = () => window.print();
       <header class="flex flex-wrap items-start justify-between gap-4 border-b border-ink/15 pb-5">
         <div>
           <p class="ledger-label">{{ orgName }}</p>
-          <h1 id="slip-title" class="mt-1 font-display text-2xl text-ink">Payslip · {{ monthLabel(slip.period) }}</h1>
+          <h1 id="slip-title" class="mt-1 text-2xl text-ink font-semibold">Payslip · {{ monthLabel(slip.period) }}</h1>
         </div>
         <StatusPill :status="slip.status" />
       </header>
@@ -69,7 +69,7 @@ const print = () => window.print();
           <tr v-if="Number(slip.ssf_employee)"><th scope="row" class="py-2 text-left font-normal text-ink/70">SSF contribution (11%)</th><td class="readout py-2 text-right">− {{ money(slip.ssf_employee, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.tds)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Tax deducted (TDS / SST)</th><td class="readout py-2 text-right">− {{ money(slip.tds, slip.currency) }}</td></tr>
           <tr v-if="Number(slip.deductions)"><th scope="row" class="py-2 text-left font-normal text-ink/70">Other deductions</th><td class="readout py-2 text-right">− {{ money(slip.deductions, slip.currency) }}</td></tr>
-          <tr class="border-t border-ink/30"><th scope="row" class="py-3 text-left font-display text-lg">Net pay</th><td class="readout py-3 text-right text-lg font-medium">{{ money(slip.net, slip.currency) }}</td></tr>
+          <tr class="border-t border-ink/30"><th scope="row" class="py-3 text-left text-lg font-semibold">Net pay</th><td class="readout py-3 text-right text-lg font-semibold">{{ money(slip.net, slip.currency) }}</td></tr>
         </tbody>
       </table>
 

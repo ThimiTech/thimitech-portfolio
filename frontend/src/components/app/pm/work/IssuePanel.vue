@@ -204,7 +204,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
     <div v-if="!task" class="py-10 text-center text-sm text-ink/70">
       {{ ws.loading ? 'Loading issue…' : `${ws.issueKey} isn’t in this project, or you can’t see it.` }}
     </div>
-    <div v-else class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <div v-else class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <!-- main column -->
       <div class="min-w-0">
         <nav aria-label="Issue hierarchy" class="flex min-w-0 flex-wrap items-center gap-1 text-xs text-ink/70">
@@ -221,7 +221,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
           v-if="editingTitle"
           ref="titleInput"
           v-model="titleDraft"
-          class="input mt-3 font-display !text-2xl font-medium"
+          class="input mt-3 !text-2xl font-medium"
           maxlength="200"
           aria-label="Summary"
           @keydown.enter.prevent="commitTitle"
@@ -231,7 +231,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
         <h2 v-else class="mt-3">
           <button
             type="button"
-            class="w-full rounded-md px-1 py-0.5 text-left font-display text-2xl leading-snug font-medium break-words"
+            class="w-full rounded-md px-1 py-0.5 text-left text-2xl leading-snug font-semibold break-words"
             :class="manage ? 'hover:bg-panel/70' : 'cursor-default'"
             :aria-label="manage ? `Summary: ${task.title}. Edit` : undefined"
             @click="editTitle"
@@ -317,7 +317,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
                   <button type="button" class="text-xs text-ink/70 hover:underline" @click="ws.go(b)">{{ b.key }}</button>
                   <button type="button" class="min-w-0 flex-1 truncate text-left hover:text-river" @click="ws.go(b)">{{ b.title }}</button>
                   <span class="rounded px-1.5 py-0.5 text-xs" :class="CATEGORY_META[categoryOf(b.status)].lozenge">{{ CATEGORY_META[categoryOf(b.status)].label }}</span>
-                  <button v-if="manage" type="button" class="px-1 text-ink/65 hover:text-rust" :aria-label="`Remove link to ${b.key}`" @click="dropBlocker(b)">✕</button>
+                  <button v-if="manage" type="button" class="px-1 text-ink/65 hover:text-rust" :aria-label="`Remove link to ${b.key}`" @click="dropBlocker(b)"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
                 </li>
               </ul>
             </div>
@@ -358,7 +358,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
                 role="tab"
                 :aria-selected="tab === t"
                 class="rounded-full px-2.5 py-1 capitalize"
-                :class="tab === t ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'"
+                :class="tab === t ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'"
                 @click="(tab = t), task && t === 'history' && loadActivity(task.id)"
               >
                 {{ t }}<span v-if="t === 'comments' && comments.length"> · {{ comments.length }}</span>
@@ -501,7 +501,7 @@ const dateValue = (e: Event) => (e.target as HTMLInputElement).value || null
               <dd class="flex min-w-0 flex-wrap items-center gap-1 py-1">
                 <span v-for="l in task.labels" :key="l" class="inline-flex max-w-full items-center gap-1 rounded border border-ink/15 px-1.5 py-0.5 text-xs">
                   <span class="truncate">{{ l }}</span>
-                  <button v-if="manage" type="button" class="text-ink/65 hover:text-rust" :aria-label="`Remove label ${l}`" @click="dropLabel(l)">✕</button>
+                  <button v-if="manage" type="button" class="text-ink/65 hover:text-rust" :aria-label="`Remove label ${l}`" @click="dropLabel(l)"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
                 </span>
                 <input v-if="manage && task.labels.length < 12" v-model="labelDraft" class="min-w-16 flex-1 bg-transparent py-0.5 text-xs outline-none placeholder:text-ink/40" placeholder="+ label" maxlength="40" aria-label="Add label" @keydown.enter.prevent="addLabel" @keydown="(e: KeyboardEvent) => e.key === ',' && (e.preventDefault(), addLabel())" @blur="labelDraft.trim() && addLabel()" />
                 <span v-if="!manage && !task.labels.length" class="text-ink/65">None</span>

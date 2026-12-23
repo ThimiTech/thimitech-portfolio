@@ -101,7 +101,7 @@ defineExpose({ start })
         />
       </label>
       <button class="btn-ink btn-sm !px-2.5 !py-1" :disabled="busy || !title.trim()">{{ busy ? '…' : 'Create' }}</button>
-      <button type="button" class="rounded px-1.5 py-1 text-ink/65 hover:text-ink" aria-label="Cancel" @mousedown.prevent @click="cancel">✕</button>
+      <button type="button" class="rounded px-1.5 py-1 text-ink/65 hover:text-ink" aria-label="Cancel" @mousedown.prevent @click="cancel"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
     </form>
   </div>
 </template>

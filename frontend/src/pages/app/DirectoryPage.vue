@@ -113,7 +113,7 @@ function onCreated(p: Person) {
 
 <template>
   <div>
-    <PageHeader title="People" description="Everyone on the Thimi Tech roster — find a colleague, their team and how to reach them.">
+    <PageHeader title="People" description="Find a colleague, their team and how to reach them.">
       <template v-if="isHR" #actions>
         <button type="button" class="btn-primary" @click="createOpen = true">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -124,7 +124,7 @@ function onCreated(p: Person) {
 
     <!-- Filters -->
     <section class="panel mb-5 p-4" aria-label="Filter people">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <div class="field">
           <label for="dir-search" class="ledger-label">Search</label>
           <input id="dir-search" v-model="filters.search" type="search" class="input" placeholder="Name, email or designation" autocomplete="off" />
@@ -158,8 +158,8 @@ function onCreated(p: Person) {
           Include applicants (guests) to onboard
         </label>
         <p class="readout text-xs text-ink/65" aria-live="polite">
-          <template v-if="!loading">{{ String(people.length).padStart(2, "0") }} {{ people.length === 1 ? "person" : "people" }} plotted</template>
-          <template v-else>surveying…</template>
+          <template v-if="!loading">{{ people.length }} {{ people.length === 1 ? "person" : "people" }}</template>
+          <template v-else>Loading…</template>
         </p>
       </div>
     </section>
@@ -167,7 +167,7 @@ function onCreated(p: Person) {
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
 
     <!-- Skeleton -->
-    <ul v-else-if="loading && !people.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+    <ul v-else-if="loading && !people.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       <li v-for="i in 6" :key="i" class="panel animate-pulse p-4">
         <div class="flex gap-3">
           <div class="h-12 w-12 rounded-full bg-panel" />
@@ -182,15 +182,15 @@ function onCreated(p: Person) {
 
     <div v-else-if="!people.length" class="panel">
       <EmptyState
-        :title="hasFilters ? 'No one at these coordinates' : 'The roster is empty'"
-        :hint="hasFilters ? 'Try a different name, department or role.' : isHR ? 'Add the first person to start the roster.' : undefined"
+        :title="hasFilters ? 'No one matches these filters' : 'No people yet'"
+        :hint="hasFilters ? 'Try a different name, department or role.' : isHR ? 'Add the first person to get started.' : undefined"
       >
         <button v-if="hasFilters" type="button" class="btn-ghost btn-sm" @click="resetFilters">Clear filters</button>
         <button v-else-if="isHR" type="button" class="btn-primary btn-sm" @click="createOpen = true">Add person</button>
       </EmptyState>
     </div>
 
-    <ul v-else class="grid gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
+    <ul v-else class="grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
       <li v-for="(p, i) in people" :key="p.id" class="rise" :style="{ animationDelay: `${Math.min(i, 12) * 30}ms` }">
         <PersonCard
           :person="p"

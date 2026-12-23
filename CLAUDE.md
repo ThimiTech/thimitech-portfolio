@@ -202,14 +202,16 @@ to street level in Thimi, night to daylight, and night again in the footer. Anch
 #mission #hiring #contact` (no `#team`; `#mission` is the founder's note). All scroll animation is GSAP ScrollTrigger
 behind `descent/motion.ts canAnimate` (false with reduced motion or in tests, where every section renders its static
 layout). One CSS number, `--day`, drives every colour; the altimeter reads altitude from `BANDS` in the page.
-`DescentHero` is the whole orbit-to-Thimi scene: one orthographic drawing (globe from `public/countries-110m.json`,
-districts from `nepal-districts.geojson`) scaled about the Thimi pin inside a sticky stage; its timeline positions and the
-`.mark` spans the altimeter measures must be changed together. **Content comes from the backend** through
+`DescentHero` is the whole orbit-to-Thimi scene inside a sticky stage: a canvas globe with orbiting satellites
+(`descent/orbit.ts`, land from `public/countries-110m.json`) that spins at the top of the page, turns to Nepal on scroll and
+hands over to the country map (`nepal-districts.geojson`) scaled about the Thimi pin. The spin has a Pause button and stops
+off screen. Its timeline positions and the `.mark` spans the altimeter measures must be changed together. **Content comes from the backend** through
 `descent/site.ts`: `GET /api/org/public/` (no auth: profile, socials, founder's note, live counts; HR edits the
 `founder_*` fields in the org profile modal) and `GET /api/pm/public/` (the work deck and footer list). Services read
 `/api/services/`, roles `/api/jobs/`; each keeps fallback copy for an empty or failed response. The contact form posts to
-`/api/inquiries/`. The older studio components (`components/HeroSection.vue`, `Services.vue`, …) are no longer
-used by `/new` but still back `/apply`, `/work` and the unit tests.
+`/api/inquiries/`. Public pages share `components/site/` (`SiteBar`, `PublicPage`) and `assets/site.css`; the
+workspace uses `assets/Tailwind.css`. **Colours, type and component rules: `DESIGN.md`.** The older studio components
+(`components/HeroSection.vue`, `Services.vue`, …) are only kept for the unit tests.
 
 ### Phase 2 — Project management + Jira-style workflow
 `apps/pm/`: `Project`, `Board`, `Column`, `Task` (status/assignee/estimate/labels), `Comment`,

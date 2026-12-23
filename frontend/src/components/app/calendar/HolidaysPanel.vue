@@ -99,12 +99,12 @@ function onBulkDone() {
 </script>
 
 <template>
-  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
     <section class="panel min-w-0" aria-labelledby="hol-title">
       <div class="panel-head flex-wrap">
         <div>
           <p class="ledger-label">Register</p>
-          <h2 id="hol-title" class="font-display text-lg font-medium">Holidays · {{ year }}</h2>
+          <h2 id="hol-title" class="text-lg font-semibold">Holidays · {{ year }}</h2>
         </div>
         <div class="flex items-center gap-2">
           <div class="flex items-center rounded-full border border-ink/15">
@@ -130,7 +130,7 @@ function onBulkDone() {
       <EmptyState v-else-if="!list.length" :title="`No holidays logged for ${year}`" hint="Add them one by one, or paste the year's list.">
         <button type="button" class="btn-ghost btn-sm" @click="openForm()">Add holiday</button>
       </EmptyState>
-      <div v-else class="overflow-x-auto">
+      <div v-else class="relative overflow-x-auto">
         <table class="ledger-table min-w-[520px]">
           <caption class="sr-only">Holidays in {{ year }}</caption>
           <thead>
@@ -167,13 +167,13 @@ function onBulkDone() {
 
     <section class="panel h-fit" aria-labelledby="bulk-title">
       <div class="panel-head">
-        <h2 id="bulk-title" class="font-display text-lg font-medium">Import a list</h2>
+        <h2 id="bulk-title" class="text-lg font-semibold">Import a list</h2>
       </div>
       <div class="panel-body"><HolidayBulk @done="onBulkDone" /></div>
     </section>
 
     <Modal :open="modal.open" :title="modal.id == null ? 'Add holiday' : 'Edit holiday'" @close="modal.open = false">
-      <form id="holiday-form" class="grid gap-4" novalidate @submit.prevent="save">
+      <form id="holiday-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="save">
         <p v-if="modal.detail" class="rounded-lg border border-rust/30 bg-rust/10 px-3 py-2 text-sm text-rust" role="alert">{{ modal.detail }}</p>
         <div class="field">
           <label for="hol-name" class="ledger-label">Name</label>

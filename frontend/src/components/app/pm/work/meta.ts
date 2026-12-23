@@ -7,7 +7,7 @@ import type { Column, Task } from '../pm'
 /** Glyphs drawn on a 16×16 grid, white on the type colour (as in Jira's issue-type icons). */
 export const TYPE_META: Record<ItemType, { label: string; color: string; glyph: string }> = {
   module: { label: 'Module', color: 'var(--color-ink)', glyph: 'M3 5.5 8 3l5 2.5L8 8 3 5.5Zm0 3L8 11l5-2.5M3 11.5 8 14l5-2.5' },
-  epic: { label: 'Epic', color: '#8a5cc2', glyph: 'M9 2.5 4.5 9H8l-1 4.5L11.5 7H8l1-4.5Z' },
+  epic: { label: 'Epic', color: '#7a4fc0', glyph: 'M9 2.5 4.5 9H8l-1 4.5L11.5 7H8l1-4.5Z' },
   story: { label: 'Story', color: 'var(--color-moss)', glyph: 'M5 3h6v10l-3-2.2L5 13V3Z' },
   task: { label: 'Task', color: 'var(--color-sky)', glyph: 'm4.5 8.2 2.3 2.3 4.7-5' },
   bug: { label: 'Bug', color: 'var(--color-rust)', glyph: 'M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z' },
@@ -45,7 +45,7 @@ export const CATEGORY_META: Record<Category, { label: string; lozenge: string; b
 export const columnLabel = (columns: Column[], id: number) => columns.find((c) => c.id === id)?.name || ''
 
 // ───────────── Colours for epics / modules ─────────────
-const SWATCHES = ['#8a5cc2', '#4f6d7a', '#5d7a4f', '#aa4825', '#b08d5b', '#3f7f8f', '#9a4f6b', '#6b6450']
+const SWATCHES = ['#7a4fc0', '#1d4fd7', '#17714a', '#b3361f', '#8a5d00', '#17688f', '#a0386e', '#4b5a7a']
 /** A stable colour per container, used for its chips and lane headers. */
 export const swatch = (id: number) => SWATCHES[Math.abs(id) % SWATCHES.length]!
 

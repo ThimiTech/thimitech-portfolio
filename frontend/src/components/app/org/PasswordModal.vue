@@ -46,7 +46,7 @@ async function submit() {
 
 <template>
   <Modal :open="open" title="Change password" width="max-w-md" @close="emit('close')">
-    <form id="pw-form" class="grid gap-4" novalidate @submit.prevent="submit">
+    <form id="pw-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="submit">
       <FormField id="pw-current" label="Current password" :error="fieldErrors.current_password">
         <input id="pw-current" v-model="form.current_password" type="password" required class="input"
           autocomplete="current-password" aria-describedby="pw-current-msg" />

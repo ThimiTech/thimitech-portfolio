@@ -103,11 +103,11 @@ const title = computed(() => (props.mode === "profile" ? "Edit organization prof
 
 <template>
   <Modal :open="open" :title="title" width="max-w-2xl" @close="emit('close')">
-    <form id="org-form" class="grid gap-5" novalidate @submit.prevent="submit">
+    <form id="org-form" class="grid grid-cols-1 gap-5" novalidate @submit.prevent="submit">
       <p v-if="error" class="rounded-lg border border-rust/25 bg-rust/5 px-3 py-2 text-sm text-rust" role="alert">{{ error }}</p>
 
       <template v-if="mode === 'profile'">
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <template v-for="k in PROFILE_KEYS" :key="k">
             <FormField
               :id="`org-${k}`"
@@ -138,7 +138,7 @@ const title = computed(() => (props.mode === "profile" ? "Edit organization prof
       </template>
 
       <template v-else>
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <FormField id="pol-start" label="Work starts" :error="fe.work_start">
             <input id="pol-start" v-model="policy.work_start" type="time" required class="input readout" aria-describedby="pol-start-msg" />
           </FormField>

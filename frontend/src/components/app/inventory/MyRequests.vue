@@ -75,7 +75,7 @@ async function cancel(r: ResourceRequest) {
     </ul>
 
     <Modal :open="open" title="Request something" @close="open = false">
-      <form class="grid gap-4" @submit.prevent="send">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="send">
         <label class="field"><span class="ledger-label">What do you need?</span>
           <input v-model="form.item" class="input" list="req-common" required maxlength="200" placeholder="e.g. A second monitor" />
           <datalist id="req-common"><option v-for="c in COMMON_REQUESTS" :key="c" :value="c" /></datalist>

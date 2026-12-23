@@ -300,7 +300,7 @@ function onDrop() {
       </div>
     </div>
 
-    <div v-if="loading" class="grid gap-5 lg:grid-cols-3" aria-busy="true" aria-label="Loading dashboard">
+    <div v-if="loading" class="grid grid-cols-1 gap-5 lg:grid-cols-3" aria-busy="true" aria-label="Loading dashboard">
       <div class="panel h-[74px] lg:col-span-3" />
       <div class="panel p-5 lg:col-span-2"><SkeletonBlock :rows="4" /></div>
       <div class="panel p-5"><SkeletonBlock :rows="4" /></div>

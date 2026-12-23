@@ -148,7 +148,7 @@ onMounted(() => load(true))
     <RouterLink to="/app/projects" class="mb-4 inline-flex items-center gap-1 text-sm text-ink/70 hover:text-ink"
       >Back to projects</RouterLink
     >
-    <div v-if="ws.loading" class="grid gap-4" aria-busy="true" aria-label="Loading project">
+    <div v-if="ws.loading" class="grid grid-cols-1 gap-4" aria-busy="true" aria-label="Loading project">
       <div class="h-16 w-2/3 rounded-lg bg-panel/70 motion-safe:animate-pulse" />
       <div class="h-80 rounded-xl bg-panel/70 motion-safe:animate-pulse" />
     </div>

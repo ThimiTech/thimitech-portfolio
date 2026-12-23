@@ -201,7 +201,7 @@ const barTone = (t: Task) =>
             :key="z"
             type="button"
             class="rounded-full px-3 py-1 text-xs"
-            :class="zoom === z ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'"
+            :class="zoom === z ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:text-ink'"
             :aria-pressed="zoom === z"
             @click="zoom = z"
           >

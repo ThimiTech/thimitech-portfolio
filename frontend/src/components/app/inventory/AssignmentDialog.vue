@@ -60,7 +60,7 @@ async function save() {
     :open="!!asset"
     :title="(mode === 'assign' ? 'Assign ' : 'Return ') + (asset?.tag || 'asset')"
     @close="emit('close')"
-    ><form v-if="asset" class="grid gap-4" @submit.prevent="save">
+    ><form v-if="asset" class="grid grid-cols-1 gap-4" @submit.prevent="save">
       <p class="font-medium">{{ asset.name }}</p>
       <template v-if="mode === 'assign'"
         ><label class="field"

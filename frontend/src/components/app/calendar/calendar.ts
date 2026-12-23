@@ -88,15 +88,15 @@ export interface BulkResult {
   skipped: { date: string; name: string; reason: string }[];
 }
 
-// ───────────── Presentation per kind (not colour-only: every chip carries a mono prefix) ─────────────
+// ───────────── Presentation per kind (colour groups them; the title or label always says what it is) ─────────────
 
-export const KIND: Record<FeedKind, { prefix: string; label: string; chip: string; dot: string }> = {
-  holiday: { prefix: "HOL", label: "Holiday", chip: "border-rust/30 bg-rust/10 text-rust", dot: "bg-rust" },
-  event: { prefix: "EVT", label: "Event", chip: "border-sky/30 bg-sky/10 text-sky", dot: "bg-sky" },
-  meeting: { prefix: "MTG", label: "Project meeting", chip: "border-flag/30 bg-flag/10 text-flag", dot: "bg-flag" },
-  leave: { prefix: "LV", label: "Leave", chip: "border-moss/30 bg-moss/10 text-moss", dot: "bg-moss" },
-  birthday: { prefix: "BDAY", label: "Birthday", chip: "border-contour/40 bg-contour/15 text-contour-ink", dot: "bg-contour" },
-  work_anniversary: { prefix: "ANNV", label: "Work anniversary", chip: "border-river/30 bg-river/10 text-river", dot: "bg-river" },
+export const KIND: Record<FeedKind, { label: string; chip: string; dot: string }> = {
+  holiday: { label: "Holiday", chip: "border-rust/30 bg-rust/10 text-rust", dot: "bg-rust" },
+  event: { label: "Event", chip: "border-sky/30 bg-sky/10 text-sky", dot: "bg-sky" },
+  meeting: { label: "Project meeting", chip: "border-flag/30 bg-flag/10 text-flag", dot: "bg-flag" },
+  leave: { label: "Leave", chip: "border-moss/30 bg-moss/10 text-moss", dot: "bg-moss" },
+  birthday: { label: "Birthday", chip: "border-contour/40 bg-contour/15 text-contour-ink", dot: "bg-contour" },
+  work_anniversary: { label: "Work anniversary", chip: "border-river/30 bg-river/10 text-river", dot: "bg-river" },
 };
 
 export const AUDIENCE_LABEL: Record<Audience, string> = {

@@ -84,7 +84,7 @@ async function submit() {
 
 <template>
   <Modal :open="open" :title="department ? `Edit ${department.name}` : 'New department'" @close="emit('close')">
-    <form id="dept-form" class="grid gap-4" novalidate @submit.prevent="submit">
+    <form id="dept-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="submit">
       <p v-if="error" class="rounded-lg border border-rust/25 bg-rust/5 px-3 py-2 text-sm text-rust" role="alert">{{ error }}</p>
       <FormField id="dept-name" label="Name" :error="fe.name">
         <input id="dept-name" v-model="form.name" required class="input" aria-describedby="dept-name-msg" />
@@ -92,7 +92,7 @@ async function submit() {
       <FormField id="dept-desc" label="Description" optional :error="fe.description">
         <textarea id="dept-desc" v-model="form.description" rows="3" class="input" aria-describedby="dept-desc-msg" />
       </FormField>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField id="dept-parent" label="Parent department" :error="fe.parent" hint="Leave empty for a top-level department.">
           <select id="dept-parent" v-model="form.parent" class="input" aria-describedby="dept-parent-msg">
             <option :value="null">— Top level —</option>

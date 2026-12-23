@@ -91,7 +91,7 @@ async function remove() {
 
 <template>
   <Modal :open="open" :title="txn ? 'Bank / cash line' : 'Add entry'" width="max-w-2xl" @close="emit('close')">
-    <form class="grid gap-4" @submit.prevent="save">
+    <form class="grid grid-cols-1 gap-4" @submit.prevent="save">
       <div class="grid grid-cols-2 gap-3">
         <div class="col-span-2 flex rounded-lg border border-ink/15 p-1" role="radiogroup" aria-label="Direction">
           <button v-for="d in (['out', 'in'] as const)" :key="d" type="button" role="radio" :aria-checked="form.direction === d"

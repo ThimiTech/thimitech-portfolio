@@ -53,7 +53,7 @@ const workload = computed(() => {
       <div v-if="!sprint || !chart" class="panel-body">
         <EmptyState title="No sprint to report on" hint="Start a sprint from the backlog to see its burndown here." />
       </div>
-      <div v-else class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div v-else class="grid grid-cols-1 gap-6 p-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <figure class="min-w-0">
           <svg :viewBox="`-8 -8 ${W + 16} ${H + 26}`" class="h-auto w-full" role="img" :aria-label="`Burndown for ${sprint.name}: ${chart.remaining} of ${chart.total} ${chart.unit} remaining`">
             <line v-for="i in 4" :key="i" x1="0" :x2="W" :y1="(H / 4) * i" :y2="(H / 4) * i" stroke="var(--color-ink)" stroke-opacity=".07" />

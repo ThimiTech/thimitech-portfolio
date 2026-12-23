@@ -101,7 +101,7 @@ const line = (s: Section, i: number) => target.value?.section === s.key && targe
       <aside v-if="showEpics" class="panel min-w-0 p-2 lg:sticky lg:top-4" aria-label="Epics">
         <div class="flex items-center justify-between px-2 py-1.5">
           <h2 class="text-sm font-semibold">Epics</h2>
-          <button type="button" class="text-ink/65 hover:text-ink" aria-label="Close epics panel" @click="showEpics = false">✕</button>
+          <button type="button" class="text-ink/65 hover:text-ink" aria-label="Close epics panel" @click="showEpics = false"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
         </div>
         <button type="button" class="mb-1 w-full rounded-md px-2 py-1.5 text-left text-sm" :class="!f.within.value ? 'bg-panel font-medium' : 'hover:bg-panel/60'" @click="f.within.value = ''">All issues</button>
         <div v-for="g in epicGroups" :key="g.module?.id ?? 'loose'" class="mt-2">

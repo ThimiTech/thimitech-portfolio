@@ -78,12 +78,12 @@ async function save() {
 }
 </script>
 <template>
-  <form class="grid items-start gap-6 xl:grid-cols-[1fr_340px]" @submit.prevent="save">
-    <div class="grid gap-6">
+  <form class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_340px]" @submit.prevent="save">
+    <div class="grid grid-cols-1 gap-6">
       <section class="panel overflow-hidden">
         <div class="relative aspect-[21/8] bg-panel">
           <img v-if="preview && !removeCover" :src="preview" alt="Cover preview" class="h-full w-full object-cover" />
-          <div v-else class="contour-bg grid h-full place-items-center bg-ink text-sm text-paper/60">No cover image</div>
+          <div v-else class="grid h-full place-items-center bg-panel text-sm text-ink/70">No cover image</div>
           <div class="absolute bottom-3 right-3 flex gap-2">
             <label class="btn-ghost btn-sm cursor-pointer !bg-sheet">
               {{ preview && !removeCover ? 'Replace cover' : 'Upload cover' }}
@@ -92,7 +92,7 @@ async function save() {
             <button v-if="preview && !removeCover" type="button" class="btn-ghost btn-sm !bg-sheet" @click="(removeCover = true), (cover = null)">Remove</button>
           </div>
         </div>
-        <div class="grid gap-4 p-5">
+        <div class="grid grid-cols-1 gap-4 p-5">
           <label class="field"><span class="ledger-label">Tagline</span><input v-model="form.tagline" maxlength="200" class="input text-base" placeholder="One line that says why this project matters" /></label>
           <label class="field"><span class="ledger-label">Tech & tools (comma separated)</span><input v-model="form.tech" class="input" placeholder="Vue, Django, PostGIS, Leaflet" /></label>
         </div>
@@ -101,7 +101,7 @@ async function save() {
         <div class="panel-head">
           <h3 class="font-medium">Story</h3>
           <div class="flex rounded-lg border border-ink/15 p-0.5" role="group" aria-label="Story editor">
-            <button v-for="t in ['write', 'preview'] as const" :key="t" type="button" class="rounded-full px-3 py-0.5 text-xs capitalize" :class="tab === t ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="tab === t" @click="tab = t">{{ t }}</button>
+            <button v-for="t in ['write', 'preview'] as const" :key="t" type="button" class="rounded-md px-3 py-0.5 text-xs capitalize" :class="tab === t ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" :aria-pressed="tab === t" @click="tab = t">{{ t }}</button>
           </div>
         </div>
         <div class="p-5">
@@ -118,7 +118,7 @@ async function save() {
       </section>
     </div>
 
-    <aside class="grid gap-6 xl:sticky xl:top-4">
+    <aside class="grid grid-cols-1 gap-6 xl:sticky xl:top-4">
       <section class="panel p-5">
         <h3 class="font-medium">Visibility</h3>
         <div class="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Visibility">

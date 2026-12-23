@@ -138,7 +138,7 @@ const salaryChanged = () => loadAll().catch(() => {})
     <section>
       <div class="mb-4 flex flex-wrap items-end gap-3">
         <div>
-          <h2 class="text-lg font-medium">Salary sheet</h2>
+          <h2 class="text-lg font-semibold">Salary sheet</h2>
           <p class="text-sm text-ink/70">{{ monthLabel(period) }} · SSF members: 11% from pay + 20% by company, no SST. Others: 1% SST.</p>
         </div>
         <span class="flex-1" />
@@ -207,9 +207,9 @@ const salaryChanged = () => loadAll().catch(() => {})
     </section>
 
     <section v-if="dues">
-      <h2 class="text-lg font-medium">TDS and SSF dues · FY {{ fy }}</h2>
+      <h2 class="text-lg font-semibold">TDS and SSF dues · FY {{ fy }}</h2>
       <p class="mb-4 text-sm text-ink/70">Deposit TDS to IRD by the 25th and SSF by the 15th of the next Nepali month. Record each deposit in Bank &amp; cash under "TDS deposit" or "SSF contribution".</p>
-      <div class="mb-4 grid gap-3 sm:grid-cols-2">
+      <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div v-for="k in (['tds', 'ssf'] as const)" :key="k" class="panel p-4">
           <p class="ledger-label">{{ k === 'tds' ? 'TDS (IRD)' : 'SSF (11% + 20%)' }}</p>
           <p class="readout mt-2 text-xl" :class="Number(dues.totals[k].outstanding) > 0 ? 'text-rust' : 'text-moss'">{{ amount(dues.totals[k].outstanding) }} outstanding</p>

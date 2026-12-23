@@ -82,7 +82,7 @@ const waiting = computed(() => AREAS.flatMap((a) => a.tasks).filter((t) => t.cou
 </script>
 
 <template>
-  <div class="grid gap-8">
+  <div class="grid grid-cols-1 gap-8">
     <PageHeader title="Manage company" description="Everything you can change about the company, in one place. Each card opens the screen that does it." />
 
     <section v-if="waiting.length" class="panel px-5 py-4" aria-labelledby="mg-wait">
@@ -97,11 +97,11 @@ const waiting = computed(() => AREAS.flatMap((a) => a.tasks).filter((t) => t.cou
     </section>
 
     <section v-for="a in areas" :key="a.title" :aria-labelledby="`mg-${a.title}`">
-      <h2 :id="`mg-${a.title}`" class="mb-3 flex items-center gap-2 text-lg font-medium">
+      <h2 :id="`mg-${a.title}`" class="mb-3 flex items-center gap-2 text-lg font-semibold">
         <svg viewBox="0 0 24 24" class="h-5 w-5 text-river" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="ICONS[a.icon]" /></svg>
         {{ a.title }}
       </h2>
-      <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <li v-for="t in a.tasks" :key="t.label">
           <RouterLink :to="t.to" class="panel flex h-full items-start gap-3 p-4 transition-colors hover:border-river/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40">
             <span class="min-w-0 flex-1">

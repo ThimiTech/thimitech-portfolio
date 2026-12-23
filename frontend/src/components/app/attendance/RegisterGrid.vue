@@ -104,7 +104,7 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
 
     <div v-if="error" class="panel flex flex-col items-start gap-3 border-rust/25 p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
       <div>
-        <p class="font-display text-base">Couldn't read the register</p>
+        <p class="text-base font-semibold">Couldn't read the register</p>
         <p class="mt-0.5 text-sm text-ink/70">{{ error }}</p>
       </div>
       <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
@@ -113,7 +113,7 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
     <section v-else class="panel" aria-labelledby="reg-title" :aria-busy="loading">
       <div class="panel-head flex-wrap">
         <div>
-          <h2 id="reg-title" class="font-display text-base">Monthly register</h2>
+          <h2 id="reg-title" class="text-base font-semibold">Monthly register</h2>
           <p class="mt-0.5 text-xs text-ink/65">{{ canEdit ? "Select a cell to correct or add a record, or a name for that person's month and pay." : "Select a name for that person's month." }}</p>
         </div>
         <StatusLegend />
@@ -123,7 +123,7 @@ const rowCount = computed(() => data.value?.rows.length ?? 0);
         <div v-for="i in 6" :key="i" class="h-8 animate-pulse rounded border border-ink/10 bg-panel/30" />
       </div>
       <EmptyState v-else-if="!data || !rowCount" title="No staff on this register" hint="Nobody in your scope was employed during this month." />
-      <div v-else class="overflow-x-auto" :class="loading ? 'opacity-60' : ''">
+      <div v-else class="relative overflow-x-auto" :class="loading ? 'opacity-60' : ''">
         <table class="w-max min-w-full border-collapse text-xs">
           <caption class="sr-only">Attendance register for {{ data.month }}: one row per person, one column per day</caption>
           <thead>

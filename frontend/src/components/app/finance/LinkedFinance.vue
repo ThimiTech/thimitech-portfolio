@@ -38,7 +38,7 @@ const owed = computed(() => claims.value.filter((c) => c.status === 'approved').
 </script>
 
 <template>
-  <section class="grid gap-4" aria-label="Linked finance">
+  <section class="grid grid-cols-1 gap-4" aria-label="Linked finance">
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
       <div class="panel p-4"><p class="ledger-label">Money out</p><p class="readout mt-1 text-lg text-chart-out">{{ amount(totals?.out, 0) }}</p><p class="text-xs text-ink/65">{{ totals?.entries || 0 }} bank lines</p></div>
       <div class="panel p-4"><p class="ledger-label">Money in</p><p class="readout mt-1 text-lg text-chart-in">{{ amount(totals?.in, 0) }}</p></div>
@@ -47,7 +47,7 @@ const owed = computed(() => claims.value.filter((c) => c.status === 'approved').
       <div class="panel p-4"><p class="ledger-label">Claims {{ employee ? 'owed to them' : 'on this project' }}</p><p class="readout mt-1 text-lg">{{ amount(employee ? owed : claims.reduce((s, c) => s + Number(c.amount), 0), 0) }}</p><p class="text-xs text-ink/65">{{ claims.length }} claims</p></div>
     </div>
 
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div class="panel p-4">
         <div class="mb-2 flex items-center justify-between"><p class="ledger-label">Recent bank lines</p><RouterLink :to="`/app/finance?tab=ledger&${qs}`" class="text-xs text-river hover:underline">All</RouterLink></div>
         <ul class="divide-y divide-ink/10 text-sm">
@@ -77,7 +77,7 @@ const owed = computed(() => claims.value.filter((c) => c.status === 'approved').
 
     <div class="panel p-4">
       <div class="mb-2 flex items-center justify-between"><p class="ledger-label">Documents ({{ files.length }})</p><RouterLink :to="`/app/drive?${qs}`" class="text-xs text-river hover:underline">Open in Drive</RouterLink></div>
-      <ul class="grid gap-1.5 sm:grid-cols-2">
+      <ul class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         <li v-for="f in files.slice(0, 10)" :key="f.id">
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-panel/60" @click="viewing = asDoc(f)">
             <span class="rounded bg-ink/[0.06] px-1.5 text-xs">{{ fileBadge(f.extension) }}</span><span class="min-w-0 flex-1 truncate">{{ f.name }}</span><span class="text-xs text-ink/65">{{ fileSize(f.size) }}</span>

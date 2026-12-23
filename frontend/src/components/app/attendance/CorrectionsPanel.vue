@@ -104,7 +104,7 @@ const columns: Column<Correction>[] = [
       <div v-if="!approvals.length && !loading" class="panel">
         <EmptyState title="Nothing to decide" hint="Correction requests from your team land here." />
       </div>
-      <ul v-else class="grid gap-3 lg:grid-cols-2">
+      <ul v-else class="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <li v-for="c in approvals" :key="c.id" class="panel flex flex-col">
           <div class="panel-head">
             <p class="font-medium text-ink">{{ c.user_name }}</p>
@@ -152,7 +152,7 @@ const columns: Column<Correction>[] = [
     </section>
 
     <Modal :open="open" title="Request an attendance correction" @close="open = false">
-      <form class="grid gap-4" @submit.prevent="submit">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="submit">
         <p class="text-sm text-ink/70">Times are Nepal time. Your manager (or HR) approves it, and the day's record is updated.</p>
         <label class="field">
           <span class="ledger-label">Day</span>

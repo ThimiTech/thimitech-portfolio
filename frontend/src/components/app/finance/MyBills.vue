@@ -53,14 +53,14 @@ async function remove(b: Bill) {
   <section ref="section" id="bills" aria-labelledby="mybills-title" class="scroll-mt-6">
     <div class="mb-3 flex flex-wrap items-end gap-3">
       <div>
-        <h2 id="mybills-title" class="text-lg font-medium">VAT bills</h2>
+        <h2 id="mybills-title" class="text-lg font-semibold">VAT bills</h2>
         <p class="text-sm text-ink/70">Bought something with a VAT bill in the company's name? Send a photo so finance can claim the VAT.</p>
       </div>
       <span class="flex-1" />
       <button class="btn-ink" @click="open(null)">Submit a VAT bill</button>
     </div>
     <p v-if="!bills.length" class="panel p-5 text-sm text-ink/70">You haven't submitted any bills yet.</p>
-    <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="b in bills" :key="b.id" class="panel flex flex-col p-4">
         <div class="flex items-start gap-2">
           <div class="min-w-0 flex-1">

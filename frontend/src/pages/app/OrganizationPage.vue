@@ -122,53 +122,53 @@ const workMinutes = computed(() => {
     <LoadError v-if="error" :message="error" :busy="loading" @retry="load" />
 
     <!-- Skeleton -->
-    <div v-else-if="loading && !org" class="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">
-      <div class="h-64 animate-pulse rounded-xl bg-ink/85" />
+    <div v-else-if="loading && !org" class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-hidden="true">
+      <div class="h-64 animate-pulse rounded-xl bg-panel" />
       <div class="panel h-64 animate-pulse" />
       <div class="panel h-72 animate-pulse lg:col-span-2" />
     </div>
 
     <template v-else-if="org">
 
-      <div class="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <!-- Profile -->
-        <section class="keep-ink contour-bg rise relative overflow-hidden rounded-xl bg-ink p-5 text-paper sm:p-7" aria-labelledby="org-name">
+        <section class="panel p-5 sm:p-6" aria-labelledby="org-name">
           <div class="flex items-start gap-4">
-            <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-paper/15 bg-ink-2">
+            <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-flag/10">
               <img v-if="org.logo" :src="org.logo" :alt="`${org.name} logo`" class="h-full w-full object-contain" />
-              <span v-else class="font-display text-2xl text-paper/80" aria-hidden="true">{{ org.name.slice(0, 1) }}</span>
+              <span v-else class="text-2xl font-semibold text-flag" aria-hidden="true">{{ org.name.slice(0, 1) }}</span>
             </span>
             <div class="min-w-0 flex-1">
-              <h2 id="org-name" class="font-display text-2xl leading-tight font-medium tracking-tight sm:text-3xl">{{ org.name }}</h2>
-              <p v-if="org.tagline" class="mt-1 text-sm text-paper/65">{{ org.tagline }}</p>
+              <h2 id="org-name" class="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{{ org.name }}</h2>
+              <p v-if="org.tagline" class="mt-1 text-sm text-ink/70">{{ org.tagline }}</p>
             </div>
             <button
               v-if="isHR"
               type="button"
-              class="btn-sm btn border border-paper/20 text-paper hover:bg-paper/10"
+              class="btn-ghost btn-sm"
               aria-label="Edit organization profile"
               @click="editMode = 'profile'"
             >
               Edit
             </button>
           </div>
-          <p v-if="org.about" class="mt-5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-paper/80">{{ org.about }}</p>
+          <p v-if="org.about" class="mt-5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-ink/85">{{ org.about }}</p>
 
-          <dl class="mt-6 grid gap-x-6 gap-y-3 border-t border-paper/15 pt-5 text-sm sm:grid-cols-2">
+          <dl class="mt-6 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <div v-if="org.email">
-              <dt class="text-xs text-paper/45">Email</dt>
+              <dt class="text-xs text-ink/70">Email</dt>
               <dd><a :href="`mailto:${org.email}`" class="hover:underline">{{ org.email }}</a></dd>
             </div>
             <div v-if="org.phone">
-              <dt class="text-xs text-paper/45">Phone</dt>
+              <dt class="text-xs text-ink/70">Phone</dt>
               <dd class="readout"><a :href="`tel:${org.phone}`" class="hover:underline">{{ org.phone }}</a></dd>
             </div>
             <div v-if="org.address">
-              <dt class="text-xs text-paper/45">Address</dt>
+              <dt class="text-xs text-ink/70">Address</dt>
               <dd>{{ org.address }}</dd>
             </div>
             <div v-if="org.founded">
-              <dt class="text-xs text-paper/45">Founded</dt>
+              <dt class="text-xs text-ink/70">Founded</dt>
               <dd class="readout">{{ fmtDate(org.founded) }}</dd>
             </div>
           </dl>
@@ -179,9 +179,9 @@ const workMinutes = computed(() => {
                 :href="l.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-full border border-paper/20 px-3 py-1 text-xs text-paper/85 hover:bg-paper/10 focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:outline-none"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-ink/18 px-3 py-1.5 text-xs text-ink/85 hover:bg-panel focus-visible:ring-2 focus-visible:ring-flag/50 focus-visible:outline-none"
               >
-                <span class="text-xs text-paper/50">{{ l.label }}</span>
+                <span class="text-xs text-ink/70">{{ l.label }}</span>
                 <span class="max-w-[14rem] truncate">{{ hostOf(l.href) }}</span>
                 <span class="sr-only">(opens in a new tab)</span>
               </a>
@@ -192,14 +192,14 @@ const workMinutes = computed(() => {
         <!-- Work policy -->
         <section class="panel rise" aria-labelledby="policy-h">
           <div class="panel-head">
-            <h2 id="policy-h" class="font-display text-base font-medium">Work policy</h2>
+            <h2 id="policy-h" class="text-base font-semibold">Work policy</h2>
             <button v-if="isSuper" type="button" class="btn-ghost btn-sm" @click="editMode = 'policy'">Edit</button>
             <span v-else class="ledger-label text-ink/60">Set by owner</span>
           </div>
-          <div class="panel-body grid gap-5">
+          <div class="panel-body grid grid-cols-1 gap-5">
             <div>
-              <p class="ledger-label">Working hours · NPT</p>
-              <p class="readout mt-1 font-display text-3xl text-ink">
+              <p class="ledger-label">Working hours (Nepal time)</p>
+              <p class="readout mt-1 text-2xl text-ink font-semibold">
                 {{ hhmm(org.work_start) }}<span class="mx-2 text-ink/30" aria-label="to">—</span>{{ hhmm(org.work_end) }}
               </p>
               <p class="readout mt-0.5 text-xs text-ink/65">{{ Math.floor(workMinutes / 60) }}h {{ workMinutes % 60 }}m per day</p>
@@ -208,7 +208,7 @@ const workMinutes = computed(() => {
               <p class="ledger-label">Late after</p>
               <p class="readout mt-1 text-sm text-ink">
                 {{ org.late_grace_minutes }} min grace
-                <span class="text-ink/65">— check-ins past work start + grace are marked late</span>
+                <span class="block text-ink/70">Check-ins after that are marked late.</span>
               </p>
             </div>
             <div class="border-t border-ink/10 pt-4">
@@ -218,7 +218,7 @@ const workMinutes = computed(() => {
                   v-for="(d, i) in WEEKDAYS"
                   :key="d"
                   class="min-w-10 rounded-md border px-2 py-1.5 text-center text-xs"
-                  :class="org.weekend_days.includes(i) ? 'border-river/50 bg-river/10 text-river line-through decoration-river/50' : 'border-ink/10 text-ink/70'"
+                  :class="org.weekend_days.includes(i) ? 'border-river/50 bg-river/10 text-river' : 'border-ink/10 text-ink/70'"
                 >
                   <span aria-hidden="true">{{ d }}</span>
                   <span class="sr-only">{{ WEEKDAYS_LONG[i] }}: {{ org.weekend_days.includes(i) ? "weekend" : "working day" }}</span>
@@ -230,11 +230,11 @@ const workMinutes = computed(() => {
         </section>
       </div>
 
-      <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <!-- Departments -->
         <section class="panel self-start" aria-labelledby="depts-h">
           <div class="panel-head">
-            <h2 id="depts-h" class="font-display text-base font-medium">
+            <h2 id="depts-h" class="text-base font-semibold">
               Departments <span class="readout ml-1 text-xs text-ink/65">{{ departments.length }}</span>
             </h2>
             <button v-if="isHR" type="button" class="btn-primary btn-sm" @click="openDept(null)">New department</button>
@@ -253,10 +253,10 @@ const workMinutes = computed(() => {
         <!-- Org chart -->
         <section class="panel" aria-labelledby="chart-h">
           <div class="panel-head">
-            <h2 id="chart-h" class="font-display text-base font-medium">Org chart</h2>
+            <h2 id="chart-h" class="text-base font-semibold">Org chart</h2>
             <span class="ledger-label">Active staff</span>
           </div>
-          <div class="panel-body overflow-x-auto">
+          <div class="relative panel-body overflow-x-auto">
             <OrgChart
               v-if="structure && (structure.departments.length || structure.unassigned.length)"
               :structure="structure"

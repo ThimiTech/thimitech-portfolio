@@ -104,7 +104,7 @@ const label = () => (props.unread ? `Notifications, ${props.unread} unread` : "N
       id="notif-panel"
       role="dialog"
       aria-label="Notifications"
-      class="rise absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-ink/10 bg-sheet shadow-xl"
+      class="rise right-0 mt-2 max-sm:fixed max-sm:top-14 max-sm:right-3 sm:absolute w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-ink/10 bg-sheet shadow-xl"
     >
       <div class="flex items-center justify-between border-b border-ink/15 px-4 py-2.5">
         <p class="text-sm font-medium text-ink">Notifications</p>

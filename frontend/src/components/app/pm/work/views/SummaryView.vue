@@ -83,7 +83,7 @@ const say = (a: Activity) =>
           <svg viewBox="0 0 140 140" class="h-36 w-36 shrink-0 -rotate-90" role="img" :aria-label="`${cats.done} done, ${cats.progress} in progress, ${cats.todo} to do`">
             <circle cx="70" cy="70" :r="R" fill="none" stroke="var(--color-panel)" stroke-width="16" />
             <circle v-for="a in arcs" :key="a.k" cx="70" cy="70" :r="R" fill="none" :stroke="COLOR[a.k]" stroke-width="16" :stroke-dasharray="`${a.len} ${C - a.len}`" :stroke-dashoffset="-a.offset" />
-            <text x="70" y="68" text-anchor="middle" transform="rotate(90 70 70)" class="fill-ink font-display" font-size="26">{{ ws.work.length }}</text>
+            <text x="70" y="68" text-anchor="middle" transform="rotate(90 70 70)" class="fill-ink " font-size="26">{{ ws.work.length }}</text>
             <text x="70" y="88" text-anchor="middle" transform="rotate(90 70 70)" class="fill-ink/55" font-size="11">issues</text>
           </svg>
           <ul class="grid grid-cols-1 gap-2 text-sm">

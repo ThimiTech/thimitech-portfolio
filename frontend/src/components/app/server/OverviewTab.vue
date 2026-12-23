@@ -35,12 +35,12 @@ const OP: Record<string, string> = { start: "started", stop: "stopped", restart:
         <h2 id="ov-trends" class="font-medium">Trends</h2>
         <div class="flex gap-1" role="group" aria-label="Time range">
           <button v-for="r in RANGES" :key="r" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r"
-            :class="hours === r ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r">
+            :class="hours === r ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="hours = r">
             {{ r < 48 ? `${r} h` : `${r / 24} d` }}
           </button>
         </div>
       </div>
-      <div class="panel-body grid gap-8 lg:grid-cols-2">
+      <div class="panel-body grid grid-cols-1 gap-8 lg:grid-cols-2">
         <TrendChart class="lg:col-span-2" title="Memory in use, and how much of it is Claude" :times="times"
           :max="(points[points.length - 1]?.mem_total ?? mem.total)"
           :series="[{ label: 'Server', color: 'var(--color-chart-in)', values: points.map((p) => p.mem_used) },

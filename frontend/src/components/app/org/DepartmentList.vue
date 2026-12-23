@@ -19,7 +19,7 @@ const nameOf = computed(() => new Map(props.departments.map((d) => [d.id, d.name
         </p>
       </div>
       <span class="readout self-center text-sm text-ink/70" :aria-label="`${d.member_count} staff`">
-        {{ String(d.member_count).padStart(2, "0") }}<span class="ml-1 text-xs text-ink/65">staff</span>
+        {{ d.member_count }}<span class="ml-1 text-xs text-ink/65">staff</span>
       </span>
       <div v-if="manage" class="flex gap-1.5 self-center">
         <button type="button" class="btn-ghost btn-sm" :aria-label="`Edit ${d.name}`" @click="emit('edit', d)">Edit</button>

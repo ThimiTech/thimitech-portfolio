@@ -121,7 +121,7 @@ onMounted(async () => {
 
     <Modal :open="!!current" :title="current ? `From ${current.name}` : ''" width="max-w-2xl" @close="current = null">
       <template v-if="current">
-        <dl class="grid gap-3 text-sm sm:grid-cols-3">
+        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div><dt class="ledger-label">Email</dt><dd><a :href="`mailto:${current.email}`" class="break-all text-river hover:text-flag">{{ current.email }}</a></dd></div>
           <div><dt class="ledger-label">Phone</dt><dd class="readout">{{ current.phone || "—" }}</dd></div>
           <div><dt class="ledger-label">Company</dt><dd>{{ current.company || "—" }}</dd></div>
@@ -129,7 +129,7 @@ onMounted(async () => {
         <p class="ledger-label mt-4">Message · {{ when(current.created_at) }}</p>
         <p class="mt-1 max-h-60 overflow-y-auto text-sm leading-relaxed whitespace-pre-line text-ink/85">{{ current.message }}</p>
 
-        <div class="mt-5 grid gap-4 border-t border-ink/15 pt-5 sm:grid-cols-2">
+        <div class="mt-5 grid grid-cols-1 gap-4 border-t border-ink/15 pt-5 sm:grid-cols-2">
           <label class="field">
             <span class="ledger-label">Status</span>
             <select v-model="draft.status" class="input">

@@ -154,7 +154,7 @@ watch(
 
 <template>
   <div>
-    <PageHeader title="Leave" description="Your balances, requests and — if you lead a team — the approvals waiting on you.">
+    <PageHeader title="Leave" description="Your balances and requests, and any approvals waiting on you.">
       <template #actions>
         <label for="leave-year" class="sr-only">Year</label>
         <select id="leave-year" v-model.number="year" class="input readout w-auto py-1.5 text-xs">
@@ -192,7 +192,7 @@ watch(
     <!-- My leave -->
     <section v-show="active === 'mine'" id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" class="panel">
       <div class="panel-head">
-        <h2 class="font-display text-lg font-medium">My requests</h2>
+        <h2 class="text-lg font-semibold">My requests</h2>
         <span class="ledger-label">{{ year }}</span>
       </div>
       <p v-if="mineState.actionError" class="mx-5 mt-4 text-sm text-rust" role="alert">{{ mineState.actionError }}</p>

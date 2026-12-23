@@ -129,7 +129,7 @@ const updated = computed(() => {
 
 <template>
   <div>
-    <PageHeader title="Server health." description="Services, sites, traffic and errors, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
+    <PageHeader title="Server health" description="Services, sites, traffic and errors, memory, disk and Claude's footprint on this server. Live while you look; a small sample every 5 minutes otherwise.">
       <template #actions>
         <span v-if="updated" class="text-xs text-ink/65" aria-live="off">Updated {{ updated }}</span>
         <button type="button" class="btn-ghost btn-sm" :aria-pressed="paused" @click="paused = !paused; !paused && loadLive()">

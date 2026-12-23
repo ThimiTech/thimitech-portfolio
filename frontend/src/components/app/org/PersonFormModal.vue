@@ -179,7 +179,7 @@ const describe = (id: string) => `${id}-msg`;
 
 <template>
   <Modal :open="open" :title="title" width="max-w-2xl" @close="close">
-    <form id="person-form" class="grid gap-6" novalidate @submit.prevent="submit">
+    <form id="person-form" class="grid grid-cols-1 gap-6" novalidate @submit.prevent="submit">
       <p v-if="error" class="rounded-lg border border-rust/25 bg-rust/5 px-3 py-2 text-sm text-rust" role="alert">{{ error }}</p>
 
       <!-- Photo -->
@@ -199,7 +199,7 @@ const describe = (id: string) => `${id}-msg`;
         </div>
       </section>
 
-      <fieldset class="grid gap-4 sm:grid-cols-2">
+      <fieldset class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Identity</legend>
         <FormField id="pf-first" label="First name" :error="fieldErrors.first_name">
           <input id="pf-first" v-model="form.first_name" class="input" autocomplete="given-name" :aria-describedby="describe('pf-first')" />
@@ -223,7 +223,7 @@ const describe = (id: string) => `${id}-msg`;
         </FormField>
       </fieldset>
 
-      <fieldset v-if="hrScope" class="grid gap-4 sm:grid-cols-2">
+      <fieldset v-if="hrScope" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Employment</legend>
         <FormField
           id="pf-role"
@@ -273,7 +273,7 @@ const describe = (id: string) => `${id}-msg`;
         </FormField>
       </fieldset>
 
-      <fieldset class="grid gap-4 sm:grid-cols-2">
+      <fieldset class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">Contact &amp; emergency</legend>
         <FormField id="pf-phone" label="Phone" optional :error="fieldErrors.phone">
           <input id="pf-phone" v-model="form.phone" type="tel" class="input" autocomplete="tel" :aria-describedby="describe('pf-phone')" />
@@ -289,7 +289,7 @@ const describe = (id: string) => `${id}-msg`;
         </FormField>
       </fieldset>
 
-      <fieldset class="grid gap-4">
+      <fieldset class="grid grid-cols-1 gap-4">
         <legend class="ledger-label mb-3 w-full border-b border-ink/15 pb-2">About</legend>
         <FormField id="pf-skills" label="Skills" optional :error="fieldErrors.skills" hint="Separate with commas, e.g. Django, QGIS, Field survey">
           <input id="pf-skills" v-model="form.skills" class="input" :aria-describedby="describe('pf-skills')" />

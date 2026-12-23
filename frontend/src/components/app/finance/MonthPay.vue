@@ -132,7 +132,7 @@ async function removePayment(p: SalaryPayment) {
   <section class="panel" aria-labelledby="pay-title" :aria-busy="loading">
     <div class="panel-head">
       <div>
-        <h2 id="pay-title" class="font-display text-base">Salary · {{ monthLabel(period) }}</h2>
+        <h2 id="pay-title" class="text-base font-semibold">Salary · {{ monthLabel(period) }}</h2>
         <p class="mt-0.5 text-xs text-ink/65">
           {{ slip ? 'From the payslip' : 'Worked out live from attendance and leave' }}. Late days are shown, never deducted.
         </p>
@@ -159,7 +159,7 @@ async function removePayment(p: SalaryPayment) {
       <div v-if="days" class="rounded-lg border border-ink/15 p-3 text-sm">
         <p class="flex items-baseline justify-between gap-2">
           <span class="text-ink/70">Paid days</span>
-          <span class="readout text-base font-medium text-ink">{{ fmtD(days.days_worked) }} / {{ days.working_days }}</span>
+          <span class="readout text-base font-semibold text-ink">{{ fmtD(days.days_worked) }} / {{ days.working_days }}</span>
         </p>
         <ul class="mt-1.5 space-y-0.5 text-xs text-ink/70">
           <li v-if="days.absent" class="text-rust">− {{ fmtD(days.absent) }} absent</li>
@@ -181,7 +181,7 @@ async function removePayment(p: SalaryPayment) {
         <div v-if="Number(fig.tds)" class="flex justify-between gap-3"><dt class="text-ink/70">{{ ssf ? 'TDS' : 'SST 1%' }}</dt><dd class="readout text-rust">− {{ amount(fig.tds) }}</dd></div>
         <div v-if="Number(fig.deductions)" class="flex justify-between gap-3"><dt class="text-ink/70">Other deductions</dt><dd class="readout text-rust">− {{ amount(fig.deductions) }}</dd></div>
         <div class="flex items-baseline justify-between gap-3 border-t border-ink/15 pt-2">
-          <dt class="font-medium text-ink">Net pay</dt><dd class="readout text-xl font-medium text-ink">{{ amount(fig.net) }}</dd>
+          <dt class="font-medium text-ink">Net pay</dt><dd class="readout text-xl font-semibold text-ink">{{ amount(fig.net) }}</dd>
         </div>
         <div v-if="Number(fig.ssf_employer)" class="flex justify-between gap-3 text-xs"><dt class="text-ink/65">Company SSF 20% (on top)</dt><dd class="readout text-ink/65">{{ amount(fig.ssf_employer) }}</dd></div>
       </dl>

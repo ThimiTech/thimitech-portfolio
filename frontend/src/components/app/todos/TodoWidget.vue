@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Personal to-dos on the dashboard: type and press Enter to add, tick to finish. Private to you.
-import { computed, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import api from "@/api/api";
 import { toast } from "../ui/toast";
 
@@ -21,7 +21,6 @@ watch(() => props.initial, (v) => (items.value = [...v]));
 const overdue = (t: Todo) => !!t.due_date && t.due_date < today;
 const dueLabel = (d: string) =>
   d === today ? "Today" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(d + "T00:00:00"));
-const openCount = computed(() => items.value.length);
 
 async function add() {
   const value = text.value.trim();

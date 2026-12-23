@@ -153,7 +153,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
 
 <template>
   <Modal :open="open" :title="notice ? 'Edit notice' : 'New notice'" width="max-w-2xl" @close="emit('close')">
-    <form id="notice-form" class="grid gap-4" novalidate @submit.prevent="submit">
+    <form id="notice-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="submit">
       <p v-if="generalError" role="alert" class="rounded-lg border border-rust/30 bg-rust/5 px-3 py-2 text-sm text-rust">
         {{ generalError }}
       </p>
@@ -186,7 +186,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
         <p v-if="errors.body" id="nc-body-err" class="text-xs text-rust">{{ errors.body }}</p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="field">
           <label for="nc-cat" class="ledger-label">Category</label>
           <select id="nc-cat" v-model="form.category" class="input">
@@ -234,7 +234,7 @@ const generalError = computed(() => errors.value.detail ?? errors.value.non_fiel
         <p v-if="errors.department_id" id="nc-dept-err" class="text-xs text-rust">{{ errors.department_id }}</p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="field">
           <label for="nc-pub" class="ledger-label">Publish at (NPT)</label>
           <input id="nc-pub" v-model="form.publish_at" type="datetime-local" class="input" aria-describedby="nc-pub-hint" />

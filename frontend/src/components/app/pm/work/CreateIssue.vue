@@ -64,7 +64,7 @@ async function submit() {
 <template>
   <Modal :open="ws.creating.open" title="Create issue" width="max-w-2xl" @close="ws.creating.open = false">
     <form class="grid grid-cols-1 gap-4" @submit.prevent="submit">
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label class="field">
           <span class="ledger-label">Issue type</span>
           <span class="relative">
@@ -90,7 +90,7 @@ async function submit() {
         <span class="ledger-label">Description</span>
         <textarea v-model="form.description" class="input" rows="4" placeholder="Markdown supported" />
       </label>
-      <div class="grid gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label class="field">
           <span class="ledger-label">Assignee</span>
           <select v-model="form.assignee" class="input">
@@ -109,7 +109,7 @@ async function submit() {
           <input v-model="form.estimate" class="input" type="number" min="0" max="999" />
         </label>
       </div>
-      <div class="grid gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label v-if="!container" class="field">
           <span class="ledger-label">Sprint</span>
           <select v-model="form.sprint" class="input">

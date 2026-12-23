@@ -161,8 +161,8 @@ const dropLine = (lane: Lane, column: number, index: number) =>
           </select>
         </label>
         <div v-if="ws.activeSprint" class="flex rounded-lg border border-ink/15 p-0.5 text-xs" role="group" aria-label="Board scope">
-          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'sprint' ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="mode === 'sprint'" @click="mode = 'sprint'">Sprint</button>
-          <button type="button" class="rounded-full px-3 py-1" :class="mode === 'all' ? 'bg-ink text-paper' : 'text-ink/70'" :aria-pressed="mode === 'all'" @click="mode = 'all'">All issues</button>
+          <button type="button" class="rounded-md px-3 py-1" :class="mode === 'sprint' ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" :aria-pressed="mode === 'sprint'" @click="mode = 'sprint'">Sprint</button>
+          <button type="button" class="rounded-md px-3 py-1" :class="mode === 'all' ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70'" :aria-pressed="mode === 'all'" @click="mode = 'all'">All issues</button>
         </div>
       </div>
     </FilterBar>

@@ -43,7 +43,7 @@ const summary = computed(() => ({ up: props.domains.filter((d) => d.up).length, 
     </div>
 
     <ul class="panel divide-y divide-ink/10" aria-label="Sites">
-      <li v-for="d in sorted" :key="d.host" class="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
+      <li v-for="d in sorted" :key="d.host" class="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full border px-2 text-xs leading-5 font-medium" :class="TONE_CLASS[domainTone(d)]">{{ label(d) }}</span>

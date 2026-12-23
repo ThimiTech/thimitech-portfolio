@@ -75,7 +75,7 @@ const quickClass: Record<string, string> = {
   <section class="panel" aria-labelledby="sheet-title" :aria-busy="loading">
     <div class="panel-head flex-wrap gap-3">
       <div>
-        <h2 id="sheet-title" class="font-display text-base">Attendance sheet</h2>
+        <h2 id="sheet-title" class="text-base font-semibold">Attendance sheet</h2>
         <p class="mt-0.5 text-xs text-ink/65">
           <template v-if="data.can_edit">Click Present, Late or Absent to set a day. The pencil edits times and notes.</template>
           <template v-else>Read-only. HR admins can change days.</template>

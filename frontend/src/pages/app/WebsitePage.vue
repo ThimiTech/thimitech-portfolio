@@ -67,7 +67,7 @@ async function move(i: number, by: -1 | 1) {
 </script>
 
 <template>
-  <div class="grid gap-8">
+  <div class="grid grid-cols-1 gap-8">
     <PageHeader title="Website" description="Edit what visitors see on thimitech.com without touching code.">
       <template #actions>
         <a href="/" target="_blank" rel="noopener" class="btn-ghost">View the site</a>
@@ -77,7 +77,7 @@ async function move(i: number, by: -1 | 1) {
     <section aria-labelledby="web-services">
       <div class="mb-3 flex flex-wrap items-end gap-3">
         <div>
-          <h2 id="web-services" class="text-lg font-medium">Services</h2>
+          <h2 id="web-services" class="text-lg font-semibold">Services</h2>
           <p class="text-sm text-ink/70">Shown in the “Services” section, in this order.</p>
         </div>
         <span class="flex-1" />
@@ -102,7 +102,7 @@ async function move(i: number, by: -1 | 1) {
       </ol>
     </section>
 
-    <section aria-labelledby="web-more" class="grid gap-3 sm:grid-cols-2">
+    <section aria-labelledby="web-more" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <h2 id="web-more" class="sr-only">Other website content</h2>
       <RouterLink to="/app/organization" class="panel block p-5 hover:border-river/50">
         <p class="font-medium text-ink">Company profile, socials and founder's note</p>
@@ -123,7 +123,7 @@ async function move(i: number, by: -1 | 1) {
     </section>
 
     <Modal :open="open" :title="editing ? `Edit ${editing.title}` : 'Add service'" @close="open = false">
-      <form class="grid gap-4" @submit.prevent="save">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="save">
         <label class="field"><span class="ledger-label">Title</span><input v-model="form.title" class="input" required maxlength="200" /></label>
         <label class="field"><span class="ledger-label">Description</span><textarea v-model="form.description" class="input" rows="5" required /></label>
         <p v-if="error" role="alert" class="text-sm text-rust">{{ error }}</p>

@@ -71,7 +71,7 @@ const members = computed(() =>
 
     <div v-if="error" class="panel flex flex-col items-start gap-3 border-rust/25 p-5 sm:flex-row sm:items-center sm:justify-between" role="alert">
       <div>
-        <p class="font-display text-base">Couldn't read the team board</p>
+        <p class="text-base font-semibold">Couldn't read the team board</p>
         <p class="mt-0.5 text-sm text-ink/70">{{ error }}</p>
       </div>
       <button type="button" class="btn-ghost btn-sm" @click="load">Retry</button>
@@ -80,7 +80,7 @@ const members = computed(() =>
     <section v-else class="panel" aria-labelledby="team-title" :aria-busy="loading">
       <div class="panel-head flex-wrap">
         <div>
-          <h2 id="team-title" class="font-display text-base">{{ fmtDay(date, { weekday: "long", day: "numeric", month: "long" }) }}</h2>
+          <h2 id="team-title" class="text-base font-semibold">{{ fmtDay(date, { weekday: "long", day: "numeric", month: "long" }) }}</h2>
           <p v-if="data && data.day_kind !== 'working'" class="mt-0.5 text-xs text-sky">
             {{ data.day_kind === "holiday" ? data.holiday_name ?? "Holiday" : "Weekend" }}
           </p>
@@ -94,11 +94,11 @@ const members = computed(() =>
         </ul>
       </div>
 
-      <div v-if="loading && !data" class="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div v-if="loading && !data" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
         <div v-for="i in 6" :key="i" class="h-[92px] animate-pulse rounded-lg border border-ink/15 bg-panel/30" />
       </div>
       <EmptyState v-else-if="!members.length" title="No one on this sheet" hint="There are no team members to show for this date or department." />
-      <ul v-else class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3" :class="loading ? 'opacity-60' : ''">
+      <ul v-else class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3" :class="loading ? 'opacity-60' : ''">
         <li v-for="m in members" :key="m.user.id" class="rounded-lg border border-ink/10 bg-paper/50 p-4">
           <div class="flex items-start gap-3">
             <Avatar :name="m.user.full_name" :photo="m.user.photo" :size="38" />

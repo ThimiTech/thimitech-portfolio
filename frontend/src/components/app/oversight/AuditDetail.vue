@@ -16,7 +16,7 @@ defineEmits<{ close: []; trace: [id: string] }>()
       <p class="font-mono text-xs text-flag">
         {{ event.action.toUpperCase() }} · {{ event.target_model }} #{{ event.target_id }}
       </p>
-      <dl class="my-5 grid gap-4 text-sm sm:grid-cols-2">
+      <dl class="my-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
         <div>
           <dt class="ledger-label">Actor</dt>
           <dd class="mt-1">
@@ -46,7 +46,7 @@ defineEmits<{ close: []; trace: [id: string] }>()
       <p class="mb-4 text-xs text-ink/70">
         Sensitive values are redacted at capture. A redacted field records that a change occurred.
       </p>
-      <div class="overflow-x-auto">
+      <div class="relative overflow-x-auto">
         <table class="ledger-table">
           <thead>
             <tr>

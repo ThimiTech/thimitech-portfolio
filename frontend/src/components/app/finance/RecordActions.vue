@@ -131,7 +131,7 @@ function submitNote() {
             : 'Reject expense'
       "
       @close="actionDialog = ''"
-      ><form class="grid gap-4" @submit.prevent="submitNote">
+      ><form class="grid grid-cols-1 gap-4" @submit.prevent="submitNote">
         <p v-if="actionDialog === 'mark-paid'" class="text-sm text-ink/70">
           Record a payment already completed outside this workspace.
         </p>

@@ -43,8 +43,8 @@ onMounted(load)
 <template>
   <div :aria-busy="busy">
     <PageHeader
-      title="A view across Thimi Tech."
-      description="People, delivery, and resources. A working picture of the organization."
+      title="Monitoring"
+      description="People, projects and resources across the company."
       ><template #actions
         ><RouterLink class="btn-ghost" to="/app/audit">Audit trail</RouterLink
         ><button class="btn-ink" :disabled="busy" @click="load">
@@ -52,7 +52,7 @@ onMounted(load)
         </button></template
       ></PageHeader
     >
-    <div v-if="error" class="mb-6 border-l-2 border-rust bg-rust/5 p-4 text-sm" role="alert">
+    <div v-if="error" class="mb-6 rounded-lg bg-rust/10 p-4 text-sm" role="alert">
       {{ error
       }}<span v-if="data" class="mt-1 block">The last successful snapshot remains below.</span>
     </div>
@@ -61,22 +61,22 @@ onMounted(load)
     </p>
     <template v-if="data">
       <div
-        class="flex flex-wrap justify-between gap-2 border-t border-ink/15 pt-3 text-xs text-ink/70"
+        class="flex flex-wrap justify-between gap-2 text-xs text-ink/70"
       >
-        <p>Organization snapshot · {{ data.as_of }}</p>
+        <p>Snapshot of {{ data.as_of }}</p>
         <p>Updated {{ timestamp(data.generated_at) }} NPT</p>
       </div>
-      <dl class="grid grid-cols-2 gap-6 border-b border-ink/15 py-7 lg:grid-cols-4">
+      <dl class="panel mt-3 grid grid-cols-2 gap-6 px-5 py-5 lg:grid-cols-4">
         <div>
           <dt class="ledger-label">Active staff</dt>
-          <dd class="readout mt-3 text-4xl">{{ data.headcount.total }}</dd>
+          <dd class="readout mt-1 text-2xl font-semibold">{{ data.headcount.total }}</dd>
           <dd class="mt-2 text-xs text-ink/70">
             {{ data.headcount.joined_this_month }} joined this month
           </dd>
         </div>
         <div>
           <dt class="ledger-label">Attendance rate</dt>
-          <dd class="readout mt-3 text-4xl">
+          <dd class="readout mt-1 text-2xl font-semibold">
             {{ data.attendance.rate === null ? '—' : `${data.attendance.rate}%` }}
           </dd>
           <dd class="mt-2 text-xs text-ink/70">
@@ -86,7 +86,7 @@ onMounted(load)
         </div>
         <div>
           <dt class="ledger-label">Overdue tasks</dt>
-          <dd class="readout mt-3 text-4xl" :class="data.projects.overdue_tasks ? 'text-rust' : ''">
+          <dd class="readout mt-1 text-2xl font-semibold" :class="data.projects.overdue_tasks ? 'text-rust' : ''">
             {{ data.projects.overdue_tasks }}
           </dd>
           <dd class="mt-2 text-xs text-ink/70">
@@ -95,7 +95,7 @@ onMounted(load)
         </div>
         <div>
           <dt class="ledger-label">Paid leave remaining</dt>
-          <dd class="readout mt-3 text-4xl">
+          <dd class="readout mt-1 text-2xl font-semibold">
             {{ Number(data.leave.remaining_paid_days)
             }}<span class="ml-1 text-base text-ink/70">days</span>
           </dd>
@@ -103,11 +103,10 @@ onMounted(load)
         </div>
       </dl>
     </template>
-    <section class="mt-8" aria-labelledby="attendance-title">
+    <section class="panel mt-5 p-5" aria-labelledby="attendance-title">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="ledger-label">01 / People & presence</p>
-          <h2 id="attendance-title" class="mt-2 font-display text-xl">The attendance picture</h2>
+          <h2 id="attendance-title" class="panel-title">Attendance</h2>
         </div>
         <form class="flex flex-wrap items-end gap-3" @submit.prevent="load">
           <label class="field"
@@ -147,11 +146,11 @@ onMounted(load)
       >
     </section>
     <template v-if="data">
-      <div class="mt-8 grid gap-8 border-y border-ink/15 py-7 lg:grid-cols-2">
-        <section class="min-w-0" aria-labelledby="headcount-title">
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section class="panel min-w-0 p-5" aria-labelledby="headcount-title">
           <div class="flex justify-between gap-3">
-            <h2 id="headcount-title" class="font-display text-xl">Where the team sits</h2>
-            <RouterLink to="/app/people" class="text-xs underline underline-offset-4"
+            <h2 id="headcount-title" class="panel-title">Team by department</h2>
+            <RouterLink to="/app/people" class="panel-link"
               >People</RouterLink
             >
           </div>
@@ -161,9 +160,9 @@ onMounted(load)
                 <span>{{ d.name }}</span
                 ><span class="">{{ d.count }}</span>
               </div>
-              <div class="mt-2 h-1 bg-ink/10" aria-hidden="true">
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-panel" aria-hidden="true">
                 <div
-                  class="h-full bg-ink/65"
+                  class="h-full bg-river"
                   :style="{
                     width: `${data.headcount.total ? (d.count / data.headcount.total) * 100 : 0}%`,
                   }"
@@ -181,12 +180,12 @@ onMounted(load)
             >
           </p>
         </section>
-        <section class="min-w-0" aria-labelledby="leave-title">
+        <section class="panel min-w-0 p-5" aria-labelledby="leave-title">
           <div class="flex justify-between gap-3">
-            <h2 id="leave-title" class="font-display text-xl">
-              Leave exposure · {{ data.leave.year }}
+            <h2 id="leave-title" class="panel-title">
+              Leave owed in {{ data.leave.year }}
             </h2>
-            <RouterLink to="/app/leave" class="text-xs underline underline-offset-4"
+            <RouterLink to="/app/leave" class="panel-link"
               >Leave</RouterLink
             >
           </div>
@@ -194,7 +193,7 @@ onMounted(load)
             {{ data.leave.pending_requests }} pending requests ·
             {{ Number(data.leave.pending_paid_days) }} paid days requested this year
           </p>
-          <div class="mt-4 overflow-x-auto">
+          <div class="relative mt-4 overflow-x-auto">
             <table class="ledger-table">
               <thead>
                 <tr>
@@ -223,11 +222,10 @@ onMounted(load)
           </p>
         </section>
       </div>
-      <section class="mt-8" aria-labelledby="projects-title">
+      <section class="panel mt-5 p-5" aria-labelledby="projects-title">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="ledger-label">02 / Delivery</p>
-            <h2 id="projects-title" class="mt-2 font-display text-xl">Project health</h2>
+            <h2 id="projects-title" class="panel-title">Project health</h2>
           </div>
           <p class="text-xs text-ink/70">
             {{ data.projects.total_tasks }} tasks · {{ data.projects.unassigned_tasks }} unfinished
@@ -240,13 +238,12 @@ onMounted(load)
           Complete: every task is done. Unplanned: no tasks yet.
         </p>
       </section>
-      <section class="mt-8 border-t border-ink/15 pt-7" aria-labelledby="finance-title">
+      <section class="panel mt-5 p-5" aria-labelledby="finance-title">
         <div class="flex justify-between gap-3">
           <div>
-            <p class="ledger-label">03 / Resources</p>
-            <h2 id="finance-title" class="mt-2 font-display text-xl">Finance, by currency</h2>
+            <h2 id="finance-title" class="panel-title">Finance, by currency</h2>
           </div>
-          <RouterLink to="/app/finance" class="self-end text-xs underline underline-offset-4"
+          <RouterLink to="/app/finance" class="self-end panel-link"
             >Finance</RouterLink
           >
         </div>
@@ -254,7 +251,7 @@ onMounted(load)
           All recorded periods. Currencies are kept separate. Approved expenses include paid claims;
           outstanding invoices are issued and unpaid.
         </p>
-        <div class="mt-5 overflow-x-auto">
+        <div class="relative mt-5 overflow-x-auto">
           <table class="ledger-table">
             <thead>
               <tr>
@@ -282,11 +279,11 @@ onMounted(load)
           {{ data.finance.submitted_expenses }} expenses awaiting a decision
         </p>
       </section>
-      <div class="mt-8 grid gap-8 border-t border-ink/15 pt-7 lg:grid-cols-2">
-        <section class="min-w-0" aria-labelledby="inventory-title">
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section class="panel min-w-0 p-5" aria-labelledby="inventory-title">
           <div class="flex justify-between gap-3">
-            <h2 id="inventory-title" class="font-display text-xl">Equipment in circulation</h2>
-            <RouterLink to="/app/inventory" class="text-xs underline underline-offset-4"
+            <h2 id="inventory-title" class="panel-title">Equipment</h2>
+            <RouterLink to="/app/inventory" class="panel-link"
               >Inventory</RouterLink
             >
           </div>
@@ -303,14 +300,14 @@ onMounted(load)
               :key="s"
             >
               <dt class="ledger-label">{{ s === 'overdue' ? 'Overdue returns' : s }}</dt>
-              <dd class="readout mt-2 text-2xl">{{ data.inventory[s] }}</dd>
+              <dd class="readout mt-1 text-xl font-semibold">{{ data.inventory[s] }}</dd>
             </div>
           </dl>
         </section>
-        <section class="min-w-0" aria-labelledby="audit-title">
+        <section class="panel min-w-0 p-5" aria-labelledby="audit-title">
           <div class="flex justify-between gap-3">
-            <h2 id="audit-title" class="font-display text-xl">Recent changes</h2>
-            <RouterLink to="/app/audit" class="text-xs underline underline-offset-4"
+            <h2 id="audit-title" class="panel-title">Recent changes</h2>
+            <RouterLink to="/app/audit" class="panel-link"
               >Audit trail</RouterLink
             >
           </div>

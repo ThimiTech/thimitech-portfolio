@@ -31,7 +31,7 @@ onMounted(load);
 // ── Editor ─────────────────────────────────────────────
 const editing = ref<LeaveType | null>(null);
 const editorOpen = ref(false);
-const blank = { name: "", code: "", annual_quota: 0, is_paid: true, color: "#7a6a52", is_active: true };
+const blank = { name: "", code: "", annual_quota: 0, is_paid: true, color: "#36508a", is_active: true };
 const form = reactive({ ...blank });
 const errors = ref<Record<string, string>>({});
 const saving = ref(false);
@@ -40,7 +40,7 @@ const codeTouched = ref(false);
 function openEditor(t: LeaveType | null) {
   editing.value = t;
   Object.assign(form, t
-    ? { name: t.name, code: t.code, annual_quota: t.annual_quota, is_paid: t.is_paid, color: t.color || "#7a6a52", is_active: t.is_active }
+    ? { name: t.name, code: t.code, annual_quota: t.annual_quota, is_paid: t.is_paid, color: t.color || "#36508a", is_active: t.is_active }
     : blank);
   codeTouched.value = !!t;
   errors.value = {};
@@ -110,7 +110,7 @@ async function reactivate(t: LeaveType) {
   <section class="panel" aria-labelledby="types-heading">
     <div class="panel-head">
       <div>
-        <h2 id="types-heading" class="font-display text-lg font-medium">Leave types</h2>
+        <h2 id="types-heading" class="text-lg font-semibold">Leave types</h2>
         <p class="text-xs text-ink/65">Quota 0 means no fixed allowance — no balance check applies.</p>
       </div>
       <button class="btn-ink btn-sm" @click="openEditor(null)">New type</button>
@@ -125,9 +125,9 @@ async function reactivate(t: LeaveType) {
       <p class="text-sm text-rust">{{ error }}</p>
       <button class="btn-ghost btn-sm" @click="load">Retry</button>
     </div>
-    <EmptyState v-else-if="!types.length" title="No leave types yet" hint="Create the first one — Annual, Sick, Casual…" />
+    <EmptyState v-else-if="!types.length" title="No leave types yet" hint="Create the first one, such as Annual, Sick or Casual." />
 
-    <div v-else class="overflow-x-auto">
+    <div v-else class="relative overflow-x-auto">
       <table class="ledger-table min-w-[620px]">
         <caption class="sr-only">Leave types</caption>
         <thead>
@@ -144,7 +144,7 @@ async function reactivate(t: LeaveType) {
           <tr v-for="t in types" :key="t.id" :class="t.is_active ? '' : 'text-ink/65'">
             <td>
               <span class="flex items-center gap-2">
-                <span class="h-2.5 w-2.5 rounded-full border border-ink/10" :style="{ background: t.color || '#7a6a52' }" aria-hidden="true" />
+                <span class="h-2.5 w-2.5 rounded-full border border-ink/10" :style="{ background: t.color || '#36508a' }" aria-hidden="true" />
                 {{ t.name }}
               </span>
             </td>
@@ -163,9 +163,9 @@ async function reactivate(t: LeaveType) {
     </div>
 
     <Modal :open="editorOpen" :title="editing ? `Edit ${editing.name}` : 'New leave type'" @close="editorOpen = false">
-      <form id="leave-type-form" class="grid gap-4" novalidate @submit.prevent="save">
+      <form id="leave-type-form" class="grid grid-cols-1 gap-4" novalidate @submit.prevent="save">
         <p v-if="errors.non_field_errors" class="rounded-lg border border-rust/30 bg-rust/5 px-3 py-2 text-sm text-rust" role="alert">{{ errors.non_field_errors }}</p>
-        <div class="grid gap-4 sm:grid-cols-[1fr_140px]">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_140px]">
           <div class="field">
             <label for="lt-name" class="ledger-label">Name</label>
             <input id="lt-name" v-model="form.name" class="input" required maxlength="80" @input="onName" />
@@ -177,7 +177,7 @@ async function reactivate(t: LeaveType) {
             <p v-if="errors.code" class="text-xs text-rust">{{ errors.code }}</p>
           </div>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="field">
             <label for="lt-quota" class="ledger-label">Annual quota (days)</label>
             <input id="lt-quota" v-model.number="form.annual_quota" type="number" min="0" step="0.5" class="input readout" aria-describedby="lt-quota-hint" />

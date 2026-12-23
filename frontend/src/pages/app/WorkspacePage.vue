@@ -57,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="grid gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
     <!-- project sidebar -->
     <aside class="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto" aria-label="Project navigation">
       <RouterLink :to="profile" class="mb-4 flex min-w-0 items-center gap-3 rounded-lg p-1.5 hover:bg-panel/70">
@@ -115,7 +115,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
     <section class="min-w-0">
       <div v-if="view !== 'item'" class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
-          <h1 class="font-display text-[26px] leading-tight font-medium tracking-tight">
+          <h1 class="text-[26px] leading-tight font-semibold tracking-tight">
             {{ view === 'board' && ws.activeSprint ? `${ws.project?.key} · ${ws.activeSprint.name}` : current?.label }}
           </h1>
         </div>

@@ -21,7 +21,7 @@ const done = computed(() => props.task.status === 'done')
 </script>
 <template>
   <div
-    class="group flex min-w-0 items-center gap-2.5 py-2 pr-3 text-sm"
+    class="group @container flex min-w-0 items-center gap-2.5 py-2 pr-3 text-sm"
     :style="{ paddingLeft: `${0.75 + depth * 1.5}rem` }"
     @click="ws.go(task)"
   >
@@ -38,7 +38,7 @@ const done = computed(() => props.task.status === 'done')
       {{ task.title }}
     </RouterLink>
     <span v-if="ws.blocked(task)" class="shrink-0 text-xs font-medium text-rust" :title="task.blocker || 'Blocked by another issue'">⚠ Blocked</span>
-    <ParentChip v-if="parent" :item="parent" class="hidden sm:inline-flex" />
+    <span v-if="parent" class="hidden min-w-0 shrink-0 @lg:inline-flex"><ParentChip :item="parent" /></span>
     <span v-if="showDue && task.due_date" class="hidden shrink-0 text-xs md:inline" :class="isOverdue(task) ? 'text-rust' : 'text-ink/65'">{{ dateLabel(task.due_date) }}</span>
     <span v-if="(task.comment_count || 0) > 0" class="hidden shrink-0 items-center gap-0.5 text-xs text-ink/65 md:inline-flex" :title="`${task.comment_count} comments`">
       <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" /></svg>{{ task.comment_count }}

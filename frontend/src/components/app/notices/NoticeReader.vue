@@ -57,13 +57,13 @@ async function remove() {
 
 <template>
   <Modal :open="!!notice" :title="notice?.title ?? 'Notice'" width="max-w-2xl" @close="emit('close')">
-    <article v-if="notice" class="grid gap-5">
+    <article v-if="notice" class="grid grid-cols-1 gap-5">
       <div class="flex flex-wrap items-center gap-2">
         <StatusPill :status="notice.category" :label="CATEGORY_LABEL[notice.category]" />
         <StatusPill v-if="notice.status !== 'published'" :status="notice.status" />
-        <span v-if="notice.pinned" class="text-xs text-flag">⚑ Pinned</span>
+        <span v-if="notice.pinned" class="text-xs text-flag">Pinned</span>
         <span class="text-xs text-ink/65">
-          {{ notice.department ? `⌖ ${notice.department.name}` : "All staff" }}
+          {{ notice.department ? `${notice.department.name}` : "All staff" }}
         </span>
       </div>
 

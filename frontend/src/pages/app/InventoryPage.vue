@@ -121,7 +121,7 @@ onMounted(() => load(true))
       </template>
     </PageHeader>
 
-    <dl v-if="summary" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <dl v-if="summary" class="stat-strip mb-6">
       <div
         v-for="s in [
           { label: 'Total assets', value: summary.total },
@@ -130,10 +130,9 @@ onMounted(() => load(true))
           { label: 'Overdue returns', value: summary.overdue },
         ]"
         :key="s.label"
-        class="panel p-4"
       >
-        <dt class="ledger-label">{{ s.label }}</dt>
-        <dd class="readout mt-1 font-display text-[28px]" :class="s.label === 'Overdue returns' && s.value ? 'text-flag' : ''">{{ s.value }}</dd>
+        <dt>{{ s.label }}</dt>
+        <dd :class="s.label === 'Overdue returns' && s.value ? 'text-rust' : ''">{{ s.value }}</dd>
       </div>
     </dl>
 
@@ -240,7 +239,7 @@ onMounted(() => load(true))
           <template v-if="historyAsset" #toolbar>
             <span class="inline-flex items-center gap-2 rounded-full border border-ink/15 px-3 py-1 text-sm">
               Only {{ historyAsset.tag }} · {{ historyAsset.name }}
-              <button type="button" class="rounded text-ink/65 hover:text-ink" :aria-label="'Show all assets, not just ' + historyAsset.tag" @click="historyAsset = null">✕</button>
+              <button type="button" class="rounded text-ink/65 hover:text-ink" :aria-label="'Show all assets, not just ' + historyAsset.tag" @click="historyAsset = null"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
             </span>
           </template>
           <template #cell-asset_tag="{ row }">

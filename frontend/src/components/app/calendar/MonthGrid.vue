@@ -119,12 +119,11 @@ async function onKey(e: KeyboardEvent, index: number) {
         <span
           v-for="h in c.holidays"
           :key="itemKey(h)"
-          class="-mx-1 block truncate border-l-2 px-1.5 py-0.5 text-xs leading-tight text-rust sm:-mx-1.5"
-          :class="h.meta.is_optional ? 'border-rust/60 bg-rust/[0.05]' : 'border-rust bg-rust/10'"
+          class="block truncate rounded px-1.5 py-0.5 text-xs leading-tight text-rust"
+          :class="h.meta.is_optional ? 'border border-rust/40' : 'bg-rust/10 font-semibold'"
           :title="h.title"
         >
-          <span class="text-xs">{{ h.meta.is_optional ?"OPT" :"HOL" }}</span>
-          <span class="hidden sm:inline"> {{ h.title }}</span>
+          {{ h.title }}
         </span>
 
         <!-- Other items: chips on ≥sm, dots on phones -->
@@ -134,9 +133,8 @@ async function onKey(e: KeyboardEvent, index: number) {
             :key="itemKey(it)"
             class="block truncate rounded border px-1 py-px text-xs leading-tight"
             :class="KIND[it.kind].chip"
-            :title="it.title"
+            :title="`${KIND[it.kind].label}: ${it.title}`"
           >
-            <span class="text-xs opacity-80">{{ KIND[it.kind].prefix }}</span>
             {{ it.title }}
           </span>
           <span v-if="c.others.length > MAX_CHIPS" class="text-xs text-ink/65">

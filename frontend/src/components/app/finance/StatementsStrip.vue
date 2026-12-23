@@ -67,7 +67,7 @@ async function save() {
   </Modal>
 
   <Modal :open="!!viewing" :title="viewing ? `Statement ${dateLabel(viewing.start)} – ${dateLabel(viewing.end)}` : ''" @close="viewing = null">
-    <div v-if="viewing" class="grid gap-4 text-sm">
+    <div v-if="viewing" class="grid grid-cols-1 gap-4 text-sm">
       <table class="ledger-table">
         <thead><tr><th /><th class="text-right">Bank says</th><th class="text-right">Books say</th></tr></thead>
         <tbody>

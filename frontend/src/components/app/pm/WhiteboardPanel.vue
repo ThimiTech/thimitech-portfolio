@@ -378,7 +378,7 @@ const sel = computed(() => byId(selected.value))
 
     <div v-if="!board" class="panel grid place-items-center p-14 text-center text-sm text-ink/70">
       <div>
-        <p class="font-display text-lg text-ink">A blank wall for ideas</p>
+        <p class="text-lg text-ink font-semibold">A blank wall for ideas</p>
         <p class="mt-1">Sketch flows, cluster sticky notes, map architecture — together.</p>
         <button v-if="project.my_role !== 'viewer'" class="btn-primary mt-5" @click="newBoard">Create a whiteboard</button>
       </div>
@@ -390,7 +390,7 @@ const sel = computed(() => byId(selected.value))
           v-for="t in TOOLS"
           :key="t.id"
           class="grid h-9 w-9 place-items-center rounded-lg"
-          :class="tool === t.id ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'"
+          :class="tool === t.id ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'"
           :aria-pressed="tool === t.id"
           :title="`${t.label} (${t.key.toUpperCase()})`"
           :aria-label="t.label"
@@ -471,7 +471,7 @@ const sel = computed(() => byId(selected.value))
               <div
                 xmlns="http://www.w3.org/1999/xhtml"
                 class="flex h-full w-full overflow-hidden whitespace-pre-wrap break-words"
-                :class="el.type === 'text' ? 'items-start p-1 text-lg font-medium' : 'items-center justify-center p-3 text-center text-sm'"
+                :class="el.type === 'text' ? 'items-start p-1 text-lg font-semibold' : 'items-center justify-center p-3 text-center text-sm'"
                 :style="{ color: el.type === 'text' ? el.color : ink(el.color), fontFamily: el.type === 'sticky' ? 'inherit' : undefined }"
               >
                 {{ el.text }}

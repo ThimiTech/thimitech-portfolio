@@ -89,7 +89,7 @@ onBeforeUnmount(() => { document.removeEventListener("keydown", onKey); if (prop
         :class="width"
       >
         <div class="panel-head sticky top-0 z-10 bg-sheet">
-          <h2 class="font-display text-lg font-medium">{{ title }}</h2>
+          <h2 class="text-lg font-semibold">{{ title }}</h2>
           <button
             data-close
             class="rounded-md p-1 text-ink/65 hover:bg-panel hover:text-ink"

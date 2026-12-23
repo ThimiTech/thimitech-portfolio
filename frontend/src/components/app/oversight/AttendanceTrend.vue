@@ -3,11 +3,11 @@ import { computed } from 'vue'
 import type { AttendanceDay } from './oversight'
 const props = defineProps<{ days: AttendanceDay[] }>()
 const series = [
-  { key: 'present', name: 'Present', color: '#385e4b' },
-  { key: 'late', name: 'Late', color: '#9c7129' },
-  { key: 'absent', name: 'Absent', color: '#b04d38' },
-  { key: 'on_leave', name: 'On leave', color: '#6b7280' },
-  { key: 'not_checked_in', name: 'Not checked in', color: '#d7d4cc' },
+  { key: 'present', name: 'Present', color: 'var(--color-moss)' },
+  { key: 'late', name: 'Late', color: 'var(--color-contour)' },
+  { key: 'absent', name: 'Absent', color: 'var(--color-rust)' },
+  { key: 'on_leave', name: 'On leave', color: 'var(--color-sky)' },
+  { key: 'not_checked_in', name: 'Not checked in', color: 'color-mix(in oklab, var(--color-ink) 18%, transparent)' },
 ] as const
 const max = computed(() =>
   Math.max(1, ...props.days.map((d) => series.reduce((sum, s) => sum + d[s.key], 0))),
@@ -51,17 +51,17 @@ const bars = computed(() =>
           :y="s.y"
           :width="Math.max(1, 728 / bars.length - 3)"
           :height="s.height"
-          :fill="s.color"
+          :style="{ fill: s.color }"
         />
       </g>
-      <g fill="currentColor" class="text-xs text-ink/70">
+      <g fill="currentColor"  class="text-xs text-ink/70">
         <text x="16" y="179">{{ days[0]?.date }}</text>
         <text x="744" y="179" text-anchor="end">{{ days[days.length - 1]?.date }}</text>
       </g>
     </svg>
     <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink/70" aria-label="Chart legend">
       <li v-for="s in series" :key="s.key" class="flex items-center gap-2">
-        <span class="h-2 w-2" :style="{ background: s.color }" aria-hidden="true" />{{ s.name }}
+        <span class="h-2 w-2 rounded-full" :style="{ background: s.color }" aria-hidden="true" />{{ s.name }}
       </li>
     </ul>
   </figure>
@@ -69,7 +69,7 @@ const bars = computed(() =>
     <summary class="cursor-pointer text-sm underline underline-offset-4">
       Daily register · {{ days.length }} days
     </summary>
-    <div class="mt-4 overflow-x-auto">
+    <div class="relative mt-4 overflow-x-auto">
       <table class="ledger-table">
         <caption class="sr-only">
           Daily attendance counts

@@ -63,7 +63,7 @@ async function onCancel(r: LeaveRequest) {
 <template>
   <section class="panel" aria-labelledby="team-heading">
     <div class="panel-head flex-wrap">
-      <h2 id="team-heading" class="font-display text-lg font-medium">Team ledger</h2>
+      <h2 id="team-heading" class="text-lg font-semibold">Team ledger</h2>
       <div class="flex flex-wrap items-end gap-2">
         <div class="field">
           <label for="team-year" class="ledger-label">Year</label>

@@ -74,7 +74,7 @@ function bars(values: number[]) {
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex gap-1" role="group" aria-label="Time range">
         <button v-for="r in RANGES" :key="r.h" type="button" class="rounded-full px-2.5 py-1 text-xs" :aria-pressed="hours === r.h"
-          :class="hours === r.h ? 'bg-ink text-paper' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
+          :class="hours === r.h ? 'bg-flag/12 font-semibold text-flag' : 'text-ink/70 hover:bg-panel'" @click="hours = r.h">{{ r.label }}</button>
       </div>
       <label class="flex items-center gap-2 text-xs text-ink/70">
         <span class="sr-only sm:not-sr-only">Service</span>
@@ -103,10 +103,10 @@ function bars(values: number[]) {
             </h2>
             <span class="text-xs text-ink/65">from {{ count(data.scanned) }} journal lines<template v-if="data.truncated"> (the newest only: narrow the range or pick a service for more)</template></span>
           </div>
-          <div class="panel-body grid gap-4">
+          <div class="panel-body grid grid-cols-1 gap-4">
             <div v-if="data.units.length" class="flex flex-wrap gap-2" role="group" aria-label="Errors per service">
               <button v-for="u in data.units" :key="u.unit" type="button" class="rounded-full border px-2.5 py-0.5 text-xs"
-                :class="unit === u.unit ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/70 hover:bg-panel'" :aria-pressed="unit === u.unit"
+                :class="unit === u.unit ? 'border-flag bg-flag/10 font-semibold text-flag' : 'border-ink/15 text-ink/70 hover:bg-panel'" :aria-pressed="unit === u.unit"
                 @click="unit = unit === u.unit ? '' : u.unit">
                 <span class="font-mono">{{ u.unit }}</span><span v-if="u.project" class="opacity-60"> · {{ u.project }}</span>
                 <span class="readout ml-1 font-semibold">{{ count(u.count) }}</span>
@@ -122,7 +122,7 @@ function bars(values: number[]) {
           <ul class="divide-y divide-ink/10">
             <li v-for="g in groups" :key="`${g.unit}|${g.key}`">
               <details class="group">
-                <summary class="grid cursor-pointer gap-1 px-4 py-2.5 hover:bg-panel/50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:px-5">
+                <summary class="grid grid-cols-1 cursor-pointer gap-1 px-4 py-2.5 hover:bg-panel/50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:px-5">
                   <span class="flex items-center gap-2">
                     <span class="readout min-w-10 rounded-full bg-ink/[0.06] px-2 text-center text-xs font-semibold text-ink">×{{ count(g.count) }}</span>
                     <span class="rounded-full border px-2 text-xs leading-5" :class="level(g).cls">{{ level(g).label }}</span>

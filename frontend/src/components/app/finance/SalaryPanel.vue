@@ -59,7 +59,7 @@ async function save() {
 <template>
   <section>
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-lg font-medium">Salary structures</h2>
+      <h2 class="text-lg font-semibold">Salary structures</h2>
       <button class="btn-ink" @click="edit()">+ Add structure</button>
     </div>
     <p v-if="!salaries.length" class="panel p-8 text-sm text-ink/70">
@@ -105,7 +105,7 @@ async function save() {
       :open="open"
       :title="editing ? 'Edit salary structure' : 'New salary structure'"
       @close="open = false"
-      ><form class="grid gap-4" @submit.prevent="save">
+      ><form class="grid grid-cols-1 gap-4" @submit.prevent="save">
         <label class="field"
           ><span class="ledger-label">Employee</span
           ><select v-model="form.employee" class="input" required :disabled="!!editing">

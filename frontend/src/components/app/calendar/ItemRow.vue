@@ -30,7 +30,7 @@ const person = computed(() => ("user" in props.item.meta ? props.item.meta.user 
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span class="rounded border px-1 text-xs" :class="k.chip">
-          <span aria-hidden="true">{{ k.prefix }}</span><span class="sr-only">{{ k.label }}</span>
+          {{ k.label }}
         </span>
         <span class="readout text-xs text-ink/65">{{ when }}</span>
       </div>

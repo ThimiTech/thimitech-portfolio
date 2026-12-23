@@ -2,14 +2,13 @@
 import { RouterLink } from "vue-router";
 import type { InfoRow } from "./org";
 
-defineProps<{ title: string; refCode?: string; rows?: InfoRow[] }>();
+defineProps<{ title: string; rows?: InfoRow[] }>();
 </script>
 
 <template>
   <section class="panel">
     <div class="panel-head">
-      <h2 class="font-display text-base font-medium text-ink">{{ title }}</h2>
-      <span v-if="refCode" class="readout text-xs text-ink/65">{{ refCode }}</span>
+      <h2 class="text-base font-semibold">{{ title }}</h2>
     </div>
     <div class="panel-body">
       <dl v-if="rows" class="grid gap-x-6 gap-y-3.5">

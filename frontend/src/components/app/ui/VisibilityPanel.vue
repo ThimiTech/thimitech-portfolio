@@ -69,7 +69,7 @@ const pickable = (l: Level) => !!data.value?.can_edit && l <= data.value.max_lev
 </script>
 
 <template>
-  <div class="grid gap-5">
+  <div class="grid grid-cols-1 gap-5">
     <div v-if="loading" class="h-48 rounded-lg bg-panel/70 motion-safe:animate-pulse" aria-busy="true" />
     <p v-else-if="error" role="alert" class="text-sm text-rust">{{ error }} <button type="button" class="underline" @click="load">Retry</button></p>
     <template v-else-if="data">

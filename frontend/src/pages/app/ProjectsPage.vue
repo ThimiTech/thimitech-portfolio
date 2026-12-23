@@ -81,7 +81,7 @@ onMounted(load)
     </PageHeader>
     <dl
       v-if="summary"
-      class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+      class="stat-strip mb-6"
     >
       <div
         v-for="stat in [
@@ -91,10 +91,9 @@ onMounted(load)
           { label: 'Overdue tasks', value: summary.overdue },
         ]"
         :key="stat.label"
-        class="panel p-4"
       >
-        <dt class="ledger-label">{{ stat.label }}</dt>
-        <dd class="readout mt-1 font-display text-[28px]">{{ stat.value }}</dd>
+        <dt>{{ stat.label }}</dt>
+        <dd>{{ stat.value }}</dd>
       </div>
     </dl>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -111,7 +110,7 @@ onMounted(load)
       v-if="loading"
       aria-busy="true"
       aria-label="Loading projects"
-      class="grid gap-5 md:grid-cols-2"
+      class="grid grid-cols-1 gap-5 md:grid-cols-2"
     >
       <div v-for="i in 4" :key="i" class="h-48 rounded-xl bg-panel/70 motion-safe:animate-pulse" />
     </div>
@@ -125,7 +124,7 @@ onMounted(load)
         <button v-else-if="hasRole('manager') && !showArchived" class="btn-primary btn-sm" @click="modal = true">New project</button>
       </EmptyState>
     </div>
-    <div v-else class="grid gap-5 md:grid-cols-2">
+    <div v-else class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div v-for="p in filtered" :key="p.id" class="relative">
       <RouterLink
         :to="`/app/projects/${p.id}`"
@@ -165,7 +164,7 @@ onMounted(load)
       </div>
     </div>
     <Modal :open="modal" title="Create project" @close="modal = false">
-      <form class="grid gap-4" @submit.prevent="create">
+      <form class="grid grid-cols-1 gap-4" @submit.prevent="create">
         <label class="field"
           ><span class="ledger-label">Project name</span
           ><input v-model="form.name" class="input" required maxlength="200"

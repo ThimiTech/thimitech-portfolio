@@ -195,14 +195,14 @@ onBeforeUnmount(() => {
 
       <div v-else ref="scroller" class="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite" @click="onClick">
         <div v-if="!chat?.messages?.length" class="pt-6 text-center">
-          <p class="font-display text-lg text-ink">How can I help?</p>
+          <p class="text-lg text-ink font-semibold">How can I help?</p>
           <p class="mx-auto mt-1 max-w-xs text-xs text-ink/65">I look things up in the workspace with your access: leave, attendance, projects, people, notices and more.</p>
           <div class="mt-4 flex flex-col gap-2">
             <button v-for="s in SUGGESTIONS" :key="s" type="button" class="rounded-xl border border-ink/10 px-3 py-2 text-left text-sm text-ink/75 hover:border-river/50 hover:text-ink" @click="send(s)">{{ s }}</button>
           </div>
         </div>
         <template v-for="m in chat?.messages ?? []" :key="m.id">
-          <div v-if="m.role === 'user'" class="ml-10 rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm whitespace-pre-wrap text-paper">{{ m.text }}</div>
+          <div v-if="m.role === 'user'" class="ml-10 rounded-2xl rounded-br-md bg-flag px-3.5 py-2 text-sm whitespace-pre-wrap text-on-accent">{{ m.text }}</div>
           <div v-else class="mr-6">
             <p v-if="m.tools.length" class="mb-1 text-xs text-ink/65">
               Looked up {{ [...new Set(m.tools)].map((t) => t.replace(/_/g, " ")).join(", ") }}
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
 
     <button
       type="button"
-      class="relative grid h-14 w-14 place-items-center rounded-full bg-ink text-paper shadow-xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-flag/40"
+      class="relative grid h-12 w-12 place-items-center rounded-full bg-flag text-on-accent shadow-lg transition-colors hover:bg-flag/88 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-flag/40"
       :aria-expanded="open"
       aria-controls="ai-chat"
       :aria-label="open ? 'Close Claude' : 'Ask Claude'"

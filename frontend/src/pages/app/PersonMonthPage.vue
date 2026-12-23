@@ -79,7 +79,7 @@ watch(data, (d) => (pageTitle.value = d ? `${d.user.full_name} · ${fmtMonth(d.m
       <div v-else-if="loading && !data" class="space-y-2">
         <div v-for="i in 8" :key="i" class="h-9 animate-pulse rounded border border-ink/10 bg-panel/30" />
       </div>
-      <div v-else-if="data" class="grid items-start gap-6" :class="showPay ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''">
+      <div v-else-if="data" class="grid grid-cols-1 items-start gap-6" :class="showPay ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''">
         <PersonSheet class="min-w-0" :data="data" :loading="loading" @changed="changed" />
         <div v-if="showPay" class="lg:sticky lg:top-20">
           <MonthPay :employee="data.user.id" :name="data.user.full_name" :period="`${data.month}-01`" :refresh-key="payKey" />

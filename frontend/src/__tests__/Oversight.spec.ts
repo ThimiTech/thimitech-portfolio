@@ -56,7 +56,7 @@ describe('Audit ledger', () => {
     })
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Next →')!
+      .find((b) => b.text() === 'Next')!
       .trigger('click')
     await flushPromises()
     expect(api.get).toHaveBeenLastCalledWith('audit/events/', {
@@ -111,7 +111,7 @@ describe('Audit ledger', () => {
     expect(
       wrapper
         .findAll('button')
-        .find((b) => b.text() === 'Next →')!
+        .find((b) => b.text() === 'Next')!
         .attributes('disabled'),
     ).toBeDefined()
     wrapper.unmount()

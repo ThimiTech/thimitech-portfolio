@@ -252,7 +252,7 @@ onMounted(loadStatus);
       </EmptyState>
     </div>
 
-    <div v-else class="grid gap-4 lg:grid-cols-[200px_minmax(0,380px)_minmax(0,1fr)]">
+    <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-[200px_minmax(0,380px)_minmax(0,1fr)]">
       <!-- Folders -->
       <nav aria-label="Mail folders" class="panel h-fit p-2" :class="{ 'hidden lg:block': open || reading }">
         <ul class="flex gap-1 overflow-x-auto lg:flex-col">
@@ -316,7 +316,7 @@ onMounted(loadStatus);
         <EmptyState v-else-if="!open" title="No message selected" hint="Pick a message from the list to read it here." />
         <template v-else>
           <button type="button" class="mb-3 text-sm text-river hover:text-flag lg:hidden" @click="closeReader">Back to {{ folder ? folderLabel(folder) : "messages" }}</button>
-          <h2 class="font-display text-xl leading-snug font-medium break-words text-ink">{{ open.subject || "(no subject)" }}</h2>
+          <h2 class="text-xl leading-snug font-semibold break-words text-ink">{{ open.subject || "(no subject)" }}</h2>
           <dl class="mt-3 grid gap-1 text-sm">
             <div class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">From</dt><dd class="min-w-0 break-words">{{ open.from }}</dd></div>
             <div v-if="open.to" class="flex gap-2"><dt class="w-10 shrink-0 text-ink/65">To</dt><dd class="min-w-0 break-words">{{ open.to }}</dd></div>

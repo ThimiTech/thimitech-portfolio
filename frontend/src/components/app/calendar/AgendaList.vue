@@ -23,7 +23,7 @@ const groups = computed(() => {
   <ol v-else class="divide-y divide-ink/15">
     <li v-for="g in groups" :key="g.date" class="grid grid-cols-[64px_minmax(0,1fr)] gap-3 px-4 py-2 sm:grid-cols-[96px_minmax(0,1fr)] sm:px-5">
       <div class="pt-3">
-        <p class="font-display text-[28px] leading-none" :class="g.date === today ? 'text-flag' : 'text-ink'">
+        <p class="text-[28px] leading-none font-semibold" :class="g.date === today ? 'text-flag' : 'text-ink'">
           {{ Number(g.date.slice(8)) }}
         </p>
         <p class="ledger-label mt-1" :class="weekend.includes(weekdayOf(g.date)) ? '!text-rust/70' : ''">

@@ -17,7 +17,7 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
     <div class="flex items-start gap-3">
       <Avatar :name="person.full_name || person.email" :photo="person.photo" :size="48" />
       <div class="min-w-0 flex-1">
-        <h3 class="truncate font-display text-[17px] leading-snug text-ink">
+        <h3 class="truncate text-base leading-snug font-semibold text-ink">
           <RouterLink
             :to="{ name: 'app-person', params: { id: person.id } }"
             class="outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-flag/40"
@@ -27,7 +27,7 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
         </h3>
         <p class="truncate text-sm text-ink/70">{{ person.designation || (person.role === "guest" ? "Applicant" : "—") }}</p>
         <p class="mt-0.5 truncate text-xs text-ink/65">
-          <span aria-hidden="true">⌖ </span>{{ person.department?.name ?? "Unassigned" }}
+          {{ person.department?.name ?? "Unassigned" }}
         </p>
       </div>
     </div>
@@ -42,7 +42,7 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
     <div class="mt-4 flex flex-wrap items-center gap-1.5 border-t border-ink/10 pt-3">
       <a
         :href="`mailto:${person.email}`"
-        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+        class="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
         :aria-label="`Email ${person.full_name || person.email}`"
         :title="person.email"
       >
@@ -51,7 +51,7 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
       <a
         v-if="person.phone"
         :href="`tel:${person.phone}`"
-        class="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
+        class="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 text-ink/70 hover:bg-panel hover:text-ink focus-visible:ring-2 focus-visible:ring-flag/40 focus-visible:outline-none"
         :aria-label="`Call ${person.full_name} at ${person.phone}`"
         :title="person.phone"
       >
@@ -73,7 +73,7 @@ const emit = defineEmits<{ onboard: []; toggleActive: [] }>();
         <button
           type="button"
           class="btn-sm"
-          :class="person.is_active ? 'btn-danger' : 'btn-ghost'"
+          :class="'btn-ghost'"
           :disabled="busy"
           :aria-label="`${person.is_active ? 'Deactivate' : 'Reactivate'} ${person.full_name || person.email}`"
           @click="emit('toggleActive')"

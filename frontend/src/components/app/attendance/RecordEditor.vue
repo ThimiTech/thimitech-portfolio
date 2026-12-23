@@ -82,7 +82,7 @@ async function save() {
         <span class="readout">{{ fmtDay(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) }}</span>
       </p>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="field">
           <label for="rec-status" class="ledger-label">Status</label>
           <select id="rec-status" v-model="form.status" class="input" :aria-invalid="!!errors.status" aria-describedby="rec-status-err">
