@@ -210,7 +210,7 @@ off screen. Its timeline positions and the `.mark` spans the altimeter measures 
 `founder_*` fields in the org profile modal) and `GET /api/pm/public/` (the work deck and footer list). Services read
 `/api/services/`, roles `/api/jobs/`; each keeps fallback copy for an empty or failed response. The contact form posts to
 `/api/inquiries/`. Public pages share `components/site/` (`SiteBar`, `PublicPage`) and `assets/site.css`; the
-workspace uses `assets/Tailwind.css`. **Colours, type and component rules: `DESIGN.md`.** The older studio components
+workspace uses `assets/Tailwind.css`. **Colours, type and component rules: `DESIGN.md` (short map; full text in `.impeccable/design-full.md`); product facts: `PRODUCT.md`.** The older studio components
 (`components/HeroSection.vue`, `Services.vue`, …) are only kept for the unit tests.
 
 ### Phase 2 — Project management + Jira-style workflow
