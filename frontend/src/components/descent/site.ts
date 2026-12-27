@@ -20,7 +20,7 @@ export interface CaseCard {
 
 const FALLBACK = {
   name: 'Thimi Tech',
-  tagline: 'Web GIS, software and AI from the Kathmandu valley.',
+  tagline: 'Small town. Planet-sized maps.',
   email: 'info@thimitech.com',
   phone: '',
   address: 'Madhyapur Thimi, Bhaktapur, Nepal',

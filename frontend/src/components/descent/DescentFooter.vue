@@ -24,7 +24,7 @@ const ascend = () => window.scrollTo({ top: 0, behavior: canAnimate ? 'smooth' :
       <div class="cols">
         <div class="about">
           <p class="name">{{ site.name }}</p>
-          <p>{{ site.tagline }}</p>
+          <p v-if="site.tagline" class="tagline"><template v-for="s in site.tagline.split(/(?<=[.!?])\s+/)" :key="s"><span>{{ s }}</span>{{ ' ' }}</template></p>
           <p>{{ site.address }}</p>
         </div>
         <nav aria-label="Footer">
@@ -119,6 +119,16 @@ const ascend = () => window.scrollTo({ top: 0, behavior: canAnimate ? 'smooth' :
   font-size: 20px;
   font-weight: 700;
   color: var(--fg);
+}
+.tagline {
+  max-width: 12em;
+  font: 700 clamp(26px, 2.3vw, 34px) / 1.05 var(--font-headline);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--action);
+}
+.tagline span {
+  display: inline-block; /* wrap between sentences, not inside one */
 }
 .cols nav,
 .reach {
