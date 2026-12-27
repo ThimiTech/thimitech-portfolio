@@ -172,4 +172,18 @@ nav button:hover {
     color: var(--fg);
   }
 }
+/* The narrowest phones: keep the brand, theme, sign-in and menu buttons on one line. */
+@media (max-width: 370px) {
+  .row {
+    column-gap: 4px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 17px;
+  }
+  .row .btn-small {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
 </style>

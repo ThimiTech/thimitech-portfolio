@@ -422,6 +422,12 @@ days; no cash-out policy has been defined.
   template id), `clocks` (bool), `dashboard` `{order, hidden, size: {id: 1|2|3}}`. Frontend `ui/preferences.ts savePreferences`.
   Themes: `ui/theme.ts TEMPLATES` + `html[data-app-theme]` palettes in `Tailwind.css` (set by AppLayout, workspace only, like
   `app-dark`; `midnight`/`contrast` force a mode). Settings page `/app/settings`.
+- **Seasonal themes** (`components/winter/season.ts`: `SEASONS`, `season`, `setSeason`, `effects`): New Year (default), Christmas or
+  none, per browser (`localStorage thimi.season`), switched from the header button (`winter/SeasonMenu.vue`) or Settings. A season
+  sets a class on `<html>` and recolours site + workspace (`assets/newyear.css`, `assets/christmas.css`). Its hero sits **above**
+  the descent, takes `#home` and the page's `h1` (the descent's first mark becomes `#orbit`), and nothing below depends on it.
+  New Year: `components/newyear/` (canvas fireworks that spell the year, countdown on Nepal's clock in `when.ts`, no yearly edits).
+  To change the default, edit `initial()`.
 - **Dashboard** is a widget grid (`WIDGETS` in `DashboardPage.vue`): Customise (or `/app?customise=1`) drags, moves (arrow
   buttons), resizes (S/M/L = 1–3 columns) and hides panels; saved per person. Add a panel there, with a default size.
 - **Admin hub** `/app/manage` (hr_admin+, `ManagePage.vue`) links every management task with live counts; keep it in step

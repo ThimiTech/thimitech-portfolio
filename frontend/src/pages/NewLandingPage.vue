@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { christmas } from "../components/winter/season"
+import { christmas, newYear, season } from "../components/winter/season"
+import NewYearHero from "../components/newyear/NewYearHero.vue"
 import WinterHero from "../components/winter/WinterHero.vue"
 /**
  * / — "The descent". The page is one continuous zoom: it opens in orbit and ends at
@@ -37,9 +38,11 @@ const at = ref({ i: 0, t: 0 }) // which section is at mid-screen, and how far th
 
 /** Find the section under the middle of the screen. A pinned section is measured by its spacer. */
 function locate() {
+  // A seasonal hero takes over #home; the descent itself then starts at #orbit.
+  const idOf = (i: number) => (i || season.value === 'none' ? BANDS[i]![0] : 'orbit')
   const mid = window.innerHeight / 2
   for (let i = BANDS.length - 1; i >= 0; i--) {
-    const el = document.getElementById(BANDS[i]![0])
+    const el = document.getElementById(idOf(i))
     const box = (el?.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el)?.getBoundingClientRect()
     // The page opens on the first band, so that one is measured from the top of the screen and starts at 0.
     const from = i ? mid : 0
@@ -68,13 +71,16 @@ let settle: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
   if (!canAnimate || !root.value) return
   ctx = gsap.context(() => {
+    // Altitude starts where the descent does, below the New Year hero when there is one.
+    const read = (self: ScrollTrigger) => {
+      progress.value = self.progress
+      locate()
+    }
     ScrollTrigger.create({
-      start: 0,
+      start: () => (newYear.value ? (document.getElementById('home')?.offsetHeight ?? 0) : 0),
       end: 'max',
-      onUpdate: (self) => {
-        progress.value = self.progress
-        locate()
-      },
+      onUpdate: read,
+      onRefresh: read,
     })
     // Daybreak: one number drives every colour on the page (--bg, --fg and the rest in assets/site.css).
     gsap.fromTo(root.value, { '--day': 0 }, {
@@ -107,13 +113,14 @@ onBeforeUnmount(() => {
     <SiteBar />
 
     <!-- The altimeter. Decorative: the same information is in each section's heading. -->
-    <div v-if="canAnimate" v-show="!christmas" class="hud" aria-hidden="true">
+    <div v-if="canAnimate" v-show="!christmas && (!newYear || progress > 0)" class="hud" aria-hidden="true">
       <span class="reading" :style="{ top: `${progress * 100}%` }"><b>{{ altitude }}</b>{{ band }}</span>
     </div>
 
     <main id="main-content">
-      <WinterHero v-if="christmas" />
-      <DescentHero :key="String(christmas)" />
+      <NewYearHero v-if="newYear" />
+      <WinterHero v-else-if="christmas" />
+      <DescentHero :key="season" />
       <DescentLayers />
       <DescentWork />
       <DescentGround />

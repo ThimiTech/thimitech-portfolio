@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { christmas, toggleChristmas, snow, toggleSnow } from './season'
+import { SEASONS, effects, newYear, season, setSeason, toggleEffects } from './season'
+defineOptions({ inheritAttrs: false }) // two roots: the button takes the caller's classes
 const dialog = ref<HTMLDialogElement>()
 </script>
 <template>
   <button
+    v-bind="$attrs"
     class="season"
     type="button"
     aria-label="Change theme"
@@ -26,7 +28,7 @@ const dialog = ref<HTMLDialogElement>()
         v-for="i in 6"
         :key="i"
         :transform="'rotate(' + 60 * i + ' 12 12)'"
-        d="M12 12V1M9 3l3 3 3-3"
+        :d="newYear ? 'M12 8V4M12 1.5v.1' : 'M12 12V1M9 3l3 3 3-3'"
       />
     </svg>
   </button>
@@ -36,11 +38,16 @@ const dialog = ref<HTMLDialogElement>()
         <button class="close" aria-label="Close settings" @click="dialog?.close()">×</button>
         <strong>Theme settings</strong>
         <p>Saved on this browser</p>
-        <button role="switch" :aria-checked="christmas" @click="toggleChristmas">
-          Christmas theme<i />
-        </button>
-        <button v-if="christmas" role="switch" :aria-checked="snow" @click="toggleSnow">
-          Falling snow<i />
+        <fieldset>
+          <legend>Season</legend>
+          <label v-for="s in SEASONS" :key="s.id">
+            <input type="radio" name="season" :checked="season === s.id" @change="setSeason(s.id)" />
+            {{ s.name }}
+            <span class="swatch" aria-hidden="true"><b v-for="c in s.swatch" :key="c" :style="{ background: c }" /></span>
+          </label>
+        </fieldset>
+        <button v-if="season !== 'none'" role="switch" :aria-checked="effects" @click="toggleEffects">
+          {{ newYear ? 'Fireworks and confetti' : 'Falling snow' }}<i />
         </button>
       </div>
     </dialog>
@@ -86,6 +93,42 @@ button {
 .close {
   float: right;
   font-size: 26px;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid #dce6e8;
+  cursor: pointer;
+}
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: #10343a;
+}
+.swatch {
+  display: flex;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid #0002;
+  border-radius: 6px;
+}
+.swatch b {
+  width: 14px;
+  height: 20px;
 }
 [role='switch'] {
   display: flex;

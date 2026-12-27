@@ -5,6 +5,7 @@ import App from '../App.vue'
 import LandingPage from '../pages/LandingPage.vue'
 import NewLandingPage from '../pages/NewLandingPage.vue'
 import api from '../api/api'
+import { setSeason } from '../components/winter/season'
 
 vi.mock('../api/api', () => ({ default: { get: vi.fn<() => Promise<unknown>>() } }))
 
@@ -28,7 +29,7 @@ beforeEach(() => {
 describe('Public portfolio', () => {
   it.each([
     ['/classic', 'Turning Geographic Data into Digital Solutions.', 'See our work', '#projects'],
-    ['/', 'From place to possibility.', 'Explore our work', '/#projects'],
+    ['/', 'Happy New Year from Thimi.', 'Explore our work', '/#projects'],
   ])('renders the correct public design at %s', async (path, heading, workLink, workHref) => {
     const router = createRouter({
       history: createMemoryHistory(),
@@ -47,6 +48,21 @@ describe('Public portfolio', () => {
     expect(
       wrapper.findAll(`a[href="${workHref}"]`).some((a) => a.text().includes(workLink)),
     ).toBe(true)
+    wrapper.unmount()
+  })
+  it('shows the standard page, with its own h1, when the season is off', async () => {
+    setSeason('none')
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: NewLandingPage }] })
+    await router.push('/')
+    const wrapper = mount(App, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual(['From place to possibility.'])
+    expect(wrapper.find('.newyear-hero').exists()).toBe(false)
+    expect(wrapper.findAll('#home')).toHaveLength(1)
+    setSeason('newyear')
+    await flushPromises()
+    expect(wrapper.findAll('h1').map((h) => h.text())).toEqual(['Happy New Year from Thimi.'])
+    expect(wrapper.findAll('#home')).toHaveLength(1)
     wrapper.unmount()
   })
   it('keeps section links and skip link on the home page', async () => {

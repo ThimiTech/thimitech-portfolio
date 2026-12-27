@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {christmas, toggleChristmas} from "../../components/winter/season"
+import { SEASONS, season, setSeason } from "../../components/winter/season"
 // My settings: theme template, light/dark mode, top-bar clocks and the dashboard layout. Saved to my account,
 // so they follow me to every device.
 import { computed } from "vue";
@@ -17,7 +17,7 @@ const clocks = computed(() => user.value?.preferences?.clocks !== false);
 const customised = computed(() => Object.keys(user.value?.preferences?.dashboard ?? {}).length > 0);
 
 async function pick(id: string) {
-  if (christmas.value) toggleChristmas();
+  setSeason("none");
   setTemplate(id);
   await savePreferences({ template: id }).catch(() => toast.error("Applied here, but couldn't save it to your account."));
 }
@@ -42,18 +42,28 @@ const MODES: { id: ThemeMode; label: string }[] = [{ id: "light", label: "Light"
 
     <section aria-labelledby="set-theme">
       <h2 id="set-theme" class="text-lg font-semibold">Theme</h2>
-      <button class="btn-ghost my-3" role="switch" :aria-checked="christmas" @click="toggleChristmas">Christmas theme on this browser · {{christmas ? "On" : "Off"}}</button>
-      <p class="mb-4 text-sm text-ink/70">Choosing a workspace palette turns off Christmas on this browser.</p>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Theme template">
-        <button v-for="t in TEMPLATES" :key="t.id" type="button" role="radio" :aria-checked="!christmas && template === t.id"
+      <p class="mb-3 text-sm text-ink/70">A season recolours the website and the workspace on this browser.</p>
+      <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Season">
+        <button v-for="s in SEASONS" :key="s.id" type="button" role="radio" :aria-checked="season === s.id"
           class="panel flex items-start gap-3 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
-          :class="!christmas && template === t.id ? '!border-flag ring-1 ring-flag/40' : 'hover:border-river/50'" @click="pick(t.id)">
+          :class="season === s.id ? '!border-flag ring-1 ring-flag/40' : 'hover:border-river/50'" @click="setSeason(s.id)">
+          <span class="grid shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
+            <span v-for="c in s.swatch" :key="c" class="h-6 w-6" :style="{ background: c }" />
+          </span>
+          <span class="min-w-0"><span class="block font-medium text-ink">{{ s.name }}</span><span class="block text-xs text-ink/70">{{ s.hint }}</span></span>
+        </button>
+      </div>
+      <p class="mb-3 text-sm text-ink/70">Workspace palettes, saved to your account. Choosing one turns the season off.</p>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Theme template">
+        <button v-for="t in TEMPLATES" :key="t.id" type="button" role="radio" :aria-checked="season === 'none' && template === t.id"
+          class="panel flex items-start gap-3 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/40"
+          :class="season === 'none' && template === t.id ? '!border-flag ring-1 ring-flag/40' : 'hover:border-river/50'" @click="pick(t.id)">
           <span class="grid shrink-0 grid-cols-2 overflow-hidden rounded-lg border border-black/10" aria-hidden="true">
             <span v-for="c in t.swatch" :key="c" class="h-6 w-6" :style="{ background: c }" />
           </span>
           <span class="min-w-0">
             <span class="flex items-center gap-2 font-medium text-ink">{{ t.name }}
-              <svg v-if="template === t.id" viewBox="0 0 24 24" class="h-4 w-4 text-flag" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></span>
+              <svg v-if="season === 'none' && template === t.id" viewBox="0 0 24 24" class="h-4 w-4 text-flag" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></span>
             <span class="block text-xs text-ink/70">{{ t.hint }}</span>
           </span>
         </button>

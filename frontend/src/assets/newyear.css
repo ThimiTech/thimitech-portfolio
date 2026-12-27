@@ -1,0 +1,106 @@
+/* New Year: midnight plum, gold sparks, raspberry for what you press by day. Same hooks as christmas.css.
+   The doubled class outranks the workspace palettes (html.app-dark[data-app-theme]). */
+html.newyear.newyear:not(.app-dark) {
+  --color-paper: #f8f4fa;
+  --color-sheet: #fff;
+  --color-panel: #ece3f1;
+  --color-ink: #221433;
+  --color-ink-2: #34214b;
+  --color-river: #6b4a86;
+  --color-flag: #a8195c;
+  --color-rust: #a83a0c;
+  --color-on-accent: #fff;
+}
+html.newyear.newyear.app-dark {
+  --color-paper: #150d22;
+  --color-sheet: #1f1531;
+  --color-panel: #32244a;
+  --color-ink: #f3ebfa;
+  --color-ink-2: #ddcfea;
+  --color-river: #c7aee0;
+  --color-flag: #ffc94d;
+  --color-contour: #f0935c;
+  --color-contour-ink: #ffb088;
+  --color-on-accent: #1d0f33;
+}
+.newyear .descent,
+.newyear .descent :is(.daylight, .night) {
+  --night: #1a0e30;
+  --snow: #f8f4fa;
+  --fg: color-mix(in oklab, #221433 calc(var(--day) * 100%), #f7f0fd);
+  --sheet: color-mix(in oklab, #fff calc(var(--day) * 100%), #2d1b4d);
+  --action: color-mix(in oklab, #a8195c calc(var(--day) * 100%), #ffc94d);
+  --on-action: color-mix(in oklab, #fff calc(var(--day) * 100%), #1d0f33);
+}
+.newyear .descent .btn {
+  border-radius: 99px;
+}
+/* The country map under the globe, in the season's night instead of blue. */
+.newyear .descent .scene .country path {
+  fill: color-mix(in oklab, #e0204a calc((1 - var(--detail)) * 100%), #46296f);
+  stroke: rgb(222 196 255 / calc(var(--detail) * 0.6));
+}
+.newyear .descent .scene .country path.home {
+  fill: color-mix(in oklab, #e0204a calc((1 - var(--detail) * 0.55) * 100%), #46296f);
+  stroke: #ffc94d;
+}
+.newyear .winter-dashboard {
+  padding: 24px;
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, #1a0e30 32%, #1a0e3066 62%, transparent),
+    url(/newyear-city.svg) right bottom / auto 150% no-repeat,
+    linear-gradient(#1a0e30, #55235c);
+  color: #fff;
+}
+.newyear .winter-dashboard p {
+  color: #eadff5;
+}
+.newyear .winter-dashboard :is(button, a) {
+  border-color: transparent;
+  background: #fff;
+  color: #221433;
+}
+.newyear .winter-dashboard .btn-primary {
+  background: #ffc94d;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -14px;
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+  opacity: 0.75;
+  animation: flutter linear infinite;
+}
+@keyframes flutter {
+  25% {
+    transform: translate(2vw, 26vh) rotate3d(1, 0.4, 0.2, 400deg);
+  }
+  50% {
+    transform: translate(-1vw, 52vh) rotate3d(1, 0.4, 0.2, 800deg);
+  }
+  75% {
+    transform: translate(2vw, 78vh) rotate3d(1, 0.4, 0.2, 1200deg);
+  }
+  to {
+    transform: translate(0, 105vh) rotate3d(1, 0.4, 0.2, 1600deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .newyear .winter-dashboard {
+    background: linear-gradient(#1a0e30, #46205a);
+  }
+}
