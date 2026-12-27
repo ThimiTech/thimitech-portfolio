@@ -422,6 +422,9 @@ days; no cash-out policy has been defined.
   template id), `clocks` (bool), `dashboard` `{order, hidden, size: {id: 1|2|3}}`. Frontend `ui/preferences.ts savePreferences`.
   Themes: `ui/theme.ts TEMPLATES` + `html[data-app-theme]` palettes in `Tailwind.css` (set by AppLayout, workspace only, like
   `app-dark`; `midnight`/`contrast` force a mode). Settings page `/app/settings`.
+- **Countdown** (`attendance.services.countdown`, dashboard panel `CountdownPanel.vue`, also on the person month page for interns):
+  people whose `employment_type` is `intern` see attended days left (3 months from `join_date` without weekends, less days present
+  or late, so an absence moves the end back); everyone else sees days to the 1st of next month, about when salary arrives.
 - **Seasonal themes** (`components/winter/season.ts`: `SEASONS`, `season`, `setSeason`, `effects`): New Year (default), Christmas or
   none, per browser (`localStorage thimi.season`), switched from the header button (`winter/SeasonMenu.vue`) or Settings. A season
   sets a class on `<html>` and recolours site + workspace (`assets/newyear.css`, `assets/christmas.css`). Its hero sits **above**

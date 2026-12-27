@@ -189,6 +189,7 @@ class AttendanceViewSet(viewsets.GenericViewSet):
             'days': days,
             'records': AttendanceRecordSerializer(records, many=True).data,
             'summary': svc.summarize(records, start, end, days=days),
+            'countdown': svc.countdown(person),
             'can_edit': me.has_role('hr_admin') and (person != me or me.has_role('super_admin')),
         })
 

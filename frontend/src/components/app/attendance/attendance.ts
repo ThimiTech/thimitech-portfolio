@@ -33,6 +33,11 @@ export interface Policy {
   late_after: string;
 }
 
+/** Interns: attended days left in the internship. Everyone else: days to the 1st, about when salary arrives. */
+export type Countdown =
+  | { kind: "salary"; days: number; date: string }
+  | { kind: "internship"; days: number | null; date: string | null; total: number | null; done: number | null };
+
 export interface TodayResponse {
   date: string;
   server_time: string;
@@ -80,6 +85,7 @@ export interface PersonMonthResponse extends MeResponse {
   user: StaffRef;
   join_date: string | null;
   can_edit: boolean;
+  countdown: Countdown;
 }
 
 export interface StaffRef {

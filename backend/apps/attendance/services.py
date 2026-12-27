@@ -15,6 +15,7 @@ from apps.org.models import Organization
 from .models import AttendanceRecord
 
 S = AttendanceRecord.Status
+INTERNSHIP_MONTHS = 3
 STAFF_ROLES = ['employee', 'manager', 'hr_admin', 'super_admin']
 
 
@@ -213,3 +214,36 @@ def day_statuses(members, day):
         rec = records.get(u.id)
         rows.append((u, derive_status(day, today, kind, rec, day in leave.get(u.id, ()), joined) or 'not_checked_in', rec))
     return kind, holiday, rows
+
+
+def add_months(day, months):
+    """The same day `months` later, or that month's last day when it is shorter."""
+    y, m = divmod(day.year * 12 + day.month - 1 + months, 12)
+    return datetime.date(y, m + 1, min(day.day, calendar.monthrange(y, m + 1)[1]))
+
+
+def countdown(user):
+    """What this person is counting down to.
+
+    Interns: attended days left. An internship is INTERNSHIP_MONTHS from the join date with weekends (Saturday) left
+    out; only days attended (present or late) use it up, so absences and holidays push the end back.
+    Everyone else: days to the 1st of next month, roughly when salary arrives."""
+    today = timezone.localdate()
+    profile = getattr(user, 'profile', None)
+    if not profile or profile.employment_type != profile.EmploymentType.INTERN:
+        date = add_months(today.replace(day=1), 1)
+        return {'kind': 'salary', 'days': (date - today).days, 'date': date}
+    start = profile.join_date
+    if not start:
+        return {'kind': 'internship', 'days': None, 'date': None, 'total': None, 'done': None}
+    weekend = set(Organization.load().weekend_days)
+    length = (add_months(start, INTERNSHIP_MONTHS) - start).days
+    total = sum((start + datetime.timedelta(days=i)).weekday() not in weekend for i in range(length))
+    records = dict(AttendanceRecord.objects.filter(user=user, date__range=(start, today)).values_list('date', 'status'))
+    done = sum(st in (S.PRESENT, S.LATE) and d.weekday() not in weekend for d, st in records.items())
+    left = max(0, total - done)
+    # The end if no more days are missed. Today is still open unless it already has a record.
+    first = max(start, today + datetime.timedelta(days=today in records))
+    ahead = working_days(first, first + datetime.timedelta(days=left * 2 + 60))
+    return {'kind': 'internship', 'days': left, 'date': ahead[left - 1] if 0 < left <= len(ahead) else None,
+            'total': total, 'done': min(done, total)}

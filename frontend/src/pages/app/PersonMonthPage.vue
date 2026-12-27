@@ -10,7 +10,7 @@ import EmptyState from "@/components/app/ui/EmptyState.vue";
 import MonthPicker from "@/components/app/attendance/MonthPicker.vue";
 import PersonSheet from "@/components/app/attendance/PersonSheet.vue";
 import MonthPay from "@/components/app/finance/MonthPay.vue";
-import { errMsg, fmtMonth, thisMonth, type PersonMonthResponse } from "@/components/app/attendance/attendance";
+import { errMsg, fmtDay, fmtMonth, thisMonth, type PersonMonthResponse } from "@/components/app/attendance/attendance";
 
 /** /app/people/:id/attendance?month=YYYY-MM — one person's month: attendance day by day (HR edits it),
  *  the salary it gives, and the money paid against the payslip. */
@@ -71,6 +71,9 @@ watch(data, (d) => (pageTitle.value = d ? `${d.user.full_name} · ${fmtMonth(d.m
         </template>
       </PageHeader>
 
+      <p v-if="data?.countdown?.kind === 'internship' && data.countdown.days !== null" class="-mt-2 mb-5 text-sm text-ink/70">
+        <strong class="readout text-lg text-flag">{{ data.countdown.days }}</strong> internship {{ data.countdown.days === 1 ? "day" : "days" }} left, {{ data.countdown.done }} of {{ data.countdown.total }} worked<template v-if="data.countdown.date">. Ends about {{ fmtDay(data.countdown.date) }} if no day is missed</template>.
+      </p>
       <EmptyState v-if="notFound" title="No one to show" hint="This person isn't on your team, or no longer works here." />
       <div v-else-if="error" class="panel flex items-center justify-between gap-3 border-rust/25 p-5" role="alert">
         <p class="text-sm text-ink/70">{{ error }}</p>

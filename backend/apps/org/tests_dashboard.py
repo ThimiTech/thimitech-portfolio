@@ -58,6 +58,7 @@ class DashboardTests(APITestCase):
     def test_employee_sees_own_sections_only(self):
         r = self.get(self.emp)
         self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['countdown']['kind'], 'salary')
         d = r.data
         self.assertEqual(d['today']['record']['status'], 'present')
         self.assertTrue(d['today']['can_check_out'])

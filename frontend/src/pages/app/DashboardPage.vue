@@ -6,7 +6,8 @@ import { useAuth } from "@/stores/auth";
 import StatusPill from "../../components/app/ui/StatusPill.vue";
 import Avatar from "../../components/app/ui/Avatar.vue";
 import PunchCard from "../../components/app/attendance/PunchCard.vue";
-import { errMsg, fmtDay, STATUS_META, type TodayResponse } from "../../components/app/attendance/attendance";
+import CountdownPanel from "../../components/app/attendance/CountdownPanel.vue";
+import { errMsg, fmtDay, STATUS_META, type Countdown, type TodayResponse } from "../../components/app/attendance/attendance";
 import { fmtDays, type Balance, type LeaveRequest } from "../../components/app/leave/leave";
 import { CATEGORY_LABEL, fmtRel, type Notice } from "../../components/app/notices/notices";
 import { KIND, itemKey, npDate, npTime, type FeedItem } from "../../components/app/calendar/calendar";
@@ -27,6 +28,7 @@ type Counts = Record<PulseKey, number> & { total: number };
 
 interface Dashboard {
   today: TodayResponse;
+  countdown?: Countdown;
   leave: { year: number; balances: Balance[]; my_pending: number };
   approvals: { count: number; items: LeaveRequest[] };
   notices: { unread: number; items: Notice[] };
@@ -171,6 +173,7 @@ interface Widget { id: string; title: string; size: Size; available?: () => bool
 const WIDGETS: Widget[] = [
   { id: "punch", title: "Check in / out", size: 3 },
   { id: "attention", title: "Waiting on you", size: 2 },
+  { id: "countdown", title: "Countdown", size: 1, available: () => !!data.value?.countdown },
   { id: "pulse", title: "Who is in today", size: 1, available: () => !!pulse.value },
   { id: "tasks", title: "My tasks", size: 2 },
   { id: "todos", title: "My to-dos", size: 1 },
@@ -346,6 +349,8 @@ function onDrop() {
               </li>
             </ul>
           </section>
+
+          <CountdownPanel v-else-if="w.id === 'countdown' && data.countdown" :countdown="data.countdown" />
 
           <section v-else-if="w.id === 'pulse' && pulse" class="panel h-full" aria-labelledby="pulse-title">
             <div class="panel-head">

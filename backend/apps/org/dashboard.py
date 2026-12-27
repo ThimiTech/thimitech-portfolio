@@ -64,6 +64,7 @@ class DashboardView(APIView):
 
         data = {
             'today': today_payload(user, ctx),
+            'countdown': attendance.countdown(user),
             'leave': {
                 'year': today.year,
                 'balances': BalanceSerializer(leave.balances(user, today.year), many=True).data,
