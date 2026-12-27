@@ -24,7 +24,7 @@ from apps.server import services as server_health
 from apps.todos.models import Todo
 from apps.todos.serializers import TodoSerializer
 
-from .models import Department
+from .models import Department, Organization
 from .views import STAFF_ROLES
 
 UPCOMING_DAYS = 14
@@ -63,6 +63,7 @@ class DashboardView(APIView):
         week_end = (today + datetime.timedelta(days=WEEK_DAYS - 1)).isoformat()
 
         data = {
+            "direction": Organization.load().direction,
             'today': today_payload(user, ctx),
             'countdown': attendance.countdown(user),
             'leave': {
@@ -152,6 +153,7 @@ class NavCountsView(APIView):
         'attendance_corrections': serializers.IntegerField(help_text='Pending attendance corrections I may decide'),
         'finance_review': serializers.IntegerField(help_text='Ledger lines needing review + claims awaiting a decision (finance roles; else 0)'),
         'new_applications': serializers.IntegerField(help_text='Unreviewed job applications (hr_admin+; else 0)'),
+        'due_inquiries': serializers.IntegerField(help_text='Open client follow-ups due today or earlier'),
         'new_inquiries': serializers.IntegerField(help_text='Unanswered contact-form inquiries (manager+; else 0)'),
         'onboarding_open': serializers.IntegerField(help_text='My unfinished onboarding steps'),
         'bills_to_review': serializers.IntegerField(help_text="Staff VAT bills awaiting finance review, not counting my own (finance roles; else 0)"),
@@ -176,6 +178,7 @@ class NavCountsView(APIView):
             'finance_review': finance_review_count(user),
             'new_applications': JobApplication.objects.filter(status='pending').count() if user.has_role('hr_admin') else 0,
             'new_inquiries': Inquiry.objects.filter(status='new').count() if user.has_role('manager') else 0,
+            'due_inquiries': Inquiry.objects.filter(follow_up__lte=timezone.localdate()).exclude(status__in=['won', 'closed', 'spam']).count() if user.has_role('manager') else 0,
             'onboarding_open': user.onboarding_tasks.filter(done_at__isnull=True).count(),
             'bills_to_review': bills_to_review(user),
             'resource_requests': resource_requests_open(user),

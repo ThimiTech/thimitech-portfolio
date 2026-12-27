@@ -32,6 +32,13 @@ const error = ref('')
 const TABS = ['Assets', 'Assignments', 'Requests', 'Categories'].map((id) => ({ id, label: id }))
 const tab = useTabQuery(() => TABS.map((t) => t.id), 'Assets')
 const status = ref('all')
+const detail = ref<Asset|null>(null)
+function filterAssets(filter:string){
+  assets.search.value=''
+  assets.page.value=1
+  tab.value='Assets'
+  status.value=filter
+}
 const editor = ref(false)
 const selected = ref<Asset | null>(null)
 const assignmentAsset = ref<Asset | null>(null)
@@ -42,7 +49,7 @@ const STATUSES = ['available', 'assigned', 'maintenance', 'retired']
 
 // Both registers are paged, searched and sorted on the server.
 const assets = useServerTable<Asset>('inventory/assets/', {
-  params: () => ({ status: status.value === 'all' ? undefined : status.value }),
+  params: () => ({ status: ['all','overdue'].includes(status.value) ? undefined : status.value, overdue: status.value==='overdue'?1:undefined }),
 })
 const history = useServerTable<Assignment>('inventory/assignments/', {
   params: () => ({ asset: historyAsset.value?.id }),
@@ -121,20 +128,19 @@ onMounted(() => load(true))
       </template>
     </PageHeader>
 
-    <dl v-if="summary" class="stat-strip mb-6">
-      <div
-        v-for="s in [
-          { label: 'Total assets', value: summary.total },
-          { label: 'Available', value: summary.available },
-          { label: 'Assigned', value: summary.assigned },
-          { label: 'Overdue returns', value: summary.overdue },
-        ]"
-        :key="s.label"
-      >
-        <dt>{{ s.label }}</dt>
-        <dd :class="s.label === 'Overdue returns' && s.value ? 'text-rust' : ''">{{ s.value }}</dd>
-      </div>
-    </dl>
+    <nav v-if="summary" class="panel mb-6 grid grid-cols-2 overflow-hidden sm:grid-cols-3 lg:grid-cols-6" aria-label="Filter equipment">
+      <button v-for="item in [
+        {label:'Total assets',filter:'all',value:summary.total},
+        {label:'Available',filter:'available',value:summary.available},
+        {label:'Assigned',filter:'assigned',value:summary.assigned},
+        {label:'Overdue returns',filter:'overdue',value:summary.overdue},
+        {label:'Maintenance',filter:'maintenance',value:summary.maintenance},
+        {label:'Retired',filter:'retired',value:summary.retired},
+      ]" :key="item.filter" class="border-b-2 border-transparent px-4 py-3 text-left text-sm hover:bg-flag/10 aria-pressed:border-flag aria-pressed:bg-flag/10"
+        :aria-pressed="tab==='Assets' && status===item.filter" @click="filterAssets(item.filter)">
+        {{item.label}}<span class="readout block text-2xl font-semibold" :class="item.filter==='overdue' && item.value?'text-rust':''">{{item.value}}</span>
+      </button>
+    </nav>
 
     <TabBar v-model="tab" :tabs="TABS" label="Inventory views" id-prefix="inv" class="mb-6" />
 
@@ -167,11 +173,11 @@ onMounted(() => load(true))
             <template #toolbar>
               <label class="sr-only" for="inv-status">Asset status</label>
               <select id="inv-status" v-model="status" class="input w-auto capitalize">
-                <option value="all">All statuses</option>
+                <option value="all">All statuses</option><option value="overdue">Overdue returns</option>
                 <option v-for="s in STATUSES" :key="s" :value="s">{{ s }}</option>
               </select>
             </template>
-            <template #cell-tag="{ row }"><span class="readout text-xs text-flag">{{ row.tag }}</span></template>
+            <template #cell-tag="{ row }"><button class="readout text-xs text-flag hover:underline" @click="detail=row">{{ row.tag }}</button></template>
             <template #cell-name="{ row }">
               <span class="flex items-center gap-3">
                 <button v-if="row.photo_url" type="button" class="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-ink/10" :aria-label="`View photo of ${row.name}`" @click="photoOf = row">
@@ -181,7 +187,7 @@ onMounted(() => load(true))
                   <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-8 8" /></svg>
                 </span>
                 <span class="min-w-0">
-                  <span class="font-medium text-ink">{{ row.name }}</span>
+                  <button class="text-left font-semibold text-flag hover:underline" @click="detail=row">{{ row.name }}</button>
                   <span class="block text-xs text-ink/65">{{ row.serial_number || 'No serial' }} · {{ row.location || 'No location' }}</span>
                 </span>
               </span>
@@ -189,7 +195,7 @@ onMounted(() => load(true))
             <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
             <template #cell-assigned_to="{ row }">
               <template v-if="row.assigned_to">
-                {{ row.assigned_to.name }}
+                <RouterLink :to="'/app/people/'+row.assigned_to.id" class="hover:underline">{{ row.assigned_to.name }}</RouterLink>
                 <span
                   v-if="row.assigned_to.due_back"
                   class="block text-xs"
@@ -252,6 +258,7 @@ onMounted(() => load(true))
             <template v-if="row.returned_at">{{ timestamp(row.returned_at) }}</template>
             <StatusPill v-else status="assigned" label="Still assigned" />
           </template>
+          <template #cell-employee_name="{row}"><RouterLink class="text-flag hover:underline" :to="'/app/people/'+row.employee">{{row.employee_name}}</RouterLink></template>
           <template #cell-condition="{ row }">
             {{ row.return_condition || 'On loan' }}
             <p v-if="row.notes" class="mt-1 text-xs text-ink/70">Handover: {{ row.notes }}</p>
@@ -262,6 +269,24 @@ onMounted(() => load(true))
       <RequestsPanel v-else-if="tab === 'Requests'" @changed="load()" />
       <CategoriesPanel v-else :categories="categories" @changed="load()" />
     </div>
+    <Modal :open="!!detail" :title="detail?.name || 'Asset'" @close="detail=null">
+      <template v-if="detail">
+        <img v-if="detail.photo_url" :src="detail.photo_url" :alt="detail.name" class="mb-4 max-h-60 w-full object-contain"/>
+        <StatusPill :status="detail.status" />
+        <dl class="my-4 grid grid-cols-2 gap-4 text-sm">
+          <div v-for="(value,label) in {Tag:detail.tag,Category:detail.category_name,Serial:detail.serial_number,Location:detail.location,Purchased:detail.purchase_date,Cost:detail.purchase_cost?detail.currency+' '+detail.purchase_cost:null,'Due back':detail.assigned_to?.due_back}" :key="label">
+            <dt class="text-ink/65">{{label}}</dt><dd class="wrap-anywhere">{{value||'—'}}</dd>
+          </div>
+          <div v-if="detail.assigned_to"><dt>Assigned to</dt><dd><RouterLink class="text-flag underline" :to="'/app/people/'+detail.assigned_to.id">{{detail.assigned_to.name}}</RouterLink></dd></div>
+        </dl>
+        <p class="mb-5 text-sm whitespace-pre-wrap wrap-anywhere">{{detail.notes}}</p>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn-ghost" @click="showHistory(detail);detail=null">Assignment history</button>
+          <button class="btn-ghost" @click="edit(detail);detail=null">Edit</button>
+          <button v-if="detail.assigned_to || detail.status==='available'" class="btn-primary" @click="assignment(detail,detail.assigned_to?'return':'assign');detail=null">{{detail.assigned_to?'Return':'Assign'}}</button>
+        </div>
+      </template>
+    </Modal>
     <AssetDialog
       :open="editor"
       :asset="selected"

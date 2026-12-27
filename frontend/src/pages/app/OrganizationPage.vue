@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CompanyDirection from "@/components/app/org/CompanyDirection.vue";
 import { confirmDialog } from "../../components/app/ui/confirm";
 import { computed, onMounted, ref } from "vue";
 import api from "@/api/api";
@@ -129,6 +130,7 @@ const workMinutes = computed(() => {
     </div>
 
     <template v-else-if="org">
+      <CompanyDirection :org="org" @saved="onOrgSaved" />
 
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <!-- Profile -->

@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
         <template v-else>
         <!-- The New Year hero above holds the page's h1; everything else here is the same with or without it. -->
         <component :is="season === 'none' ? 'h1' : 'h2'" id="home-title" class="title">From place to possibility.</component>
-        <p class="lede">We build web GIS platforms, software and AI that turn location data into tools people actually use.</p>
+        <p class="lede">We build custom GIS software that helps teams collect field data, catch errors and turn survey results into working maps.</p>
         <div class="cta">
           <RouterLink to="/#projects" class="btn btn-solid">Explore our work</RouterLink>
           <RouterLink to="/#contact" class="btn">Start a project</RouterLink>

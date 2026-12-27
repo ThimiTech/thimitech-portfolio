@@ -1,3 +1,4 @@
+import {ticket, endSupport} from "../stores/support";
 import axios from "axios";
 import { useAuth } from "../stores/auth";
 
@@ -9,6 +10,7 @@ const api = axios.create({
 
 // Attach the access token to every request (same as Swagger's "Authorize")
 api.interceptors.request.use((config) => {
+  if (ticket) config.headers["X-Employee-Session"] = ticket;
   const token = localStorage.getItem("access_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -42,6 +44,7 @@ api.interceptors.response.use(
     const original = error.config;
     const refresh = localStorage.getItem("refresh_token");
     const status = error.response?.status;
+    if (ticket && status === 403 && original?.url === "me/") endSupport();
 
     if (status === 401 && original && !original.url?.includes("token/")) {
       if (original._retry || !refresh) {

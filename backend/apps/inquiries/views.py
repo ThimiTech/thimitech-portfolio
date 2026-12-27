@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, viewsets
@@ -38,7 +39,7 @@ class InquirySerializer(serializers.ModelSerializer):
     class Meta:
         model = Inquiry
         fields = ['id', 'name', 'email', 'phone', 'company', 'message', 'status', 'assignee', 'assignee_detail',
-                  'note', 'created_at', 'updated_at']
+                  'note', 'follow_up', 'created_at', 'updated_at']
         read_only_fields = ['id', 'name', 'email', 'phone', 'company', 'message', 'created_at', 'updated_at']
 
     def get_assignee_detail(self, obj) -> dict | None:
@@ -52,8 +53,14 @@ class InquiryViewSet(ServerListMixin, mixins.CreateModelMixin, mixins.ListModelM
     queryset = Inquiry.objects.select_related('assignee__profile')
     http_method_names = ['get', 'post', 'patch', 'head', 'options']
     search_fields = ['name', 'email', 'company', 'message']
-    ordering_fields = ['created_at', 'status', 'name']
+    ordering_fields = ['created_at', 'status', 'name', 'follow_up']
     status_choices = Inquiry.Status.values
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if self.action == "list" and self.request.query_params.get("due") == "1":
+            return qs.filter(follow_up__lte=timezone.localdate()).exclude(status__in=["closed", "won", "spam"])
+        return qs
 
     def get_permissions(self):
         return [AllowAny()] if self.action == 'create' else [IsManager()]

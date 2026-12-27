@@ -15,7 +15,7 @@ from .models import Department, EmployeeProfile, Organization
 User = get_user_model()
 
 MAX_PHOTO_BYTES = 3 * 1024 * 1024
-WORK_POLICY_FIELDS = ('work_start', 'work_end', 'late_grace_minutes', 'weekend_days')
+WORK_POLICY_FIELDS = ('direction', 'work_start', 'work_end', 'late_grace_minutes', 'weekend_days')
 
 # People: which fields each audience may see / write.
 DIRECTORY_FIELDS = (
@@ -79,7 +79,25 @@ class PublicOrganizationSerializer(serializers.ModelSerializer):
         read_only_fields = PUBLIC_ORG_FIELDS
 
 
+class DirectionSerializer(serializers.Serializer):
+    vision = serializers.CharField(max_length=1200, allow_blank=True)
+    strategy = serializers.CharField(max_length=2400, allow_blank=True)
+    values = serializers.CharField(max_length=1200, allow_blank=True)
+    goal = serializers.CharField(max_length=300, allow_blank=True)
+    owner = serializers.CharField(max_length=100, allow_blank=True)
+    review = serializers.DateField(allow_null=True)
+    current = serializers.IntegerField(min_value=0, max_value=10**9)
+    target = serializers.IntegerField(min_value=1, max_value=10**9)
+
+
 class OrganizationSerializer(serializers.ModelSerializer):
+    direction = serializers.JSONField(required=False)
+
+    def validate_direction(self, value):
+        plan = DirectionSerializer(data=value, partial=False)
+        plan.is_valid(raise_exception=True)
+        return dict(plan.data)
+
     weekend_days = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=6), required=False, max_length=7,
     )
@@ -90,7 +108,7 @@ class OrganizationSerializer(serializers.ModelSerializer):
             'name', 'tagline', 'about', 'logo', 'email', 'phone', 'address', 'website',
             'github', 'linkedin', 'youtube', 'founded',
             'founder_name', 'founder_title', 'founder_photo', 'founder_quote', 'founder_message',
-            'work_start', 'work_end', 'late_grace_minutes', 'weekend_days', 'updated_at',
+            'work_start', 'work_end', 'late_grace_minutes', 'weekend_days', 'updated_at', 'direction',
         ]
         read_only_fields = ['updated_at']
 

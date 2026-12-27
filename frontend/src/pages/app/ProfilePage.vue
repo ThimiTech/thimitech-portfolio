@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PersonWork from "@/components/app/org/PersonWork.vue";
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import api from "@/api/api";
@@ -169,6 +170,7 @@ const emergency = computed<InfoRow[]>(() => [
         Personal details are visible only to {{ person.first_name || "them" }}, their manager and HR.
       </p>
 
+      <PersonWork v-if="person.role !== 'guest'" :key="'work'+person.id" :person="person" />
       <OnboardingChecklist
         v-if="person.role !== 'guest'"
         :key="person.id"

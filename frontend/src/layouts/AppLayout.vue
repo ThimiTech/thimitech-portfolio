@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ticket, endSupport} from "@/stores/support";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useAuth, ROLE_LABEL } from "../stores/auth";
@@ -261,6 +262,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="min-h-dvh bg-paper font-body text-ink">
+    <div v-if="ticket" class="fixed inset-x-0 bottom-16 z-[9999] mx-auto flex w-fit items-center gap-3 rounded-xl bg-ink px-4 py-2 text-sm text-sheet shadow-xl lg:bottom-5">Read-only · {{user?.full_name}} <button class="font-semibold underline" @click="endSupport">Return to admin</button></div>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10002] focus:rounded-md focus:bg-flag focus:px-3 focus:py-2 focus:text-sm focus:text-on-accent">
       Skip to content
     </a>

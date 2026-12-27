@@ -38,8 +38,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <FireworkSky ref="sky" class="behind" :options="options" />
     <div class="message">
       <h1 id="newyear-title">Happy <span>New Year</span> from Thimi.</h1>
-      <p v-if="party.here">It’s {{ year }} in Nepal. Thank you for mapping with us last year. Tell us what you want to build in this one.</p>
-      <p v-else>Thank you for mapping with us this year. Tell us what you want to build in {{ year }}.</p>
+      <p>We build custom GIS software for field surveys, data checks and mapping. Tell us where your team loses time.</p>
       <div v-if="!party.here" class="count" role="timer" aria-live="off">
         <span v-for="u in left" :key="u.label"><b>{{ String(u.value).padStart(2, '0') }}</b> {{ u.label }}</span>
         <small>until midnight in Nepal<template v-if="local"> ({{ local }} your time)</template></small>

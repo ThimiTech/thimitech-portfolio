@@ -15,6 +15,7 @@ class AppendOnlyQuerySet(models.QuerySet):
 
 class AuditLog(models.Model):
     class Action(models.TextChoices):
+        SUPPORT = 'support', 'Employee support session'
         CREATE = 'create', 'Created'
         UPDATE = 'update', 'Updated'
         DELETE = 'delete', 'Deleted'

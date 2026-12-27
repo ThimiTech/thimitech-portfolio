@@ -19,6 +19,7 @@ import WorldClocks from "../../components/app/ui/WorldClocks.vue";
 import { savePreferences } from "../../components/app/ui/preferences";
 import { toast } from "../../components/app/ui/toast";
 
+import type {Direction} from "@/components/app/org/org";
 interface PinnedProject {
   id: number; name: string; key: string; health: keyof typeof HEALTH; archived: boolean; due_date: string | null; lead: string;
   progress: { total: number; done: number; percent: number }; my_open: number; sprint: { name: string; end_date: string } | null;
@@ -27,6 +28,7 @@ type PulseKey = "present" | "late" | "absent" | "on_leave" | "not_checked_in";
 type Counts = Record<PulseKey, number> & { total: number };
 
 interface Dashboard {
+  direction?: Partial<Direction>;
   today: TodayResponse;
   countdown?: Countdown;
   leave: { year: number; balances: Balance[]; my_pending: number };
@@ -52,12 +54,13 @@ interface Dashboard {
 
 const { user, hasRole } = useAuth();
 const data = ref<Dashboard | null>(null);
+const direction = computed(() => data.value?.direction ?? {});
 const loading = ref(true);
 const error = ref("");
 
 type CountKey =
   | "leave_approvals" | "attendance_corrections" | "overdue_tasks" | "new_applications"
-  | "new_inquiries" | "finance_review" | "bills_to_review" | "resource_requests" | "onboarding_open" | "unread_notices" | "server_alerts";
+  | "due_inquiries" | "new_inquiries" | "finance_review" | "bills_to_review" | "resource_requests" | "onboarding_open" | "unread_notices" | "server_alerts";
 const counts = ref<Partial<Record<CountKey, number>>>({});
 
 // Only things that need the reader to act, most urgent first. Zero counts are left out.
@@ -67,6 +70,7 @@ const ATTENTION: { key: CountKey; one: string; many: string; to: string }[] = [
   { key: "attendance_corrections", one: "attendance correction to decide", many: "attendance corrections to decide", to: "/app/attendance?tab=corrections" },
   { key: "overdue_tasks", one: "overdue task", many: "overdue tasks", to: "/app/projects" },
   { key: "new_applications", one: "new job application", many: "new job applications", to: "/app/hiring" },
+  { key: "due_inquiries", one:"client follow-up due", many:"client follow-ups due",to:"/app/inquiries?due=1" },
   { key: "new_inquiries", one: "new inquiry", many: "new inquiries", to: "/app/inquiries" },
   { key: "finance_review", one: "finance item to review", many: "finance items to review", to: "/app/finance" },
   { key: "bills_to_review", one: "staff VAT bill to review", many: "staff VAT bills to review", to: "/app/finance?tab=bills&status=submitted" },
@@ -171,8 +175,10 @@ const pulse = computed(() => {
 type Size = 1 | 2 | 3;
 interface Widget { id: string; title: string; size: Size; available?: () => boolean }
 const WIDGETS: Widget[] = [
+  { id: "overview", title: "Quick links", size: 3 },
   { id: "punch", title: "Check in / out", size: 3 },
   { id: "attention", title: "Waiting on you", size: 2 },
+  { id: "direction", title: "Company direction", size: 1 },
   { id: "countdown", title: "Countdown", size: 1, available: () => !!data.value?.countdown },
   { id: "pulse", title: "Who is in today", size: 1, available: () => !!pulse.value },
   { id: "tasks", title: "My tasks", size: 2 },
@@ -249,6 +255,27 @@ async function resetLayout() {
   await savePreferences({ dashboard: {} }).catch(() => toast.error("Couldn't reset your layout."));
 }
 
+const layouts = [
+  {label:"My day", ids:["overview","punch","tasks","todos","road","leave","notices"]},
+  {label:"Delivery", ids:["overview","tasks","pinned","attention","road","punch"]},
+  {label:"Company", ids:["overview","attention","direction","pulse","manage","notices","punch"]},
+];
+function applyLayout(ids:string[]){
+  const rest=WIDGETS.map(w=>w.id).filter(id=>!ids.includes(id));
+  order.value=[...ids,...rest];
+  hidden.value=rest;
+  sizes.value={};
+  persist();
+}
+const links=computed(()=>[
+  {label:"Open tasks",value:data.value?.my_tasks.open,to:"/app/projects"},
+  {label:"Unread notices",value:data.value?.notices.unread,to:"/app/notices"},
+  hasRole("manager") ? {label:"New inquiries",value:counts.value.new_inquiries ?? "–",to:"/app/inquiries?status=new"} :
+    {label:"Pending leave",value:data.value?.leave.my_pending,to:"/app/leave"},
+  {label:"People",value:data.value?.org?.total_staff ?? "↗",to:"/app/people"},
+  hasRole("hr_admin") ? {label:"Inventory requests",value:counts.value.resource_requests ?? "–",to:"/app/inventory?tab=Requests"} :
+    {label:"My equipment",value:"↗",to:"/app/my-assets"},
+]);
 // drag and drop (mouse/touchpad); the arrow buttons do the same from the keyboard
 const dragId = ref<string | null>(null);
 let lastOver: string | null = null; // swap once per panel entered, or the two panels flip back and forth under the cursor
@@ -284,7 +311,7 @@ function onDrop() {
       <div class="flex items-center gap-2">
         <template v-if="!editing">
           <RouterLink to="/app/leave?apply=1" class="btn-ghost">Apply for leave</RouterLink>
-          <button type="button" class="btn-ghost" @click="editing = true">Customise</button>
+          <button type="button" class="btn-primary" @click="editing = true">Customise</button>
         </template>
         <template v-else>
           <button type="button" class="btn-ghost" @click="resetLayout">Reset</button>
@@ -294,6 +321,9 @@ function onDrop() {
     </header>
 
     <div v-if="editing" class="panel mb-5 px-5 py-4" role="region" aria-label="Customise dashboard">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">Replace layout
+        <button v-for="layout in layouts" :key="layout.label" class="btn-ghost btn-sm" @click="applyLayout(layout.ids)">{{layout.label}}</button>
+      </div>
       <p class="text-sm">Drag a panel to move it, or use its arrows. Changes save as you go.</p>
       <div v-if="hiddenWidgets.length" class="mt-3 flex flex-wrap items-center gap-2">
         <span class="text-[13px] text-ink/70">Add a panel</span>
@@ -336,7 +366,26 @@ function onDrop() {
           <button type="button" class="tool" :aria-label="`Hide ${w.title}`" title="Hide" @click="hide(w.id)"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
         </div>
         <div :inert="editing || undefined" class="h-full" :class="editing && 'pointer-events-none select-none'">
-          <section v-if="w.id === 'attention'" class="panel h-full" aria-labelledby="attn-title">
+          <nav v-if="w.id === 'overview'" aria-label="Quick links" class="panel grid h-full grid-cols-2 overflow-hidden" :class="sizeOf(w.id)===3?'sm:grid-cols-5':''">
+            <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="group flex flex-col justify-between border-l border-ink/10 px-4 py-3 transition-colors hover:bg-flag/10">
+              <span class="text-sm text-ink/75">{{link.label}}</span>
+              <span class="readout mt-1 flex items-center justify-between text-2xl font-semibold">{{link.value}}<span v-if="link.value!=='↗'" class="text-base text-flag transition-transform group-hover:translate-x-1">→</span></span>
+            </RouterLink>
+          </nav>
+          <RouterLink v-else-if="w.id === 'direction'" to="/app/organization" class="relative block h-full overflow-hidden rounded-xl bg-[#123e43] p-5 text-white hover:bg-[#174c52]">
+            <svg class="pointer-events-none absolute right-0 bottom-0 opacity-25" width="190" height="145" viewBox="0 0 190 145" fill="none" stroke="#9be3cb" aria-hidden="true">
+              <path v-for="n in 16" :key="n" :transform="`translate(${n*6} ${n*4})`" d="M0 165Q9 86 49 90C131 100 59 7 196 3"/>
+            </svg>
+            <div class="relative">
+              <h2 class="flex justify-between font-semibold">Company direction <span>↗</span></h2>
+              <p class="mt-3 line-clamp-3 text-lg leading-snug">{{direction.goal || direction.vision || (hasRole('super_admin')?'Set our first goal':'Explore the organization')}}</p>
+              <template v-if="direction.goal && direction.target">
+                <progress class="mt-4 h-2 w-full accent-[#7bd9ba]" :value="direction.current" :max="direction.target" :aria-label="direction.goal"/>
+                <p class="mt-1 text-sm">{{direction.current}} / {{direction.target}} · {{direction.owner}}</p>
+              </template>
+            </div>
+          </RouterLink>
+          <section v-else-if="w.id === 'attention'" class="panel h-full" aria-labelledby="attn-title">
             <div class="panel-head"><h2 id="attn-title" class="panel-title">Waiting on you</h2></div>
             <p v-if="!attention.length" class="panel-body text-sm text-ink/70">Nothing right now. You're all caught up.</p>
             <ul v-else class="grid pb-2" :class="sizeOf(w.id) > 1 && attention.length > 3 && 'sm:grid-cols-2'">

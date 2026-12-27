@@ -8,6 +8,8 @@ const { site } = useSite()
 
 // `website` is a honeypot: people never see it, bots fill it, the API quietly drops those.
 const form = reactive({ name: '', email: '', company: '', phone: '', message: '', website: '' })
+const dataSource = ref('')
+const deadline = ref('')
 const sending = ref(false)
 const sent = ref(false)
 const error = ref('')
@@ -16,7 +18,8 @@ async function send() {
   error.value = ''
   sending.value = true
   try {
-    await api.post('inquiries/', form)
+    const message = [form.message, dataSource.value && 'Available data — '+dataSource.value, deadline.value && 'Timing — '+deadline.value].filter(Boolean).join('\n')
+    await api.post('inquiries/', {...form,message})
     sent.value = true
   } catch (e) {
     const res = isAxiosError(e) ? e.response : undefined
@@ -40,8 +43,7 @@ async function send() {
       <div>
         <h2 id="contact-title">Let’s put it on the map.</h2>
         <p class="intro">
-          Tell us what you are working on and what data you already have. We reply within two
-          working days with where to start and what it takes.
+          Where does your team lose time between collecting data and making a decision? Share one example without sending sensitive records. We’ll reply within two working days.
         </p>
         <dl class="details">
           <div><dt>Email</dt><dd><a :href="`mailto:${site.email}`">{{ site.email }}</a></dd></div>
@@ -73,8 +75,10 @@ async function send() {
         </label>
         <label class="f wide">
           <span>What are you working on?</span>
-          <textarea v-model.trim="form.message" rows="4" required minlength="10" maxlength="5000" />
+          <textarea v-model.trim="form.message" rows="4" placeholder="We spend two days reconciling survey points before each site report." required minlength="10" maxlength="4600" />
         </label>
+        <label class="f"><span>Available data <i>optional</i></span><input v-model.trim="dataSource" maxlength="180" placeholder="GPS points, scans, spreadsheets"/></label>
+        <label class="f"><span>Timing <i>optional</i></span><input v-model.trim="deadline" maxlength="120" placeholder="Before our next field season"/></label>
         <label class="trap" aria-hidden="true">
           Website
           <input v-model="form.website" tabindex="-1" autocomplete="off" />

@@ -40,6 +40,8 @@ class AssetViewSet(ServerListMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = Asset.objects.select_related('category').prefetch_related(Prefetch('assignments', queryset=Assignment.objects.filter(returned_at__isnull=True).select_related('employee')))
+        if self.request.query_params.get("overdue") == "1":
+            qs = qs.filter(assignments__returned_at__isnull=True, assignments__due_back__lt=timezone.localdate())
         if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
             qs = qs.select_for_update()
         return qs

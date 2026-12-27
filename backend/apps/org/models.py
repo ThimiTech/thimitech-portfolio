@@ -25,6 +25,7 @@ class Organization(models.Model):
     name = models.CharField(max_length=200, default='Thimi Tech')
     tagline = models.CharField(max_length=255, blank=True)
     about = models.TextField(blank=True)
+    direction = models.JSONField(default=dict, blank=True)
     logo = models.ImageField(upload_to='org/', blank=True)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=30, blank=True)

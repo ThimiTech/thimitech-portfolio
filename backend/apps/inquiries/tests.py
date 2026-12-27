@@ -47,3 +47,12 @@ class InquiryTests(APITestCase):
         self.assertEqual((r.data['status'], r.data['message'], r.data['assignee']),
                          ('closed', BODY['message'], self.manager.pk))
         self.assertEqual(self.client.patch(url, {'assignee': self.staff.pk}, format='json').status_code, 400)
+
+    def test_follow_up_queue(self):
+        item = Inquiry.objects.create(**BODY)
+        self.client.force_authenticate(self.manager)
+        url = f'{URL}{item.pk}/'
+        self.assertEqual(self.client.patch(url, {'status':'qualified', 'follow_up':'2020-01-01'}).status_code, 200)
+        self.assertEqual(len(self.client.get(URL+'?due=1').data), 1)
+        self.client.patch(url, {'status':'won'})
+        self.assertEqual(len(self.client.get(URL+'?due=1').data), 0)

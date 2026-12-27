@@ -17,7 +17,7 @@ def system_context(entry_point):
 def event_context():
     context = current_context.get() or {}
     request = context.get('request')
-    actor = getattr(request, 'user', None)
+    actor = getattr(request, 'support_actor', None) or getattr(request, 'user', None)
     authenticated = actor is not None and actor.is_authenticated
     route = getattr(getattr(request, 'resolver_match', None), 'route', '')
     return {

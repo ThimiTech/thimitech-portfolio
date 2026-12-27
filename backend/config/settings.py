@@ -221,7 +221,7 @@ if os.getenv('CACHE_URL'):
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'apps.users.support.SupportAuthentication',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     # Only views with apps.users.throttles classes are limited (login, register, password change/reset, refresh).

@@ -8,6 +8,9 @@ class Inquiry(models.Model):
     class Status(models.TextChoices):
         NEW = 'new', 'New'
         IN_PROGRESS = 'in_progress', 'In progress'
+        QUALIFIED = 'qualified', 'Qualified'
+        PROPOSAL = 'proposal', 'Proposal sent'
+        WON = 'won', 'Won'
         CLOSED = 'closed', 'Closed'
         SPAM = 'spam', 'Spam'
 
@@ -20,6 +23,7 @@ class Inquiry(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.NEW, db_index=True)
     assignee = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name='inquiries')
+    follow_up = models.DateField(null=True, blank=True, db_index=True)
     note = models.TextField(blank=True)  # internal follow-up notes
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

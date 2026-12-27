@@ -77,6 +77,7 @@ export interface Structure {
 }
 
 export interface Organization {
+  direction?: Partial<Direction>;
   name: string;
   tagline: string;
   about: string;
@@ -205,4 +206,15 @@ export interface InfoRow {
   to?: RouteLocationRaw;
   mono?: boolean;
   note?: string;
+}
+
+export interface Direction {
+  vision: string
+  strategy: string
+  values: string
+  goal: string
+  owner: string
+  review: string | null
+  current: number
+  target: number
 }

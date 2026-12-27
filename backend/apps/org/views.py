@@ -164,6 +164,44 @@ class PersonViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Cre
     parser_classes = PARSERS
     http_method_names = ['get', 'post', 'patch', 'head', 'options']
 
+    @action(detail=True, methods=['post'], throttle_classes=[PasswordThrottle])
+    def support(self, request, pk=None):
+        from django.core import signing
+        from apps.audit.context import event_context
+        from apps.audit.models import AuditLog
+        from apps.users.support import SALT, SECONDS
+
+        actor = request.user
+        password = request.data.get('password')
+        if actor.role != 'super_admin' or not isinstance(password, str) or not actor.check_password(password):
+            raise PermissionDenied('Super admin password required.')
+        person = self.get_object()
+        if (person.role not in ('employee', 'manager') or not person.is_active
+                or person.is_staff or person.is_superuser):
+            raise PermissionDenied('This account is unavailable for support.')
+        AuditLog.objects.create(target_model=person._meta.label_lower, target_id=str(person.pk),
+                                action='support', diff={}, **event_context())
+        return Response({'ticket': signing.dumps([actor.pk, person.pk], salt=SALT), 'seconds': SECONDS})
+
+    @action(detail=True)
+    def work(self, request, pk=None):
+        from apps.pm.access import visible_projects
+        from apps.pm.models import Task
+        from apps.inventory.models import Assignment
+
+        person = self.get_object()
+        projects = visible_projects(request.user).filter(Q(lead=person) | Q(members=person)).distinct()
+        tasks = Task.objects.filter(column__board__project__in=projects, assignee=person).exclude(
+            column__status='done').exclude(type__in=Task.CONTAINERS).order_by('due_date', 'pk')
+        loans = Assignment.objects.none()
+        if request.user == person or request.user.has_role('hr_admin'):
+            loans = Assignment.objects.filter(employee=person).order_by('-assigned_at')
+        return Response({
+            'projects': list(projects.values('id', 'name', 'key', 'archived', 'lead_id')),
+            'tasks': list(tasks.values('id', 'title', 'due_date', 'column__board__project_id')),
+            'loans': list(loans.values('id', 'asset__tag', 'asset__name', 'due_back', 'returned_at')),
+        })
+
     def get_permissions(self):
         if self.action in ('create', 'deactivate', 'reactivate'):
             return [IsHRAdmin()]

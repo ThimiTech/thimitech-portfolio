@@ -11,18 +11,18 @@ import { useServerTable } from "@/components/app/ui/serverTable";
 import { toast } from "@/components/app/ui/toast";
 import { errMsg } from "@/components/app/attendance/attendance";
 
-type Status = "new" | "in_progress" | "closed" | "spam";
+type Status = "new" | "in_progress" | "qualified" | "proposal" | "won" | "closed" | "spam";
 interface Inquiry {
-  id: number; name: string; email: string; phone: string; company: string; message: string; status: Status
+  follow_up:string|null; id: number; name: string; email: string; phone: string; company: string; message: string; status: Status
   assignee: number | null; assignee_detail: { id: number; full_name: string } | null; note: string; created_at: string
 }
 interface Person { id: number; full_name: string; role: string }
 
-const STATUS: Record<Status, string> = { new: "New", in_progress: "In progress", closed: "Closed", spam: "Spam" };
+const STATUS: Record<Status, string> = { new: "New", in_progress: "In progress", qualified:"Qualified", proposal:"Proposal sent", won:"Won", closed: "Closed", spam: "Spam" };
 const route = useRoute();
-const status = ref<Status | "all">("all");
+const status = ref<Status | "all" | "due">(route.query.due==="1"?"due":route.query.status === "new" ? "new" : "all");
 const table = useServerTable<Inquiry>("inquiries/", {
-  params: () => ({ status: status.value === "all" ? undefined : status.value }),
+  params: () => ({ due:status.value==="due"?1:undefined, status: ["all","due"].includes(status.value) ? undefined : status.value }),
 });
 const owners = ref<Person[]>([]);
 const columns: Column<Inquiry>[] = [
@@ -30,23 +30,24 @@ const columns: Column<Inquiry>[] = [
   { key: "message", label: "Message", class: "min-w-64" },
   { key: "status", label: "Status", sortable: true },
   { key: "assignee", label: "Owner", class: "min-w-32" },
+  {key:"follow_up",label:"Follow-up",sortable:true},
   { key: "created_at", label: "Received", sortable: true, class: "whitespace-nowrap" },
 ];
 const when = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kathmandu", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 const current = ref<Inquiry | null>(null);
-const draft = reactive({ status: "new" as Status, assignee: null as number | null, note: "" });
+const draft = reactive({ follow_up:"", status: "new" as Status, assignee: null as number | null, note: "" });
 const saving = ref(false);
 function open(i: Inquiry) {
   current.value = i;
-  Object.assign(draft, { status: i.status, assignee: i.assignee, note: i.note });
+  Object.assign(draft, { follow_up:i.follow_up||"", status: i.status, assignee: i.assignee, note: i.note });
 }
 async function save() {
   if (!current.value) return;
   saving.value = true;
   try {
-    await api.patch(`inquiries/${current.value.id}/`, draft);
+    await api.patch(`inquiries/${current.value.id}/`, {...draft,follow_up:draft.follow_up||null});
     current.value = null;
     toast.success("Inquiry updated.");
     table.load();
@@ -81,7 +82,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <PageHeader title="Inquiries" description="Messages sent from the contact form on the public site. Give each one an owner and close it when it is answered." />
+    <PageHeader title="Inquiries" description="Assign an owner, qualify each project and schedule the next conversation." />
 
     <LoadError v-if="table.error.value" :message="table.error.value" :busy="table.loading.value" @retry="table.load()" />
     <DataTable
@@ -102,7 +103,7 @@ onMounted(async () => {
       <template #toolbar>
         <label class="sr-only" for="inq-status">Status</label>
         <select id="inq-status" v-model="status" class="input w-auto">
-          <option value="all">All</option>
+          <option value="all">All</option><option value="due">Follow-up due</option>
           <option v-for="(label, id) in STATUS" :key="id" :value="id">{{ label }}</option>
         </select>
       </template>
@@ -143,9 +144,11 @@ onMounted(async () => {
               <option v-for="p in owners" :key="p.id" :value="p.id">{{ p.full_name }}</option>
             </select>
           </label>
+          <label class="field"><span class="ledger-label">Next follow-up</span><input v-model="draft.follow_up" type="date" class="input"/></label>
+          <p class="text-sm text-ink/70">Mark a lead qualified once you know the decision maker, the cost of the problem and the next step.</p>
           <label class="field sm:col-span-2">
             <span class="ledger-label">Follow-up notes</span>
-            <textarea v-model="draft.note" rows="3" class="input" placeholder="What was agreed, and what happens next." />
+            <textarea v-model="draft.note" rows="3" class="input" placeholder="Buyer, current workflow, data access, budget and next decision" />
           </label>
         </div>
       </template>

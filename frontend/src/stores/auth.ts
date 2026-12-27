@@ -92,6 +92,8 @@ export function useAuth() {
   }
 
   function logout() {
+    sessionStorage.removeItem("employee-support");
+    sessionStorage.removeItem("support-end");
     // Revoke the refresh token server-side (best effort; the local session ends regardless).
     const refresh = localStorage.getItem("refresh_token");
     if (refresh) axios.post("/api/token/blacklist/", { refresh }).catch(() => {});
