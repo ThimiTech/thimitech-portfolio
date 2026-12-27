@@ -32,6 +32,7 @@ async function load() {
 }
 onMounted(load);
 
+const viewing = ref<MyAssignment | null>(null); // whose photo is open
 const reporting = ref<MyAssignment | null>(null);
 const note = ref("");
 const busy = ref(false);
@@ -75,9 +76,11 @@ const columns: Column<MyAssignment>[] = [
         <ul v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
           <li v-for="a in current" :key="a.id" class="panel flex flex-col">
             <div class="panel-head">
-              <img v-if="a.asset_photo" :src="a.asset_photo" :alt="`Photo of ${a.asset_name}`" class="mr-3 h-12 w-12 shrink-0 rounded-md border border-ink/10 object-cover" loading="lazy" />
+              <button v-if="a.asset_photo" type="button" :aria-label="`Open the photo of ${a.asset_name}`" class="mr-4 shrink-0 cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag/50" @click="viewing = a">
+                <img :src="a.asset_photo" alt="" class="h-24 w-24 rounded-lg border border-ink/10 object-cover" loading="lazy" />
+              </button>
               <div class="min-w-0 flex-1">
-                <p class="truncate font-medium text-ink">{{ a.asset_name }}</p>
+                <p class="font-medium text-ink">{{ a.asset_name }}</p>
                 <p class="readout text-xs text-ink/65">{{ a.asset_tag }} · {{ a.category }}<template v-if="a.serial_number"> · S/N {{ a.serial_number }}</template></p>
               </div>
               <StatusPill status="assigned" />
@@ -116,6 +119,13 @@ const columns: Column<MyAssignment>[] = [
         </DataTable>
       </section>
     </template>
+
+    <Modal :open="!!viewing" :title="viewing?.asset_name ?? ''" @close="viewing = null">
+      <template v-if="viewing">
+        <img :src="viewing.asset_photo ?? ''" :alt="`Photo of ${viewing.asset_name}`" class="mx-auto max-h-[65dvh] rounded-lg object-contain" />
+        <p v-if="viewing.notes" class="mt-3 text-sm text-ink/70">{{ viewing.notes }}</p>
+      </template>
+    </Modal>
 
     <Modal :open="!!reporting" :title="reporting ? `Report an issue · ${reporting.asset_name}` : 'Report an issue'" @close="reporting = null">
       <form class="grid grid-cols-1 gap-4" @submit.prevent="submitReport">
